@@ -235,3 +235,16 @@ strong small{font-size:.4em;display:block}
  .inside{padding:.8em}.option{font-size:.91em}.life .line{flex-wrap:wrap}
 }
 @media (orientation:landscape) and (max-height:550px){.pan-arrows{display:none}}
+
+.actions small{white-space:normal;line-height:1.42}
+.actions button{min-width:0;padding:.48em .3em}
+.card.active{padding-right:1.42em}
+.option span{overflow-wrap:anywhere}
+.line span,.line div,.row button{min-width:0}
+.line button,.row button{white-space:normal}
+@media(max-width:740px){
+ .destiny article>.line:last-child .primary{flex:none}
+ .option b{white-space:normal;flex:0 0 29%}
+ .options .row{flex-wrap:wrap}
+ .actions small{font-size:.8em}
+}

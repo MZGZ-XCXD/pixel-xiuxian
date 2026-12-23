@@ -82,8 +82,8 @@ function draftPage(){
  ${heading('天赋九选三',d.traits.length+' / 3')}
  <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
  <div class="line"><h3>宗门传承</h3><span>${d.legacy.length} / ${S.level[0]}</span></div>
- ${S.learned.length?S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join(''):'<p>尚无已悟传承。可先入世积攒道痕，回山参悟。</p>'}
- <div class="line"><span>十六岁 · 六钱 · 一株灵草</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
+ ${S.learned.length?S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join(''):'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
+ <div class="line"><span>你十六岁下山，带着六两银子和一株灵草。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
  </article></div></section></main>`;
 }
 function log(entries){return entries.map(([a,t])=>`<div class="log"><b>${a} 岁</b><span>${esc(t)}</span></div>`).join('')}
@@ -91,24 +91,24 @@ function lifeGoal(){
  if(p.hurt)return '负伤中，先静养 '+p.hurt+' 年。静养仍消耗寿元。';
  if(p.age>=p.limit-3)return '寿元将尽。若要突破，请先核对耗时。';
  if(p.school>=0&&p.task<3&&p.age<p.due)return '师门之约 · '+p.due+' 岁前，在'+D.regions[jobPlace[p.school]]+D.action[jobAct[p.school]]+'三年（'+p.task+'/3）';
- if(p.age<30)return p.exp<18?'三十岁会试须炼气并有 18 修。可先闭关，缺钱时谋生。':'三十岁赴试或守桥。渡口连续助人三年可保桥。24～28 岁可来放灯。';
+ if(p.age<30)return p.exp<18?'想参加三十岁的会试，先要进入炼气期，修为达到 18 点。闭关能提升修为，盘缠不够时可以谋生。':'三十岁时，你可以赴试，也可以守桥。在白芦渡连续助人三年就能学会引流。24～28 岁时别忘了来放灯。';
  if(!p.trade)return '在白芦渡连续谋生可立业，已完成 '+p.job+' / '+(legacy(1)||spell(8)?3:6)+' 年。';
  return '功成可归山，也可继续问道。每世结算都将留下道痕。';
 }
 function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
- const yields=['每年 '+(spell(18)?'2 修 · 免费':'3 修 · 耗 1 钱'),'每年 3 钱','每年 1 修','每年 1 修','每年恢复 1 年伤势','每年 2 修','每年 2 草、1 修'];
+ const yields=[spell(18)?'修为 +2 点':'修为 +3 点，银两 −1 两','银两 +3 两','修为 +1 点','修为 +1 点','养伤一年','修为 +2 点','灵草 +'+(2+Number(skill(3))+Number(p.pet))+' 株，修为 +1 点'];
  return `<main class="scroll"><section class="frame life">
  <div class="bio">${face(p.face)}<div><h2>${esc(p.name)}</h2><p>${p.school===-1?'山野散人':D.schools[p.school][0]} · ${D.regions[p.where]}</p>
  ${item('roots',p.root)}</div><div class="wealth">
- ${[['年岁',p.age+' / '+p.limit],['盘缠',p.money+' 钱'],['灵草',p.herb+' 株']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
+ ${[['年岁',p.age+' / '+p.limit],['银两',p.money+' 两'],['灵草',p.herb+' 株']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  ${btn('home','返回宗门')}</div>
  <div class="columns"><article>
  <div class="panorama">${scene(p.rank<5?0:p.rank>24?2:1)}<div><small>第 ${S.count+1} 世</small><h1>${rankName(p.rank)}</h1></div></div>
  <div class="line"><b>修为　${p.exp} / ${t}</b><span>下一境 · ${rankName(Math.min(36,p.rank+1))}</span></div>
  <div class="bar"><i style="width:${cap(p.exp/t*100)}%"></i></div>
- <p>${major?'大境界须亲自破境 · 基础 '+r.base+'% · '+pills[0]+' +'+pills[2]+' 个百分点':'小境界修满后每年自动尝试 · 当前 '+r.pct+'% · 失败可再试'}</p>
+ <p>${major?'破境的基础成功率是 '+r.base+'%。服用'+pills[0]+'可以提高 '+pills[2]+' 个百分点。':'修为足够时，每年都会自动尝试突破小境界。当前成功率为 '+r.pct+'%。'}</p>
  <div class="row wide">${btn('break',ready()?'突破 '+D.realms[r.j][0]:'破境详情',ready()?'primary':'',major)}${btn('brew','炼丹 · '+p.pills[r.j])}</div>
  <div class="row tabs">${btn('hero','行囊')+btn('social','尘缘 '+p.spouse.length)+btn('journal','生平')+btn('retire','归隐','',p.age>=31)}</div>
  </article><article>
@@ -125,20 +125,20 @@ function furnace(){
  const j=p.rank>>2,[name,,bonus]=D.pills[j],[h,m]=makeCost(j);
  return ['丹炉 · '+D.realms[j][0],`<h3>${item('pills',j)}　已有 ${p.pills[j]} 枚</h3>
  <p>突破${D.realms[j][0]}时可选服一枚，成功率增加 ${bonus} 个百分点，最终不超过 98%。无论成败都会消耗。</p>
- ${noteBox('现有 '+p.herb+' 草、'+p.money+' 钱。采药可得灵草，谋生可得盘缠。'+(gear(4)?'旧药囊减免 1 钱。':''))}
- <div class="line"><span>每枚需 ${h} 草、${m} 钱</span>${btn('craft','炼制一枚','primary',p.herb>=h&&p.money>=m)}</div>
+ ${noteBox('你有 '+p.herb+' 株灵草和 '+p.money+' 两银子。'+(gear(4)?'旧药囊帮你省了 1 两银子。':'缺少灵草可以去采药，银两不够可以去谋生。'))}
+ <div class="line"><span>炼一枚需要 ${h} 株灵草和 ${m} 两银子。</span>${btn('craft','炼制一枚','primary',p.herb>=h&&p.money>=m)}</div>
  ${nextMajor()?btn('break','查看破境','wide'):''}`];
 }
 function breakthrough(){
  const r=risk(usePill,focusYear),j=r.j,pill=D.pills[j],story=D.big[j];
- const why=p.hurt?'请先养伤':!ready()?'尚缺 '+(target()-p.exp)+' 修':p.age+r.years>p.limit?'寿元不足':'';
+ const why=p.hurt?'请先养伤':!ready()?'还差 '+(target()-p.exp)+' 点修为':p.age+r.years>p.limit?'寿元不足':'';
  return ['突破 · '+D.realms[j][0],`<div class="risk"><div><h3>${story[0]}</h3><p>${story[1]}</p></div><strong>${r.pct}%<small>成功率</small></strong></div>
- <div class="row wide">${story.slice(2).map((t,i)=>btn('path:'+i,t+'<small>成功后 +'+(i?'5 钱':'2 草')+'</small>',pathway===i?'active':'')).join('')}</div>
+ <div class="row wide">${story.slice(2).map((t,i)=>btn('path:'+i,t+'<small>成功后 +'+(i?'5 两银子':'2 株灵草')+'</small>',pathway===i?'active':'')).join('')}</div>
  <p>基础 ${r.base}%　悟性与加成 +${r.mod}　再试 +${r.retry}　上限 98%</p>
  <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+pill[0]+' +'+pill[2]+'%（余 '+p.pills[j]+'）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
  <div class="line">${btn('focus',(focusYear?'已选 · ':'')+'静心一年 +12%',focusYear?'active':'')}<span>共耗时 ${r.years} 年</span></div>
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
- <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>倒退 ${r.loss} 修　35%</div>
+ <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>损失 ${r.loss} 点修为　35%</div>
  <div>${r.shield?'向死而生 · 免死一次，受伤三年':'身死道消 · 本世结束'}　${r.death}%</div></div>
  <p>失败再试 +10 个百分点，最多叠加三次。寿元耗尽仍会离世。</p>
  ${btn('attempt',why||('确认破境 · '+r.pct+'%'+(usePill?' · 服丹':'')),'primary wide',!why)}`];
@@ -177,7 +177,7 @@ function eventInfo(){
  const s=situation();
  return [s.title,`${s.face>=0?'<div class="meet">'+face(s.face)+'<p>'+s.body+'</p></div>':(s.cg>=0?painting(s.cg):scene(s.scene))+'<p class="story">'+s.body+'</p>'}
  ${s.opt.map((o,i)=>btn('choose:'+i,'<b>'+(s.type==='learn'?item('spells',p.events[0].ids[i]):o.label)+'</b><span>'+o.hint+'</span>','option',o.enable)).join('')}
- <p>${p.age} 岁　·　${p.money} 钱　·　${p.exp} 修</p>`];
+ <p>${p.age} 岁　·　银两 ${p.money} 两　·　修为 ${p.exp} 点</p>`];
 }
 function overlay(){
  switch(panel){
@@ -205,13 +205,12 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
- <h3>十六岁下山</h3><p>择三项天赋。先试试闭关三年，满 9 修即可突破炼气。谋生挣钱，采药炼丹。行程按钮显示基础收益，天赋和功法自动生效。改变地点或行动会打断连续年数。</p>
+ <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开尘缘查看各地故人的年龄窗口，拜访能加深情分。24～28 岁回白芦渡放灯，三十岁决定守桥或拜师，四十、五十岁散修仍有机会。三十一岁起可归隐。</p>
- <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫圆满即飞升。</p>
+ <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满时就能飞升，首次飞升即算通关。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
  case 'options':return ['设置与存档',`<h3>一山百世　v${D.version}</h3><p>${storageOK?'自动保存于当前浏览器。':'本地保存受限，请导出备份。'}网页和离线文件的存档可能相互独立。换设备或升级前请导出。</p><div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
- <h3>本版更新 · 2026.12.23</h3><p>首个可玩版开放宗门营造、天赋九选三、九境修行、门派与多位道侣、图鉴及前尘回看。九种丹药辅助突破，失败可受伤、退修或身死。</p>
- <p>修复传承重复占位及竖屏地图偏移（PX-001、PX-002）。存档格式 1。</p>${btn('help','修行指引','wide')}`];
+ <h3>本版更新</h3>${D.news.map(line=>'<p>'+line+'</p>').join('')}<p>存档格式为 1。</p>${btn('help','修行指引','wide')}`];
  case 'confirm':return ['载入存档',`<p>备份共 ${staged.count} 世。载入将覆盖当前进度。</p>${btn('export','先备份当前')} ${btn('accept','确认载入','primary')}`];
  }
 }
@@ -303,7 +302,7 @@ function command(code){
  case 'years':p.years=i;break;
  case 'run':if(!run(p.act,p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
  case 'choose':decide(i);afterStep();break;
- case 'craft':if(brew(p.rank>>2))toast('炼成 '+D.pills[p.rank>>2][0]+' · 破境时可服用');break;
+ case 'craft':if(brew(p.rank>>2))toast('你炼成了一枚'+D.pills[p.rank>>2][0]+'，破境时可以服用。');break;
  case 'break':startBreak();break;
  case 'pill':usePill=!usePill;break;
  case 'focus':focusYear=!focusYear;break;
