@@ -1,0 +1,100 @@
+const {test}=require("node:test"),assert=require("node:assert/strict"),vm=require('node:vm'),fs=require('node:fs');
+function game(){
+ const ctx=vm.createContext({assert});
+ const call=s=>vm.runInContext(s,ctx);
+ for(let k of ['content','engine'])call(fs.readFileSync('src/'+k+'.js','utf8'));
+ call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=15;p.root=0;');
+ return call;
+}
+test('开局九选三、重掷回选、解锁隔世生效',()=>game()(`
+ finish('身死道消');assert.equal(S.res[2],1);S.end=null;draft();
+ assert.equal(new Set(S.draft.offers).size,9);
+ for(let j of S.draft.offers)toggle("traits",j);
+ assert.equal(S.draft.traits.length,3);for(let i=0;i<9;i++)roll();
+ assert.equal(S.draft.rolls.length,4);S.draft.choice=0;let root=S.draft.rolls[0][0];begin();
+ assert.equal(p.root,root);assert.equal(p.rank,0);assert(openItem('schools',3,p.ach));medal(4);
+ assert(!openItem('schools',4,p.ach));assert(openItem('schools',4));
+`));
+test('离线封顶、升级与传承',()=>game()(`
+ assert(build(7));collect(S.at+24*3600000);
+ assert.equal(S.res.join(), '108,56,4');assert(S.medals.includes(11));
+ assert(build(0));assert.equal(S.level[0],2);assert(build(4));assert(!learn(0));collect(S.at+4*3600000);assert(!learn(0));collect(S.at+2*3600000);assert(learn(0));assert(!learn(0));
+`));
+const base='p.rank=4;p.exp=54;p.age=32;p.herb=2;p.money=2;assert(brew(1));assert.equal(risk(true).pct,87);assert.equal(risk(true).fatal,.65);';
+test('筑基丹提升、只扣一枚、寿限更新',()=>game()(base+`
+ Math.random=()=>.8;attempt(true,false,0);assert.equal(p.pills[1],0);assert.equal(p.limit,90);
+ assert.equal(p.rank,5);assert.equal(p.money,0);assert.equal(p.age,33);
+`));
+for(let [r,what,verify] of [[.6,'受伤','assert.equal(p.hurt,2);decide(0);assert.equal(run(0,1),0);run(4,2);assert.equal(p.hurt,0);'],
+ [.2,'倒退','assert.equal(p.exp,47);assert.equal(p.rank,4);assert.equal(risk().retry,10);'],
+ [.02,'身死','assert.equal(p,null);assert.equal(S.end.reason,"身死道消");assert.equal(S.count,1);assert.equal(S.res[2],2)']]){
+ test('筑基失败 · '+what,()=>game()(base+'let seq=[.99,'+r+'];Math.random=()=>seq.shift()??0;attempt(true,false,0);'+verify));
+}
+test('向死而生、寿限当年突破与封顶',()=>game()(base+`
+ p.traits=[16];p.age=59;assert.equal(risk(true,true).pct,98);
+ assert.equal(risk(true).fatal,0);let seq=[.99,0];Math.random=()=>seq.shift()??0;
+ attempt(true,false,0);assert.equal(p.hurt,3);decide(0);assert.equal(situation().type,'return');decide(0);
+ assert.equal(S.end.reason,'寿元耗尽');
+`));
+test('两名道侣、心愿、解锁及回看',()=>game()(`
+ p.age=26; for(let i of [0,1]){p.bonds[i]=1;bond(i,3);decide(1);marry(i);decide(0)}
+ assert.equal(p.spouse.length,2);assert(S.medals.includes(19));assert.equal(S.book.cg.join(),'0,1');
+`));
+test('完整经历三十六阶段、过关与归山',()=>game()(`
+ Math.random=()=>.01;
+ let ranks=new Set(),n=0;
+ while(p&&n++<3000){
+  ranks.add(p.rank);
+  if(p.events.length){const c=situation().opt;decide(c.findIndex(t=>t.enable));continue}
+  if(ready())attempt(false,false,1);
+  else if(p.hurt)run(4,p.hurt);
+  else if(p.rank>=9)run(5,1);
+  else run(p.money?0:1,1);
+ }
+ assert.equal(S.end?.rank,36);assert.equal(S.end?.dao,10);assert(ranks.size>=36);
+`));
+test('随机策略，保存恢复每一项待选事件',()=>game()(`
+ for(let k=0;k<60;k++){
+  let n=0;
+  while(p&&n++<1500){
+   S=JSON.parse(JSON.stringify(S));p=S.life;
+   if(p.events.length){const choices=situation().opt;decide(pick(indices(choices).filter(i=>choices[i].enable)))}
+   else if(p.hurt)run(4,p.hurt);
+   else if(ready()&&p.age+risk().years<=p.limit){const j=p.rank>>2;brew(j);attempt(!!p.pills[j],false,0)}
+   else {p.where=pick(indices(D.regions));run(p.rank>=9?5:p.money?pick([0,0,0,2,6]):1,6)}
+   if(p)assert(p.money>=0&&p.herb>=0&&p.age<=p.limit);
+  }
+  assert(S.end);S.end=null;draft();S.draft.traits=S.draft.offers.slice(0,3);begin();
+ }
+`));
+test('同馆的传承不会重复占用两个起始位置',()=>game()(`
+ finish('归山');S.end=null;S.level[0]=3;S.learned=[0,1,4];draft();assert.equal(S.draft.legacy.join(),'0,4');
+`));
+test('历代成就开放鬼修，未达条件时不进池',()=>game()(`
+ assert(!pool('schools').includes(5));medal(5);assert(!pool('schools').includes(5));medal(6);
+ assert(pool('schools').includes(5));assert(!pool('schools',p.ach).includes(5));p.ach=S.medals.slice();
+ p.age=40;p.rank=4;p.exp=44;join(5);decide(0);p.where=5;
+ run(2,3);assert.equal(p.task,3);assert(S.medals.includes(10));assert(skill(0));assert(openItem('friends',5));
+`));
+test('大境界失败次数、服丹和静心的概率上限',()=>game()(`
+ for(let j=0;j<9;j++){
+  p.rank=4*j;p.fails=0;const r=risk();assert(r.death>0&&r.fatal>0);
+  assert.equal(risk(true).pct,Math.min(98,r.pct+D.pills[j][2]));
+  p.fails=10;assert.equal(risk(true,true).retry,30);assert(risk(true,true).pct<=98);
+ }
+`));
+test('大境界失败后仍可再试，不能空服丹药',()=>game()(base+`
+ let seq=[.999,.6];Math.random=()=>seq.shift()??0;attempt(true,false,1);decide(0);run(4,2);
+ for(let i=0;i<8&&p.events.length;i++)decide(situation().opt.findIndex(a=>a.enable));assert.equal(risk().pct,85);attempt(true,false,0);assert.equal(p.rank,4);
+ attempt(false,false,0);assert.equal(p.rank,5);assert.equal(p.fails,0);
+`));
+test('跨世自动解锁与凡人守桥立业',()=>game()(`
+ Math.random=()=>.99;
+ let turns=0;
+ while(p&&turns++<100){
+  if(p.events.length){const e=situation();decide(e.type==='trial'||e.type==='trip'?1:e.opt.findIndex(a=>a.enable))}
+  else run(1,6);
+ }
+ assert.equal(S.end.rank,0);assert(S.medals.includes(14));assert(S.medals.includes(18));
+ assert.equal(S.end.title,'长桥留名');assert.equal(S.end.dao,4);assert(S.book.cg.includes(6));
+`));
