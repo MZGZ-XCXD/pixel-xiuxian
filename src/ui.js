@@ -91,6 +91,7 @@ function lifeGoal(){
  if(p.calm&&ready())return '你已静悟过一次，破境时会自动计入这次准备。';
  if(p.hurt)return '负伤中，先静养 '+p.hurt+' 年。静养仍消耗寿元。';
  if(p.age>=p.limit-3)return '寿元将尽。若要突破，请先核对耗时。';
+ if(p.rank>=17)return '渡劫大圆满后要接下三道天雷。你已积累 '+(p.insights?.length||0)+' 次历练心得。每次心得都能挡下一道天雷。';
  if(p.school>=0&&p.task<3&&p.age<p.due)return '师门之约 · '+p.due+' 岁前，在'+D.regions[jobPlace[p.school]]+D.action[jobAct[p.school]]+'三年（'+p.task+'/3）';
  if(p.age<30)return p.exp<18?'想参加三十岁的会试，先要进入炼气期，修为达到 18 点。闭关能提升修为，盘缠不够时可以谋生。':'三十岁时，你可以赴试，也可以守桥。在白芦渡连续助人三年就能学会引流。24～28 岁时别忘了来放灯。';
  if(!p.trade)return '在白芦渡连续谋生可立业，已完成 '+p.job+' / '+(legacy(1)||spell(8)?3:6)+' 年。';
@@ -181,7 +182,7 @@ function codex(){
  }).join('')}</div>`];
 }
 function historyInfo(e){
- return `<div class="bio">${face(e.face)}<div><h2>${esc(e.name)} · ${esc(e.title)}</h2><p>第 ${e.no} 世 · ${e.age} 岁 · ${rankName(e.rank)} · ${esc(e.reason)}</p></div></div>
+ return `${e.reason==='渡尽天劫'?illustration('ascend','compact')+noteBox((e.route?.length?'渡劫经过 · '+e.route.map(esc).join(' → ')+'。':'')+['山门外的灯一夜未灭。新弟子围坐在桥头，听师父讲起你的故事。','当年那座桥还在。学舍请人把你的故事刻在了桥栏上。','渡口又添了一条船，船头写着一行小字。“凡是去学堂的孩子，分文不收。”'][e.river||0]):''}<div class="bio">${face(e.face)}<div><h2>${esc(e.name)} · ${esc(e.title)}</h2><p>第 ${e.no} 世 · ${e.age} 岁 · ${rankName(e.rank)} · ${esc(e.reason)}</p></div></div>
  ${noteBox('带回宗门　道痕 +'+e.dao+'　木材 +6　青石 +4')}
  <p>${e.school<0?'散修':D.schools[e.school][0]} · 道侣　${e.spouse.map(i=>D.friends[i][0]).join('、')||'无'}</p>
  ${e.medals.length?'<h3>新成就</h3><p>'+e.medals.map(n=>D.medals[n-1][0]).join(' · ')+'</p>':''}
@@ -206,9 +207,10 @@ function overlay(){
  const unlock=['schools','friends','roots','blood','traits','spells'].flatMap(k=>indices(D[k]).filter(j=>req(k,j).includes(i+1)).map(j=>D[k][j][0]));
  return `<div class="entry"><b class="${S.medals.includes(i+1)?'gold':''}">${S.medals.includes(i+1)?'已达成':'未达成'} · ${name}</b><p>${t}</p>${unlock.length?'<small>关联　'+unlock.join('、')+'</small>':''}</div>`;
  }).join('')];
- case 'history':return ['前尘录 · '+S.count+' 世',S.history.length?S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>'];
+ case 'first':return ['首次飞升',historyInfo(S.first)+btn('history','返回前尘录')];
+ case 'history':return ['前尘录 · '+S.count+' 世',S.history.length?(S.first?btn('first','首次飞升 · 第 '+S.first.no+' 世','primary wide'):noteBox('达到渡劫大圆满后，再渡过三道天雷，就能在这里留下首通记录。'))+S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>'];
  case 'record':return ['前尘录',historyInfo(S.history[idx])+btn('history','返回前尘录')];
- case 'end':return ['一世落幕',historyInfo(S.end)+btn('return','携道痕归山','primary wide')];
+ case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)+btn('return','携道痕归山','primary wide')];
  case 'event':return eventInfo();
  case 'hero':return ['修行行囊',`<p>资质 ${p.apt}　悟性 ${p.wit}　气运 ${p.luck}　${p.pet?'灵狐相伴':''}</p>
  ${['roots','blood','traits','spells','gear','skills'].map(k=>{
@@ -223,7 +225,7 @@ function overlay(){
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开尘缘查看各地故人的年龄窗口，拜访能加深情分。24～28 岁回白芦渡放灯，三十岁决定守桥或拜师，四十、五十岁散修仍有机会。三十一岁起可归隐。</p>
- <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满时就能飞升，首次飞升即算通关。归山后还可以转世，继续收集图鉴、成就和传承。</p>
+ <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才算飞升通关。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
  case 'options':return ['设置与存档',`<h3>一山百世　v${D.version}</h3><p>${storageOK?'自动保存于当前浏览器。':'本地保存受限，请导出备份。'}网页和离线文件的存档可能相互独立。换设备或升级前请导出。</p><div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
  <h3>本版更新</h3>${D.news.map(line=>'<p>'+line+'</p>').join('')}<p>存档格式为 1。</p>${btn('help','修行指引','wide')}`];
@@ -237,13 +239,16 @@ function validate(s){
  const valid=(a,max,min=0)=>Array.isArray(a)&&a.every(i=>num(i,max,min));
  const assert=t=>{if(!t)throw Error('invalid save')};
  const notes=a=>Array.isArray(a)&&a.every(row=>arr(row,2)&&num(row[0],1500)&&typeof row[1]==='string');
- const record=e=>num(e.age,1500)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
+ const record=e=>(!e.route||Array.isArray(e.route)&&e.route.every(w=>typeof w==='string'))&&num(e.age,1500)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
  for(const k of Object.keys(fresh().book))assert(valid(s.book[k],(D[k]?.length??7)-1));
  s.pictures??=[];
  assert(Array.isArray(s.pictures)&&s.pictures.every(id=>D.art.some(a=>a[0]===id)));
+ if(s.first)assert(record(s.first)&&s.first.reason==='渡尽天劫');
+ else s.first=s.history.slice().reverse().find(e=>e.reason==='渡尽天劫')||null;
+ if(s.first)add(s.pictures,'ascend');
  const d=s.draft,l=s.life;
  assert(Number(!!d)+Number(!!l)+Number(!!s.end)<=1);
  if(d){
@@ -256,12 +261,15 @@ function validate(s){
   assert(num(l.face,1)&&num(l.root,11)&&num(l.blood,3)&&num(l.last,80,-1)&&arr(l.bonds,6)&&valid(l.bonds,5,-2)&&notes(l.notes)&&arr(l.pills,9)&&valid(l.pills));
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:23}))assert(valid(l[k],v));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
+  if(l.insights)assert(valid(l.insights,5));
+  if(l.storm)assert(Array.isArray(l.storm.ways)&&l.storm.ways.length<=3&&l.storm.ways.every(w=>typeof w==='string'));
   if(l.ties)assert(num(l.ties.river,2)&&valid(l.ties.extended,5)&&valid(l.ties.gifts,5));
   if(l.lastPicture!=null)assert(typeof l.lastPicture==='string');
   for(let e of l.events){
-   const max={late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
+   if(['storm','heaven','stay'].includes(e.type))assert(l.rank===36&&l.storm&&(e.type==='heaven'?l.storm.ways.length===3:l.storm.ways.length<3));
    if(e.type==='oldBox')assert(l.ties?.gifts.length>0);
   }
  }

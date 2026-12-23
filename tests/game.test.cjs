@@ -134,3 +134,20 @@ test('两位道侣可同行，遗愿和延寿分别生效',()=>game()(`
  p.age=78;birthday(true);decide(0);assert.deepEqual(ties().gifts.join(),'1');p.age=90;assert(alive(0)&&!alive(1));
  p.age=121;birthday(true);assert.equal(situation().type,'oldBox');decide(0);
 `));
+test('故乡、同门、道侣能分别挡下一道天雷，首通留在前尘',()=>game()(`
+ p.rank=36;p.limit=1500;p.age=1200;p.school=2;ties().river=2;ties().school=true;ties().gifts=[0];
+ checkLife();for(let i=0;i<3;i++){assert.equal(situation().type,'storm');decide(0)}
+ assert.equal(situation().type,'heaven');decide(0);assert.equal(S.first.route.join(),'渡船,同门,故人');
+ assert.equal(S.end.reason,'渡尽天劫');assert(S.pictures.includes('ascend')&&S.pictures.includes('final'));
+`));
+test('留在人间需要确认，不触发首通',()=>game()(`
+ p.rank=36;p.age=1499;p.limit=1500;p.herb=0;checkLife();
+ decide(situation().opt.length-1);decide(0);assert.equal(situation().type,'storm');
+ decide(situation().opt.length-1);decide(1);assert(!S.first);assert.equal(S.end.title,'人间散仙')
+`));
+test('中晚期六场历练可以供散修渡劫',()=>game()(`
+ p.age=80;p.limit=1500;p.rank=29;p.herb=p.money=100;
+ for(let i=0;i<6;i++){queue('passage',i);decide(0)}
+ assert.equal(p.insights.length,6);p.rank=36;checkLife();decide(0);decide(0);decide(0);decide(0);
+ assert(S.first);assert.equal(S.first.route[0],'雪夜借火');
+`));

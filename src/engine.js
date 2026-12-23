@@ -104,6 +104,7 @@ function ties(){
 }
 const lastYear=i=>D.friends[i][10]+(ties().extended.includes(i)?20:0);
 function storyYear(a){
+ const passage=D.passages.findIndex(x=>a===x[0]);if(passage>=0&&p.age<p.limit)queue('passage',passage);
  if(a===48&&p.spouse.filter(alive).length>0)queue('lanternPair');
  if(a===58&&p.school>=0&&p.task>=3)queue('duty',p.school);
  if(a===180)queue('river',ties().river);
@@ -129,19 +130,26 @@ function lesson(ids){
 }
 function teach(i){lesson([i*3,i*3+1,i*3+2])}
 function finish(reason){
- const achieved=!!p.trade, kind=p.rank===36?4:achieved?(p.bridge?1:2):p.rank?3:0;
+ const climbed=reason==='渡尽天劫';
+ const achieved=!!p.trade, kind=climbed?4:achieved?(p.bridge?1:2):p.rank?3:0;
  medal(1);if(!p.rank&&achieved&&reason==='寿元耗尽')medal(14);
  if(achieved&&p.pledge&&p.remember)medal(18);
  const dao=Math.max(S.count===0?3:1,cap(1+Math.floor((p.rank+3)/4)+Number(p.pledge)+Number(achieved)+Number(p.remember),10));
  S.res[2]+=dao;S.res[0]+=6;S.res[1]+=4;
- const row={name:p.name,face:p.face,age:p.age,rank:p.rank,reason,title:reason==='身死道消'?'劫火余灰':D.outcomes[kind],dao,
+ const row={name:p.name,face:p.face,age:p.age,rank:p.rank,reason,title:reason==='身死道消'?'劫火余灰':reason==='留在人间'?'人间散仙':D.outcomes[kind],dao,route:p.storm?.ways||[],first:climbed&&!S.first,
   no:++S.count,school:p.school,spouse:p.spouse,river:ties().river,guard:ties().school,gifts:ties().gifts,medals:S.medals.filter(n=>!p.old.includes(n)),notes:p.notes.slice(0,10)};
+ if(row.first)S.first=row;
  S.history.unshift(row);if(S.history.length>80)S.history.pop();
  S.end=row;S.life=p=null;
 }
 function checkLife(){
  if(!p||p.events.length)return;
- if(p.rank===36)finish('渡尽天劫');
+ if(p.rank===36){
+  if(p.storm?.retired)finish('留在人间');
+  else if(p.storm?.through)finish('渡尽天劫');
+  else if(p.storm?.ways?.length===3)queue('heaven');
+  else{p.storm??={ways:[]};queue('storm')}
+ }
  else if(p.age>=p.limit)finish('寿元耗尽');
 }
 
@@ -357,12 +365,35 @@ function seeArt(id){if(id&&D.art.some(a=>a[0]===id))add(S.pictures??=[],id)}
 function eventArt(type,i){
  return ({trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
   echo:'echo',debt:'debt',lantern:'lantern',learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
-  duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
+  passage:D.passages[i]?.[1],storm:'final',stay:'final',heaven:'ascend',duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
 }
 function situation(){
  const {type,ids}=p.events[0],i=ids[0],f=D.friends[i],opt=[],choice=(label,hint,fn,enable=true)=>opt.push({label,hint,fn,enable});
  let title,body,scene=0,face=-1,cg=-1;
- if(type==='duty'){
+ if(type==='passage'){
+  let [,,name,story,option,help,cost,herbs,other,detail,growth]=D.passages[i];title=name;body=story;
+  choice(option,help+'终劫时可抵一道天雷。',()=>{p.money-=cost;p.herb-=herbs;add(p.insights??=[],i)},p.money>=cost&&p.herb>=herbs);
+  choice(other,detail,()=>{if(growth)p.exp+=growth;else if(i===1)p.herb+=3;else p.money+=i===2?6:8});
+ }else if(type==='storm'){
+  const t=ties(),ways=p.storm.ways,k=ways.length,age=[35,70,120][k];
+  title=['第一劫 · 河山','第二劫 · 师承','第三劫 · 本心'][k];
+  body=['雷火沿河而下。你得先护住山下的人，才能安心飞升。','山巅的剑阵只剩一处空缺。远处传来熟悉的钟声。','最后一道雷落下之前，你在风里听见有人喊你的名字。'][k];
+  if(k===0&&t.river)choice(t.river===1?'请学舍布阵':'让渡船接人',t.river===1?'你当年保住的桥上亮起了一盏盏灯。':'船家已经把山下的孩子接上船了。',()=>ways.push(t.river===1?'长桥':'渡船'));
+  if(k===1&&t.school)choice('与同门联手',D.schools[p.school][0]+'的同门赶来替你补上阵眼。',()=>ways.push('同门'));
+  if(k===2&&(t.gifts.length||t.lamps||t.extended.length))choice('想起故人','故人留下的牵挂让你稳住了心神。',()=>ways.push('故人'));
+  const insights=p.insights||[];
+  if(insights.length)choice('用历练所得','回想「'+D.passages[insights[0]][2]+'」中学会的本领，抵下这道天雷。',()=>ways.push(D.passages[p.insights.shift()][2]));
+  choice('独自接雷','用 '+age+' 年剩余寿元挡下天雷。你还剩 '+(p.limit-p.age)+' 年寿元。',()=>{p.limit-=age;ways.push('独渡')},p.limit-p.age>age);
+  choice('借丹炉引雷','用 '+(k+1)*4+' 株灵草布阵。',()=>{p.herb-=4*(k+1);ways.push('丹炉')},p.herb>=4*(k+1));
+  choice('留在人间','结束这一世，成为人间散仙。你将照常结算道痕，本次不算飞升。',()=>queue('stay'));
+ }else if(type==='stay'){
+  title='还要再试吗？';body='只要散去护体真气，天门就会合上。你可以回到刚才那道雷前，再看一遍能用的办法。';
+  choice('回到天劫','你还没有作出最后的决定。',()=>{});
+  choice('我愿留在人间','你会以散仙的身份度过余生。',()=>{p.storm.retired=true});
+ }else if(type==='heaven'){
+  title=S.first?'再过天门':'第一次飞升';body=['天门开了。隔着云，你看见断桥边有人种下了两棵小树。','天门开了。最后一眼望下去，学舍的孩子正提着灯，沿着你守住的旧桥回家。','天门开了。有人敲响船头的铜锣，满船的孩子一齐向你挥手。'][ties().river]+' 山门那边，弟子为你点起了一盏长明灯。';
+  choice('跨过天门','你的经历将留在前尘录中。下一世仍从十六岁开始。',()=>{p.storm.through=true});
+ }else if(type==='duty'){
   const [heading,story,take,info,hurt,money,herb=0]=D.requests[i];title=heading;body=story;
   choice(take,info+'师门会在日后助你渡劫。',()=>{p.hurt+=hurt;p.money-=money;p.herb-=herb;ties().school=true;},p.money>=money&&p.herb>=herb);
   choice('留守山门','你把差事让给同门，留在山中读书，修为增加 12 点。',()=>p.exp+=12);
