@@ -18,7 +18,7 @@ test('开局九选三、重掷回选、解锁隔世生效',()=>game()(`
 test('离线封顶、升级与传承',()=>game()(`
  assert(build(7));collect(S.at+24*3600000);
  assert.equal(S.res.join(), '108,56,4');assert(S.medals.includes(11));
- assert(build(0));assert.equal(S.level[0],2);assert(build(4));assert(!learn(0));collect(S.at+4*3600000);assert(!learn(0));collect(S.at+2*3600000);assert(learn(0));assert(!learn(0));
+ assert(build(0));assert.equal(S.level[0],2);assert.equal(S.res[2],1);assert(build(4));assert(!learn(0));collect(S.at+2*3600000);assert(!learn(0));collect(S.at+2*3600000);assert(learn(0));assert(!learn(0));
 `));
 const base='p.rank=4;p.exp=54;p.age=32;p.herb=2;p.money=2;assert(brew(1));assert.equal(risk(true).pct,87);assert.equal(risk(true).fatal,.65);';
 test('筑基丹提升、只扣一枚、寿限更新',()=>game()(base+`
@@ -187,3 +187,68 @@ test('九十幅事件图均有独立文件，且没有完全相同的图片',()=
  const images=ids.map(id=>fs.readFileSync('assets/story/'+id+'.webp').toString('base64'));
  assert.equal(new Set(images).size,90);
 });
+
+test('开山旧档过渡、两级工坊与原料上限',()=>game()(`
+ delete S.rivers;delete p.curve;p.rank=32;assert.equal(target(),1680);
+ assert(verifyLands(S));assert(openZone(0));lands();assert(!openZone(1));collect(S.at+3600000);
+ assert.equal(area(0).raw,12);assert.equal(area(1).raw,0);
+ collect(S.at+36000000);assert.equal(area(0).raw,36);
+ assert(craftLocal(0,1));assert.equal(area(0).parts,1);assert.equal(area(0).raw,30);
+ assert(!localBuy(0,0));area(0).n[0]=2;assert(localBuy(0,0));assert.equal(area(0).lv,1);
+ area(0).n[0]=3;area(0).parts=6;S.res[2]=2;assert(localBuy(0,1));collect(S.at+36000000);assert.equal(area(0).raw,84);
+ let old=JSON.parse(JSON.stringify(S));assert(verifyLands(old));old.rivers.maps[0].n[0]=9;assert(!verifyLands(old));
+`));
+test('一世一回，提前离世可续办，采运与驻地不占名额',()=>game()(`
+ assert(takeQuest(0,0));const q=lands().job;
+ assert(!takeQuest(0,1));assert(!landResolve(q,0));assert(takeQuest(0,17));
+ let a=lands().camp;while(!a.phase)assert(landMove(a,a.goals.findIndex(x=>x>0),2));
+ assert(landResolve(a,0));assert.equal(area(0).raw,24);assert.equal(lands().job,q);
+ while(!q.phase)assert(landMove(q,q.goals.findIndex(x=>x>0),2));
+ assert(landResolve(q,1));assert.equal(q.stage,1);assert(!canPlay(q));
+ finish('归隐山林');S.end=null;draft();S.draft.traits=S.draft.offers.slice(0,3);begin();
+ assert(canPlay(q));assert(verifyLands(S));p.age=60;
+ while(lands().job){if(q.phase)assert(landResolve(q,1));else assert(landMove(q,q.goals.findIndex(x=>x>0),2))}
+ assert.equal(area(0).n[0],1);assert.equal(area(0).raw,60);assert(!takeQuest(0,1));
+`));
+test('天门需要人间篇与工程，三种写法各自保留且不能重复结算',()=>game()(`
+ const c=lands();c.works=4;area(10).n=[4,4,4,4,0,0];area(10).lv=4;area(10).shop=2;assert(!eligible(11,16));
+ S.first={no:1};S.learned=indices(D.legacy);S.level=[3,2,2,2,2,2,2];S.medals=indices(D.medals).map(i=>i+1);
+ S.pictures=D.art.map(a=>a[0]);lineage().members=indices(D.pupils).map(id=>({id}));
+ for(const k in S.book)if(D[k])S.book[k]=indices(D[k]);S.book.cg=[0,1,2,3,4,5,6];
+ assert(firstPrize());p.age=1000;assert(takeQuest(11,16));const q=c.job;
+ while(q.phase!==2)if(q.phase)assert(landResolve(q,1));else assert(landMove(q,q.goals.findIndex(x=>x>0),2));
+ for(let j=0;j<3;j++){c.job=q;c.end=-1;c.last=0;assert(writeFate(j));assert(!writeFate((j+1)%3));assert(c.photos.includes('final'+j))}
+`));
+
+test('随行法宝可与传承同时携带，下山后按所选法宝生效',()=>game()(`
+ finish('归隐山林');S.end=null;area(0).relic=1;
+ draft();S.draft.gift=0;S.draft.traits=S.draft.offers.slice(0,3);begin();
+ assert.equal(p.boat,6);assert.equal(p.gift,0);finish('归隐山林');S.end=null;
+ area(4).relic=1;draft();S.draft.gift=4;S.draft.traits=S.draft.offers.slice(0,3);begin();
+ assert.equal(p.boat,0);assert(takeQuest(0,0));assert.equal(lands().job.ally,1);
+`));
+test('十二域的 72 条故事、地图、工程及结局共 105 张独立画卷',()=>{
+ const ids=["land0_0","land0_1","land0_2","land0_3","land0_4","land0_5","land0_6","land0_7","land1_0","land1_1","land1_2","land1_3","land1_4","land1_5","land1_6","land1_7","land2_0","land2_1","land2_2","land2_3","land2_4","land2_5","land2_6","land2_7","land3_0","land3_1","land3_2","land3_3","land3_4","land3_5","land3_6","land3_7","land4_0","land4_1","land4_2","land4_3","land4_4","land4_5","land4_6","land4_7","land5_0","land5_1","land5_2","land5_3","land5_4","land5_5","land5_6","land5_7","land6_0","land6_1","land6_2","land6_3","land6_4","land6_5","land6_6","land6_7","land7_0","land7_1","land7_2","land7_3","land7_4","land7_5","land7_6","land7_7","land8_0","land8_1","land8_2","land8_3","land8_4","land8_5","land8_6","land8_7","land9_0","land9_1","land9_2","land9_3","land9_4","land9_5","land9_6","land9_7","land10_0","land10_1","land10_2","land10_3","land10_4","land10_5","land10_6","land10_7","land11_0","land11_1","land11_2","land11_3","land11_4","land11_5","land11_6","land11_7","works0","works1","works2","works3","finalGate","final0","final1","final2","atlas"];
+ const contents=ids.map(id=>fs.readFileSync('assets/story/'+id+'.webp').toString('base64'));
+ assert.equal(new Set(contents).size,105);
+ const titles=game()('D.maps.flatMap(m=>m.stories.map(s=>s.title))');
+ assert.equal(new Set(titles).size,72);
+});
+
+test('三十六种连招按地域轮换，换目标才能接招，前两回和采运不加难度',()=>game()(`
+ assert(takeQuest(0,0));const q=lands().job;assert.equal(combo(q),null);
+ area(0).n[2]=2;
+ const names=new Set;
+ for(let i=0;i<12;i++){
+  q.i=i;startRound(q);q.power=q.max;
+  for(let k=0;k<3;k++){
+   q.turn=1+4*k;
+   const [name,lead,follow]=combo(q);names.add(name);q.prev=lead;q.prevLane=0;
+   assert.equal(movePlan(q,1,follow).link,name);
+   assert.equal(movePlan(q,0,follow).link,'');
+   q.turn+=3;assert.notEqual(combo(q),combo(q,1));
+  }
+ }
+ assert.equal(names.size,36);
+ q.j=17;startRound(q);assert.equal(q.rounds,3);assert.equal(combo(q),null);
+`));

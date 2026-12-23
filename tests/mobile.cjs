@@ -18,7 +18,7 @@ async function scan(v){
  const bad=await page.evaluate(()=>{
   const errors=[];
   const select=el=>Array.from(document.querySelectorAll(el));
-  for(let el of select('.stock,nav,header,.modal,.inside,main,.life,.frame:not(.modal),.draftbody,.hallsky,.columns,.bio,.actions,.draftDock,.planDock,.wealth,.card,.line,.price,.actions button,.inside button,.person,.risk,.friend,.meet,.row,.tabs,.go,.option')){
+  for(let el of select('.river,.roadgrid,.roadchoices,.sectionPic,.regionCard,.roadstock,.omens,.river button,.stock,nav,header,.modal,.inside,main,.life,.frame:not(.modal),.draftbody,.hallsky,.columns,.bio,.actions,.draftDock,.planDock,.wealth,.card,.line,.price,.actions button,.inside button,.person,.risk,.friend,.meet,.row,.tabs,.go,.option')){
    if(!el.getClientRects().length)continue;
    if(el.scrollWidth>el.clientWidth+3)errors.push(el.className+' +'+(el.scrollWidth-el.clientWidth));
   }
@@ -38,6 +38,11 @@ for(let [w,h] of sizes){
  await evaluate('build(7);enroll(0);command("hall:1")');await scan('hall');
  await evaluate('command("depart")');await scan('draft');
  await evaluate('S.draft.traits=S.draft.offers.slice(0,3);command("begin");');await scan('life');
+ await evaluate("command('rAtlas')");await scan('atlas');
+ await evaluate("command('rRegion:0')");await scan('region');
+ for(let j of [1,2,3,0]){await evaluate("command('rTab:"+j+"')");await scan("tab"+j)}
+ await evaluate("command('rTake:0')");await scan('tactic');
+ await evaluate("command('rMove');command('rLife')");
  await evaluate('p.rank=12;p.age=60;p.wit=53;p.pills[3]=1;p.years=60;p.exp=216;p.money=1289;p.herb=100;p.limit=360;p.act=5;render()');await scan('late');
  for(let code of ['break','social','book','hero','brew','options','history','medals','all','help']){
   await evaluate('command("'+code+'")');await scan(code);

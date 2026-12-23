@@ -436,3 +436,81 @@ strong small{font-size:.4em;display:block}
  .world .b3{top:36%}
  .screen-map .land{inset:var(--cut-t) var(--cut-r) var(--cut-b) var(--cut-l)}
 }
+
+
+.riverLink,.routeMini b{color:#b3f0d7}
+.routeMini{display:flex;justify-content:space-between;gap:.5em;text-align:left;width:100%;margin-top:.65em;background:linear-gradient(90deg,#174845,#102e36);white-space:normal}
+.routeMini span{font-size:.92em;color:#f7d591}
+.frame.river{max-width:960px}
+.river button{white-space:normal}
+.river .wide{margin:.48em 0;padding:.62em}
+.roadNav{margin:0 auto .8em;gap:.48em}
+.roadNav button{flex:1;font-size:1.06em;padding:.6em .22em}
+.roadhero{padding:1.45em;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:7px;border:1px solid #bf9965;background-position:center;background-size:cover;text-shadow:0 2px 4px #000}
+.roadhero h1,.roadhero h2{margin:0;color:#ffe2a7}
+.roadhero p{margin:.4em 0 0;color:#fffaeb;max-width:38em}
+.roadgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em;margin:1em 0}
+.river .entry{margin:0;display:flex;flex-direction:column;align-items:stretch;padding:1em;min-width:0}
+.river .entry h3{margin:0;font-size:1.18em}
+.river .entry p{margin:.56em 0}
+.river .entry+.entry{margin-top:1em}
+.roadgrid .entry+.entry{margin-top:0}
+.river .entry .wide:last-child{margin-top:auto;margin-bottom:0}
+.regionCard{display:flex;flex-direction:column;align-items:flex-start;padding:.42em .42em .9em;gap:.24em;text-align:left;justify-content:flex-start}
+.regionCard b,.regionCard span{padding-inline:.45em}.regionCard span{font-size:.88em}
+.regionCard img,.sectionPic img{margin:0 0 .36em}
+.regionCard:disabled{opacity:.72;filter:saturate(.38)}
+.sectionPic{display:flex;flex-direction:column}
+.sectionPic .entry{flex:1}
+.roadstock,.roadchoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.85em 0}
+.roadstock b{font-size:1.02em;background:#071f27;padding:.6em .15em;border-radius:5px;text-align:center;font-weight:normal}
+.roadchoices button{display:flex;flex-direction:column;gap:.22em;padding:.65em .1em}
+.roadchoices small{line-height:1.45}
+.roadchoices .active b{color:#baffde}
+.roadchoices .active{box-shadow:inset 0 0 0 2px #64d9ae}
+.roundTitle{display:flex;align-items:center;gap:.85em;line-height:1.8}
+.roundTitle img{width:24%;max-width:178px;border:1px solid #9e7b47;border-radius:4px}
+.roundTitle b{font-size:1.12em}
+.roadDetails{background:#142a31;border-radius:4px;padding:.65em;margin:.7em 0}
+.roadDetails summary{color:#cbf2df;cursor:pointer}
+.river .helpRow{margin:.85em 0;gap:.6em}
+.river .helpRow button{padding:.64em .28em}
+.river .log b{font-size:.95em;flex:0 0 5.5em}
+.river>.painting{max-height:42vh;object-fit:contain;background:#081c23}
+@media(max-width:855px){
+ .roadgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62em}
+ .roadhero{min-height:170px;padding:1em}
+ .roadNav{gap:.36em}
+ .rTabs button{padding:.52em .18em}
+ .river .entry{padding:.8em}
+ .river .entry p{line-height:1.55}
+ .roadchoices{gap:.4em}
+ .river .option{flex-wrap:wrap;justify-content:start}
+ .river .option b{flex-basis:auto}
+ .river .option span{text-align:left}
+ .roadstock{gap:.32em}
+}
+@media(max-width:540px){
+ .roadgrid:has(.sectionPic),.roadgrid:has(>.entry){grid-template-columns:1fr}
+ .sectionPic{display:grid;grid-template-columns:minmax(78px,30%) 1fr;gap:8px}
+ .sectionPic .painting{aspect-ratio:3/4;object-fit:cover}
+ .sectionPic .entry{padding:.7em}
+ .sectionPic h3{font-size:1.07em}
+ .sectionPic p{font-size:.96em}
+ .roadNav button,.roadstock b{font-size:.96em}
+ .roundTitle img{width:29%}
+ .roundTitle{font-size:.94em}
+ .river .roadchoices small{font-size:.9em}
+ .river .line{flex-wrap:wrap}
+ .river .hint{font-size:.99em;padding:.55em}
+ .river .log{gap:.42em}
+ .routeMini{font-size:.95em;padding:.6em}
+ .roadhero{min-height:155px}
+ .regionCard{font-size:.94em}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:720px){
+ .screen-map nav .navbtn{font-size:12px;padding:0 .42em}
+ .screen-map nav .navbtn span{display:none}
+}
+.omens{display:flex;justify-content:space-between;gap:.6em;color:#d5e4d6;font-size:.92em}.omens span:last-child{color:#ffda90;white-space:nowrap}.paceRow button{padding:.42em .15em}.river .roadDetails{margin:.4em 0}.river .hint,.river .roadchoices,.river .line{margin:.56em 0}.river .roadDetails p{margin:.4em 0 0}
+.linkHint{border-left:3px solid #e3b868;padding:.46em .76em;background:#203c40;color:#f0ebd8;font-size:.94em}.linkHint b{color:#ffdf92}

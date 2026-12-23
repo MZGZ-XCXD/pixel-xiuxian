@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10272d">
 <title>一山百世 · 像素修仙人生</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect fill='%23163737' width='24' height='24' rx='4'/%3E%3Cpath fill='%23ffdb8a' d='M2 19L11 4 16 13 19 9 23 19Z'/%3E%3C/svg%3E">
-<style>:root{--map:url("assets/map.webp?v=0.5.1");--cg:url("assets/cg.webp?v=0.5.1");--faces:url("assets/faces.webp?v=0.5.1");--scenes:url("assets/scenes.webp?v=0.5.1");--pupils:url("assets/pupils.webp?v=0.5.1");}
+<style>:root{--map:url("assets/map.webp?v=0.6.0");--cg:url("assets/cg.webp?v=0.6.0");--faces:url("assets/faces.webp?v=0.6.0");--scenes:url("assets/scenes.webp?v=0.6.0");--pupils:url("assets/pupils.webp?v=0.6.0");}
 *{box-sizing:border-box}
 :root{--ink:#0b2028;--text:#f9efd6;--gold:#f7cd80;--muted:#c0cec5;--rule:#b098644f;--serif:STKaiti,KaiTi,"Kaiti SC","Songti SC",SimSun,serif;--s:clamp(14px,1.07vw,17px);color-scheme:dark}
 html,body,#root,.game{margin:0;height:100%;overflow:hidden}
@@ -445,14 +445,92 @@ strong small{font-size:.4em;display:block}
  .world .b3{top:36%}
  .screen-map .land{inset:var(--cut-t) var(--cut-r) var(--cut-b) var(--cut-l)}
 }
+
+
+.riverLink,.routeMini b{color:#b3f0d7}
+.routeMini{display:flex;justify-content:space-between;gap:.5em;text-align:left;width:100%;margin-top:.65em;background:linear-gradient(90deg,#174845,#102e36);white-space:normal}
+.routeMini span{font-size:.92em;color:#f7d591}
+.frame.river{max-width:960px}
+.river button{white-space:normal}
+.river .wide{margin:.48em 0;padding:.62em}
+.roadNav{margin:0 auto .8em;gap:.48em}
+.roadNav button{flex:1;font-size:1.06em;padding:.6em .22em}
+.roadhero{padding:1.45em;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:7px;border:1px solid #bf9965;background-position:center;background-size:cover;text-shadow:0 2px 4px #000}
+.roadhero h1,.roadhero h2{margin:0;color:#ffe2a7}
+.roadhero p{margin:.4em 0 0;color:#fffaeb;max-width:38em}
+.roadgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em;margin:1em 0}
+.river .entry{margin:0;display:flex;flex-direction:column;align-items:stretch;padding:1em;min-width:0}
+.river .entry h3{margin:0;font-size:1.18em}
+.river .entry p{margin:.56em 0}
+.river .entry+.entry{margin-top:1em}
+.roadgrid .entry+.entry{margin-top:0}
+.river .entry .wide:last-child{margin-top:auto;margin-bottom:0}
+.regionCard{display:flex;flex-direction:column;align-items:flex-start;padding:.42em .42em .9em;gap:.24em;text-align:left;justify-content:flex-start}
+.regionCard b,.regionCard span{padding-inline:.45em}.regionCard span{font-size:.88em}
+.regionCard img,.sectionPic img{margin:0 0 .36em}
+.regionCard:disabled{opacity:.72;filter:saturate(.38)}
+.sectionPic{display:flex;flex-direction:column}
+.sectionPic .entry{flex:1}
+.roadstock,.roadchoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6em;margin:.85em 0}
+.roadstock b{font-size:1.02em;background:#071f27;padding:.6em .15em;border-radius:5px;text-align:center;font-weight:normal}
+.roadchoices button{display:flex;flex-direction:column;gap:.22em;padding:.65em .1em}
+.roadchoices small{line-height:1.45}
+.roadchoices .active b{color:#baffde}
+.roadchoices .active{box-shadow:inset 0 0 0 2px #64d9ae}
+.roundTitle{display:flex;align-items:center;gap:.85em;line-height:1.8}
+.roundTitle img{width:24%;max-width:178px;border:1px solid #9e7b47;border-radius:4px}
+.roundTitle b{font-size:1.12em}
+.roadDetails{background:#142a31;border-radius:4px;padding:.65em;margin:.7em 0}
+.roadDetails summary{color:#cbf2df;cursor:pointer}
+.river .helpRow{margin:.85em 0;gap:.6em}
+.river .helpRow button{padding:.64em .28em}
+.river .log b{font-size:.95em;flex:0 0 5.5em}
+.river>.painting{max-height:42vh;object-fit:contain;background:#081c23}
+@media(max-width:855px){
+ .roadgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62em}
+ .roadhero{min-height:170px;padding:1em}
+ .roadNav{gap:.36em}
+ .rTabs button{padding:.52em .18em}
+ .river .entry{padding:.8em}
+ .river .entry p{line-height:1.55}
+ .roadchoices{gap:.4em}
+ .river .option{flex-wrap:wrap;justify-content:start}
+ .river .option b{flex-basis:auto}
+ .river .option span{text-align:left}
+ .roadstock{gap:.32em}
+}
+@media(max-width:540px){
+ .roadgrid:has(.sectionPic),.roadgrid:has(>.entry){grid-template-columns:1fr}
+ .sectionPic{display:grid;grid-template-columns:minmax(78px,30%) 1fr;gap:8px}
+ .sectionPic .painting{aspect-ratio:3/4;object-fit:cover}
+ .sectionPic .entry{padding:.7em}
+ .sectionPic h3{font-size:1.07em}
+ .sectionPic p{font-size:.96em}
+ .roadNav button,.roadstock b{font-size:.96em}
+ .roundTitle img{width:29%}
+ .roundTitle{font-size:.94em}
+ .river .roadchoices small{font-size:.9em}
+ .river .line{flex-wrap:wrap}
+ .river .hint{font-size:.99em;padding:.55em}
+ .river .log{gap:.42em}
+ .routeMini{font-size:.95em;padding:.6em}
+ .roadhero{min-height:155px}
+ .regionCard{font-size:.94em}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:720px){
+ .screen-map nav .navbtn{font-size:12px;padding:0 .42em}
+ .screen-map nav .navbtn span{display:none}
+}
+.omens{display:flex;justify-content:space-between;gap:.6em;color:#d5e4d6;font-size:.92em}.omens span:last-child{color:#ffda90;white-space:nowrap}.paceRow button{padding:.42em .15em}.river .roadDetails{margin:.4em 0}.river .hint,.river .roadchoices,.river .line{margin:.56em 0}.river .roadDetails p{margin:.4em 0 0}
+.linkHint{border-left:3px solid #e3b868;padding:.46em .76em;background:#203c40;color:#f0ebd8;font-size:.94em}.linkHint b{color:#ffdf92}
 </style>
 </head>
 <body><div id="root"></div><div id="toast" role="status"></div>
 <input id="import" type="file" accept=".json,application/json" hidden>
-<script>const PAINTINGS={"ascend":"assets/story/ascend.webp?v=0.5.1","BR1":"assets/story/BR1.webp?v=0.5.1","BR2":"assets/story/BR2.webp?v=0.5.1","BR3":"assets/story/BR3.webp?v=0.5.1","BR4":"assets/story/BR4.webp?v=0.5.1","BR5":"assets/story/BR5.webp?v=0.5.1","BR6":"assets/story/BR6.webp?v=0.5.1","BR7":"assets/story/BR7.webp?v=0.5.1","BR8":"assets/story/BR8.webp?v=0.5.1","BR9":"assets/story/BR9.webp?v=0.5.1","CU1":"assets/story/CU1.webp?v=0.5.1","CU2":"assets/story/CU2.webp?v=0.5.1","CU3":"assets/story/CU3.webp?v=0.5.1","debt":"assets/story/debt.webp?v=0.5.1","DU1":"assets/story/DU1.webp?v=0.5.1","DU2":"assets/story/DU2.webp?v=0.5.1","DU3":"assets/story/DU3.webp?v=0.5.1","DU4":"assets/story/DU4.webp?v=0.5.1","DU5":"assets/story/DU5.webp?v=0.5.1","DU6":"assets/story/DU6.webp?v=0.5.1","DU7":"assets/story/DU7.webp?v=0.5.1","DU8":"assets/story/DU8.webp?v=0.5.1","DU9":"assets/story/DU9.webp?v=0.5.1","duel":"assets/story/duel.webp?v=0.5.1","echo":"assets/story/echo.webp?v=0.5.1","exam30":"assets/story/exam30.webp?v=0.5.1","examLater":"assets/story/examLater.webp?v=0.5.1","farewell":"assets/story/farewell.webp?v=0.5.1","final":"assets/story/final.webp?v=0.5.1","FR1":"assets/story/FR1.webp?v=0.5.1","FR2":"assets/story/FR2.webp?v=0.5.1","FR3":"assets/story/FR3.webp?v=0.5.1","FR4":"assets/story/FR4.webp?v=0.5.1","FR5":"assets/story/FR5.webp?v=0.5.1","FR6":"assets/story/FR6.webp?v=0.5.1","harbor":"assets/story/harbor.webp?v=0.5.1","lantern":"assets/story/lantern.webp?v=0.5.1","learn":"assets/story/learn.webp?v=0.5.1","letter":"assets/story/letter.webp?v=0.5.1","lineage":"assets/story/lineage.webp?v=0.5.1","LY1":"assets/story/LY1.webp?v=0.5.1","LY2":"assets/story/LY2.webp?v=0.5.1","LY3":"assets/story/LY3.webp?v=0.5.1","LY4":"assets/story/LY4.webp?v=0.5.1","LY5":"assets/story/LY5.webp?v=0.5.1","LY6":"assets/story/LY6.webp?v=0.5.1","market":"assets/story/market.webp?v=0.5.1","master":"assets/story/master.webp?v=0.5.1","ME1":"assets/story/ME1.webp?v=0.5.1","ME2":"assets/story/ME2.webp?v=0.5.1","ME3":"assets/story/ME3.webp?v=0.5.1","ME4":"assets/story/ME4.webp?v=0.5.1","ME5":"assets/story/ME5.webp?v=0.5.1","ME6":"assets/story/ME6.webp?v=0.5.1","returnA":"assets/story/returnA.webp?v=0.5.1","returnB":"assets/story/returnB.webp?v=0.5.1","shop":"assets/story/shop.webp?v=0.5.1","snow":"assets/story/snow.webp?v=0.5.1","TE1":"assets/story/TE1.webp?v=0.5.1","TE2":"assets/story/TE2.webp?v=0.5.1","TE3":"assets/story/TE3.webp?v=0.5.1","TE4":"assets/story/TE4.webp?v=0.5.1","TE5":"assets/story/TE5.webp?v=0.5.1","TE6":"assets/story/TE6.webp?v=0.5.1","TR1":"assets/story/TR1.webp?v=0.5.1","TR10":"assets/story/TR10.webp?v=0.5.1","TR11":"assets/story/TR11.webp?v=0.5.1","TR12":"assets/story/TR12.webp?v=0.5.1","TR2":"assets/story/TR2.webp?v=0.5.1","TR3":"assets/story/TR3.webp?v=0.5.1","TR4":"assets/story/TR4.webp?v=0.5.1","TR5":"assets/story/TR5.webp?v=0.5.1","TR6":"assets/story/TR6.webp?v=0.5.1","TR7":"assets/story/TR7.webp?v=0.5.1","TR8":"assets/story/TR8.webp?v=0.5.1","TR9":"assets/story/TR9.webp?v=0.5.1","village":"assets/story/village.webp?v=0.5.1","VO1":"assets/story/VO1.webp?v=0.5.1","VO2":"assets/story/VO2.webp?v=0.5.1","VO3":"assets/story/VO3.webp?v=0.5.1","VO4":"assets/story/VO4.webp?v=0.5.1","VO5":"assets/story/VO5.webp?v=0.5.1","VO6":"assets/story/VO6.webp?v=0.5.1","WI1":"assets/story/WI1.webp?v=0.5.1","WI2":"assets/story/WI2.webp?v=0.5.1","WI3":"assets/story/WI3.webp?v=0.5.1","WI4":"assets/story/WI4.webp?v=0.5.1","WI5":"assets/story/WI5.webp?v=0.5.1","WI6":"assets/story/WI6.webp?v=0.5.1","woods":"assets/story/woods.webp?v=0.5.1"}</script>
-<script src="src/content.js?v=0.5.1"></script>
-<script src="src/engine.js?v=0.5.1"></script>
-<script src="src/icons.js?v=0.5.1"></script>
-<script src="src/ui.js?v=0.5.1"></script>
+<script>const PAINTINGS={"ascend":"assets/story/ascend.webp?v=0.6.0","atlas":"assets/story/atlas.webp?v=0.6.0","BR1":"assets/story/BR1.webp?v=0.6.0","BR2":"assets/story/BR2.webp?v=0.6.0","BR3":"assets/story/BR3.webp?v=0.6.0","BR4":"assets/story/BR4.webp?v=0.6.0","BR5":"assets/story/BR5.webp?v=0.6.0","BR6":"assets/story/BR6.webp?v=0.6.0","BR7":"assets/story/BR7.webp?v=0.6.0","BR8":"assets/story/BR8.webp?v=0.6.0","BR9":"assets/story/BR9.webp?v=0.6.0","CU1":"assets/story/CU1.webp?v=0.6.0","CU2":"assets/story/CU2.webp?v=0.6.0","CU3":"assets/story/CU3.webp?v=0.6.0","debt":"assets/story/debt.webp?v=0.6.0","DU1":"assets/story/DU1.webp?v=0.6.0","DU2":"assets/story/DU2.webp?v=0.6.0","DU3":"assets/story/DU3.webp?v=0.6.0","DU4":"assets/story/DU4.webp?v=0.6.0","DU5":"assets/story/DU5.webp?v=0.6.0","DU6":"assets/story/DU6.webp?v=0.6.0","DU7":"assets/story/DU7.webp?v=0.6.0","DU8":"assets/story/DU8.webp?v=0.6.0","DU9":"assets/story/DU9.webp?v=0.6.0","duel":"assets/story/duel.webp?v=0.6.0","echo":"assets/story/echo.webp?v=0.6.0","exam30":"assets/story/exam30.webp?v=0.6.0","examLater":"assets/story/examLater.webp?v=0.6.0","farewell":"assets/story/farewell.webp?v=0.6.0","final":"assets/story/final.webp?v=0.6.0","final0":"assets/story/final0.webp?v=0.6.0","final1":"assets/story/final1.webp?v=0.6.0","final2":"assets/story/final2.webp?v=0.6.0","finalGate":"assets/story/finalGate.webp?v=0.6.0","FR1":"assets/story/FR1.webp?v=0.6.0","FR2":"assets/story/FR2.webp?v=0.6.0","FR3":"assets/story/FR3.webp?v=0.6.0","FR4":"assets/story/FR4.webp?v=0.6.0","FR5":"assets/story/FR5.webp?v=0.6.0","FR6":"assets/story/FR6.webp?v=0.6.0","harbor":"assets/story/harbor.webp?v=0.6.0","land0_0":"assets/story/land0_0.webp?v=0.6.0","land0_1":"assets/story/land0_1.webp?v=0.6.0","land0_2":"assets/story/land0_2.webp?v=0.6.0","land0_3":"assets/story/land0_3.webp?v=0.6.0","land0_4":"assets/story/land0_4.webp?v=0.6.0","land0_5":"assets/story/land0_5.webp?v=0.6.0","land0_6":"assets/story/land0_6.webp?v=0.6.0","land0_7":"assets/story/land0_7.webp?v=0.6.0","land10_0":"assets/story/land10_0.webp?v=0.6.0","land10_1":"assets/story/land10_1.webp?v=0.6.0","land10_2":"assets/story/land10_2.webp?v=0.6.0","land10_3":"assets/story/land10_3.webp?v=0.6.0","land10_4":"assets/story/land10_4.webp?v=0.6.0","land10_5":"assets/story/land10_5.webp?v=0.6.0","land10_6":"assets/story/land10_6.webp?v=0.6.0","land10_7":"assets/story/land10_7.webp?v=0.6.0","land11_0":"assets/story/land11_0.webp?v=0.6.0","land11_1":"assets/story/land11_1.webp?v=0.6.0","land11_2":"assets/story/land11_2.webp?v=0.6.0","land11_3":"assets/story/land11_3.webp?v=0.6.0","land11_4":"assets/story/land11_4.webp?v=0.6.0","land11_5":"assets/story/land11_5.webp?v=0.6.0","land11_6":"assets/story/land11_6.webp?v=0.6.0","land11_7":"assets/story/land11_7.webp?v=0.6.0","land1_0":"assets/story/land1_0.webp?v=0.6.0","land1_1":"assets/story/land1_1.webp?v=0.6.0","land1_2":"assets/story/land1_2.webp?v=0.6.0","land1_3":"assets/story/land1_3.webp?v=0.6.0","land1_4":"assets/story/land1_4.webp?v=0.6.0","land1_5":"assets/story/land1_5.webp?v=0.6.0","land1_6":"assets/story/land1_6.webp?v=0.6.0","land1_7":"assets/story/land1_7.webp?v=0.6.0","land2_0":"assets/story/land2_0.webp?v=0.6.0","land2_1":"assets/story/land2_1.webp?v=0.6.0","land2_2":"assets/story/land2_2.webp?v=0.6.0","land2_3":"assets/story/land2_3.webp?v=0.6.0","land2_4":"assets/story/land2_4.webp?v=0.6.0","land2_5":"assets/story/land2_5.webp?v=0.6.0","land2_6":"assets/story/land2_6.webp?v=0.6.0","land2_7":"assets/story/land2_7.webp?v=0.6.0","land3_0":"assets/story/land3_0.webp?v=0.6.0","land3_1":"assets/story/land3_1.webp?v=0.6.0","land3_2":"assets/story/land3_2.webp?v=0.6.0","land3_3":"assets/story/land3_3.webp?v=0.6.0","land3_4":"assets/story/land3_4.webp?v=0.6.0","land3_5":"assets/story/land3_5.webp?v=0.6.0","land3_6":"assets/story/land3_6.webp?v=0.6.0","land3_7":"assets/story/land3_7.webp?v=0.6.0","land4_0":"assets/story/land4_0.webp?v=0.6.0","land4_1":"assets/story/land4_1.webp?v=0.6.0","land4_2":"assets/story/land4_2.webp?v=0.6.0","land4_3":"assets/story/land4_3.webp?v=0.6.0","land4_4":"assets/story/land4_4.webp?v=0.6.0","land4_5":"assets/story/land4_5.webp?v=0.6.0","land4_6":"assets/story/land4_6.webp?v=0.6.0","land4_7":"assets/story/land4_7.webp?v=0.6.0","land5_0":"assets/story/land5_0.webp?v=0.6.0","land5_1":"assets/story/land5_1.webp?v=0.6.0","land5_2":"assets/story/land5_2.webp?v=0.6.0","land5_3":"assets/story/land5_3.webp?v=0.6.0","land5_4":"assets/story/land5_4.webp?v=0.6.0","land5_5":"assets/story/land5_5.webp?v=0.6.0","land5_6":"assets/story/land5_6.webp?v=0.6.0","land5_7":"assets/story/land5_7.webp?v=0.6.0","land6_0":"assets/story/land6_0.webp?v=0.6.0","land6_1":"assets/story/land6_1.webp?v=0.6.0","land6_2":"assets/story/land6_2.webp?v=0.6.0","land6_3":"assets/story/land6_3.webp?v=0.6.0","land6_4":"assets/story/land6_4.webp?v=0.6.0","land6_5":"assets/story/land6_5.webp?v=0.6.0","land6_6":"assets/story/land6_6.webp?v=0.6.0","land6_7":"assets/story/land6_7.webp?v=0.6.0","land7_0":"assets/story/land7_0.webp?v=0.6.0","land7_1":"assets/story/land7_1.webp?v=0.6.0","land7_2":"assets/story/land7_2.webp?v=0.6.0","land7_3":"assets/story/land7_3.webp?v=0.6.0","land7_4":"assets/story/land7_4.webp?v=0.6.0","land7_5":"assets/story/land7_5.webp?v=0.6.0","land7_6":"assets/story/land7_6.webp?v=0.6.0","land7_7":"assets/story/land7_7.webp?v=0.6.0","land8_0":"assets/story/land8_0.webp?v=0.6.0","land8_1":"assets/story/land8_1.webp?v=0.6.0","land8_2":"assets/story/land8_2.webp?v=0.6.0","land8_3":"assets/story/land8_3.webp?v=0.6.0","land8_4":"assets/story/land8_4.webp?v=0.6.0","land8_5":"assets/story/land8_5.webp?v=0.6.0","land8_6":"assets/story/land8_6.webp?v=0.6.0","land8_7":"assets/story/land8_7.webp?v=0.6.0","land9_0":"assets/story/land9_0.webp?v=0.6.0","land9_1":"assets/story/land9_1.webp?v=0.6.0","land9_2":"assets/story/land9_2.webp?v=0.6.0","land9_3":"assets/story/land9_3.webp?v=0.6.0","land9_4":"assets/story/land9_4.webp?v=0.6.0","land9_5":"assets/story/land9_5.webp?v=0.6.0","land9_6":"assets/story/land9_6.webp?v=0.6.0","land9_7":"assets/story/land9_7.webp?v=0.6.0","lantern":"assets/story/lantern.webp?v=0.6.0","learn":"assets/story/learn.webp?v=0.6.0","letter":"assets/story/letter.webp?v=0.6.0","lineage":"assets/story/lineage.webp?v=0.6.0","LY1":"assets/story/LY1.webp?v=0.6.0","LY2":"assets/story/LY2.webp?v=0.6.0","LY3":"assets/story/LY3.webp?v=0.6.0","LY4":"assets/story/LY4.webp?v=0.6.0","LY5":"assets/story/LY5.webp?v=0.6.0","LY6":"assets/story/LY6.webp?v=0.6.0","market":"assets/story/market.webp?v=0.6.0","master":"assets/story/master.webp?v=0.6.0","ME1":"assets/story/ME1.webp?v=0.6.0","ME2":"assets/story/ME2.webp?v=0.6.0","ME3":"assets/story/ME3.webp?v=0.6.0","ME4":"assets/story/ME4.webp?v=0.6.0","ME5":"assets/story/ME5.webp?v=0.6.0","ME6":"assets/story/ME6.webp?v=0.6.0","returnA":"assets/story/returnA.webp?v=0.6.0","returnB":"assets/story/returnB.webp?v=0.6.0","shop":"assets/story/shop.webp?v=0.6.0","snow":"assets/story/snow.webp?v=0.6.0","TE1":"assets/story/TE1.webp?v=0.6.0","TE2":"assets/story/TE2.webp?v=0.6.0","TE3":"assets/story/TE3.webp?v=0.6.0","TE4":"assets/story/TE4.webp?v=0.6.0","TE5":"assets/story/TE5.webp?v=0.6.0","TE6":"assets/story/TE6.webp?v=0.6.0","TR1":"assets/story/TR1.webp?v=0.6.0","TR10":"assets/story/TR10.webp?v=0.6.0","TR11":"assets/story/TR11.webp?v=0.6.0","TR12":"assets/story/TR12.webp?v=0.6.0","TR2":"assets/story/TR2.webp?v=0.6.0","TR3":"assets/story/TR3.webp?v=0.6.0","TR4":"assets/story/TR4.webp?v=0.6.0","TR5":"assets/story/TR5.webp?v=0.6.0","TR6":"assets/story/TR6.webp?v=0.6.0","TR7":"assets/story/TR7.webp?v=0.6.0","TR8":"assets/story/TR8.webp?v=0.6.0","TR9":"assets/story/TR9.webp?v=0.6.0","village":"assets/story/village.webp?v=0.6.0","VO1":"assets/story/VO1.webp?v=0.6.0","VO2":"assets/story/VO2.webp?v=0.6.0","VO3":"assets/story/VO3.webp?v=0.6.0","VO4":"assets/story/VO4.webp?v=0.6.0","VO5":"assets/story/VO5.webp?v=0.6.0","VO6":"assets/story/VO6.webp?v=0.6.0","WI1":"assets/story/WI1.webp?v=0.6.0","WI2":"assets/story/WI2.webp?v=0.6.0","WI3":"assets/story/WI3.webp?v=0.6.0","WI4":"assets/story/WI4.webp?v=0.6.0","WI5":"assets/story/WI5.webp?v=0.6.0","WI6":"assets/story/WI6.webp?v=0.6.0","woods":"assets/story/woods.webp?v=0.6.0","works0":"assets/story/works0.webp?v=0.6.0","works1":"assets/story/works1.webp?v=0.6.0","works2":"assets/story/works2.webp?v=0.6.0","works3":"assets/story/works3.webp?v=0.6.0"}</script>
+<script src="src/content.js?v=0.6.0"></script>
+<script src="src/engine.js?v=0.6.0"></script>
+<script src="src/icons.js?v=0.6.0"></script>
+<script src="src/ui.js?v=0.6.0"></script>
 </body>
 </html>
