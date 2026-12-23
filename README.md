@@ -1,18 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.1.1
+原创像素修仙人生游戏 · v0.2.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.1.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.1.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.2.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.2.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
-## 把每笔收支说清楚
+## 行旅画卷与修行收支
 
-我们改写了行程、人物对白和修行提示。生平会分别记下行动收入和奇遇奖励，行囊统一使用修为、银两和灵草。
+奇遇与斗法各给一种物资。云游连续十五年才能采到一株灵草。静悟一年能为下一次大境界突破做好准备。
 
-首次达到渡劫大圆满即算通关。此后仍可转世，继续收集图鉴与成就。旧存档可直接使用。
+下调山门升级成本，首次归山至少获得三点道痕。新增二十一幅独立场景，可在图鉴的「行旅」中回看。
 
 ## 第一次下山
 

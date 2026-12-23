@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),KEY='ysbs.save.1',root=$('root'),labels={roots:'灵根',traits:'天赋',blood:'血统',schools:'门派',spells:'功法',gear:'装备',skills:'技能',friends:'故人',pills:'丹药',cg:'画卷'};
+const $=id=>document.getElementById(id),KEY='ysbs.save.1',root=$('root'),labels={pictures:'行旅',roots:'灵根',traits:'天赋',blood:'血统',schools:'门派',spells:'功法',gear:'装备',skills:'技能',friends:'故人',pills:'丹药',cg:'画卷'};
 let page='map',panel='',idx=0,tab='roots',focusYear=false,usePill=false,pathway=0,toastId,storageOK=true,stamp='',blocked=false,staged=null,audioCtx;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(id,label,cls='',ok=true,title='')=>`<button data-a="${id}" class="${cls}" ${ok?'':'disabled'} ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${label}</button>`;
@@ -88,6 +88,7 @@ function draftPage(){
 }
 function log(entries){return entries.map(([a,t])=>`<div class="log"><b>${a} 岁</b><span>${esc(t)}</span></div>`).join('')}
 function lifeGoal(){
+ if(p.calm&&ready())return '你已静悟过一次，破境时会自动计入这次准备。';
  if(p.hurt)return '负伤中，先静养 '+p.hurt+' 年。静养仍消耗寿元。';
  if(p.age>=p.limit-3)return '寿元将尽。若要突破，请先核对耗时。';
  if(p.school>=0&&p.task<3&&p.age<p.due)return '师门之约 · '+p.due+' 岁前，在'+D.regions[jobPlace[p.school]]+D.action[jobAct[p.school]]+'三年（'+p.task+'/3）';
@@ -98,7 +99,7 @@ function lifeGoal(){
 function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
- const yields=[spell(18)?'修为 +2 点':'修为 +3 点，银两 −1 两','银两 +3 两','修为 +1 点','修为 +1 点','养伤一年','修为 +2 点','灵草 +'+(2+Number(skill(3))+Number(p.pet))+' 株，修为 +1 点'];
+ const yields=[spell(18)?'修为 +2 点':'修为 +3 点，银两 −1 两','银两 +3 两','修为 +1 点','破境胜算提高','养伤一年','修为 +2 点','灵草 +'+(2+Number(skill(3))+Number(p.pet))+' 株，修为 +1 点'];
  return `<main class="scroll"><section class="frame life">
  <div class="bio">${face(p.face)}<div><h2>${esc(p.name)}</h2><p>${p.school===-1?'山野散人':D.schools[p.school][0]} · ${D.regions[p.where]}</p>
  ${item('roots',p.root)}</div><div class="wealth">
@@ -115,7 +116,7 @@ function lifePage(){
  <div class="line"><h2>安排行程</h2><select id="region" aria-label="选择地点">${D.regions.map((w,i)=>`<option value="${i}" ${i===p.where?'selected':''}>${w}</option>`).join('')}</select></div>
  ${noteBox(lifeGoal())}
  <div class="actions">${[0,1,2,6,p.hurt?4:3,5].map(a=>btn('act:'+a,actions[a]+'<small>'+yields[a]+'</small>',p.act===a?'active':'',(!p.hurt||a===4)&&(a!==5||p.rank>=9),a===5?'金丹起可云游':actions[a])).join('')}</div>
- <div class="line"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'')).join('')}</div>
+ <div class="line"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'',p.act!==3||y===1)).join('')}</div>
  ${btn('run',actions[p.act]+' ›','primary')}</div>
  <div class="ledger">${log(p.notes.slice(0,5))}</div>
  </article></div></section></main>`;
@@ -132,11 +133,11 @@ function furnace(){
 function breakthrough(){
  const r=risk(usePill,focusYear),j=r.j,pill=D.pills[j],story=D.big[j];
  const why=p.hurt?'请先养伤':!ready()?'还差 '+(target()-p.exp)+' 点修为':p.age+r.years>p.limit?'寿元不足':'';
- return ['突破 · '+D.realms[j][0],`<div class="risk"><div><h3>${story[0]}</h3><p>${story[1]}</p></div><strong>${r.pct}%<small>成功率</small></strong></div>
- <div class="row wide">${story.slice(2).map((t,i)=>btn('path:'+i,t+'<small>成功后 +'+(i?'5 两银子':'2 株灵草')+'</small>',pathway===i?'active':'')).join('')}</div>
+ return ['突破 · '+D.realms[j][0],`${illustration('BR'+(j+1),'compact')}<div class="risk"><div><h3>${story[0]}</h3><p>${story[1]}</p></div><strong>${r.pct}%<small>成功率</small></strong></div>
+ <div class="row wide">${story.slice(2).map((t,i)=>btn('path:'+i,t+'<small>成功后 +'+(i?'3 两银子':'2 株灵草')+'</small>',pathway===i?'active':'')).join('')}</div>
  <p>基础 ${r.base}%　悟性与加成 +${r.mod}　再试 +${r.retry}　上限 98%</p>
  <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+pill[0]+' +'+pill[2]+'%（余 '+p.pills[j]+'）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
- <div class="line">${btn('focus',(focusYear?'已选 · ':'')+'静心一年 +12%',focusYear?'active':'')}<span>共耗时 ${r.years} 年</span></div>
+ <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年 +12%',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
  <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>损失 ${r.loss} 点修为　35%</div>
  <div>${r.shield?'向死而生 · 免死一次，受伤三年':'身死道消 · 本世结束'}　${r.death}%</div></div>
@@ -153,7 +154,18 @@ function social(){
  }).join('')}`];
 }
 function condition(k,i){return req(k,i).map(n=>'「'+D.medals[n-1][0]+'」').join('＋')}
+function illustration(id,kind=''){
+ const entry=D.art.find(a=>a[0]===id);
+ if(!entry)return '';
+ return '<img class="painting '+kind+'" alt="'+esc(entry[1])+'" '+(kind==='thumb'?'loading="lazy" ':'')+'src="'+PAINTINGS[id]+'">';
+}
 function codex(){
+ if(tab==='pictures'){
+  const seen=D.art.filter(([k])=>S.pictures.includes(k));
+  return ['行旅画卷 · '+seen.length+' / '+D.art.length,
+  '<div class="row tabs wrap">'+Object.keys(labels).map(k=>btn('tab:'+k,labels[k],k===tab?'active':'')).join('')+'</div>'+
+  (seen.length?'<div class="grid">'+seen.map(([k,t])=>btn('see:'+k,illustration(k,'thumb')+t,'art')).join('')+'</div>':noteBox('完成一段旅途或尝试突破后，相应画面才会在这里出现。'))];
+ }
  const list=tab==='cg'?[...indices(D.friends),6]:indices(D[tab]);
  return ['万象图鉴',`<div class="row tabs wrap">${Object.keys(labels).map(k=>btn('tab:'+k,labels[k],k===tab?'active':'')).join('')}</div>
  <p>已收录 ${S.book[tab].length} / ${list.length}　·　品质从低到高 ${rr.map((t,i)=>'<b class="q'+i+'">'+t+'</b>').join('　')}</p>
@@ -174,17 +186,18 @@ function historyInfo(e){
  ${log(e.notes.slice(0,panel==='end'?4:10))}`;
 }
 function eventInfo(){
- const s=situation();
- return [s.title,`${s.face>=0?'<div class="meet">'+face(s.face)+'<p>'+s.body+'</p></div>':(s.cg>=0?painting(s.cg):scene(s.scene))+'<p class="story">'+s.body+'</p>'}
+ const s=situation(),art=illustration(s.art);
+ return [s.title,`${art+(s.face>=0?'<div class="meet">'+face(s.face)+'<p>'+s.body+'</p></div>':(art?'':s.cg>=0?painting(s.cg):scene(s.scene))+'<p class="story">'+s.body+'</p>')}
  ${s.opt.map((o,i)=>btn('choose:'+i,'<b>'+(s.type==='learn'?item('spells',p.events[0].ids[i]):o.label)+'</b><span>'+o.hint+'</span>','option',o.enable)).join('')}
  <p>${p.age} 岁　·　银两 ${p.money} 两　·　修为 ${p.exp} 点</p>`];
 }
 function overlay(){
  switch(panel){
  case 'all':return ['宗门营造',D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
- case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算另得 6 木、4 石、1～10 道痕。')+btn('all','前往营造','wide')];
+ case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算时会带回 6 单位木材、4 单位青石和 1～10 点道痕。')+btn('all','前往营造','wide')];
  case 'site':return siteInfo();
  case 'book':return codex();
+ case 'see':return [D.art[idx][1],illustration(D.art[idx][0])+btn('tab:pictures','回到行旅画卷','wide')];
  case 'paint':return [idx===6?'花甲回望':D.friends[idx][8],painting(idx)+'<p>'+(idx===6?'流水依旧，旧人可还在？':D.friends[idx][9])+'</p>'+btn('tab:cg','回到画卷')];
  case 'medals':return ['成就 · '+S.medals.length+' / '+D.medals.length,'<p>达成后，关联内容会从下一世起加入随机池。</p>'+D.medals.map(([name,t],i)=>{
  const unlock=['schools','friends','roots','blood','traits','spells'].flatMap(k=>indices(D[k]).filter(j=>req(k,j).includes(i+1)).map(j=>D[k][j][0]));
@@ -205,7 +218,7 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
- <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
+ <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开尘缘查看各地故人的年龄窗口，拜访能加深情分。24～28 岁回白芦渡放灯，三十岁决定守桥或拜师，四十、五十岁散修仍有机会。三十一岁起可归隐。</p>
  <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满时就能飞升，首次飞升即算通关。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
@@ -226,6 +239,8 @@ function validate(s){
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
  for(const k of Object.keys(fresh().book))assert(valid(s.book[k],(D[k]?.length??7)-1));
+ s.pictures??=[];
+ assert(Array.isArray(s.pictures)&&s.pictures.every(id=>D.art.some(a=>a[0]===id)));
  const d=s.draft,l=s.life;
  assert(Number(!!d)+Number(!!l)+Number(!!s.end)<=1);
  if(d){
@@ -239,7 +254,7 @@ function validate(s){
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:23}))assert(valid(l[k],v));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
   for(let e of l.events){
-   const max={echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
   }
@@ -298,9 +313,9 @@ function command(code){
  case 'trait':toggle('traits',i);if(!S.draft.traits.includes(i)&&S.draft.traits.length===3)toast('已选满三项，点击已选项可取消');break;
  case 'legacy':toggle('legacy',i);break;
  case 'begin':begin();page='life';reset=true;break;
- case 'act':p.act=i;break;
+ case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
- case 'run':if(!run(p.act,p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
+ case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}if(!run(p.act,p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
  case 'choose':decide(i);afterStep();break;
  case 'craft':if(brew(p.rank>>2))toast('你炼成了一枚'+D.pills[p.rank>>2][0]+'，破境时可以服用。');break;
  case 'break':startBreak();break;
@@ -312,6 +327,7 @@ function command(code){
  case 'marry':marry(i);afterStep();break;
  case 'finish':finish('归隐山林');afterStep();break;
  case 'return':S.end=null;gotoMap();break;
+ case 'see':idx=D.art.findIndex(a=>a[0]===v);if(idx>=0&&S.pictures.includes(v))panel='see';break;
  case 'tab':tab=v;panel='book';break;
  case 'export':{
   const a=document.createElement('a');a.download='一山百世-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return;
@@ -329,7 +345,7 @@ root.addEventListener('click',e=>{
 root.addEventListener('input',e=>{if(e.target.id==='name'){S.draft.name=e.target.value;save()}});
 root.addEventListener('change',e=>{if(e.target.id==='region'){p.where=Number(e.target.value);save();render()}});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)command('close')});
-window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==stamp)block()});
+window.addEventListener('storage',e=>{if(e.key===KEY&&localStorage.getItem(KEY)!==stamp)block()});
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  try{if(f.size>4e6)throw Error();staged=validate(JSON.parse(await f.text()));panel='confirm';render()}
@@ -348,4 +364,4 @@ function tick(){
  }
 }
 setInterval(tick,5000);
-document.addEventListener('visibilitychange',()=>{tick();if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});

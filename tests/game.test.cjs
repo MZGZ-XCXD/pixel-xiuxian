@@ -7,7 +7,7 @@ function game(){
  return call;
 }
 test('开局九选三、重掷回选、解锁隔世生效',()=>game()(`
- finish('身死道消');assert.equal(S.res[2],1);S.end=null;draft();
+ finish('身死道消');assert.equal(S.res[2],3);S.end=null;draft();
  assert.equal(new Set(S.draft.offers).size,9);
  for(let j of S.draft.offers)toggle("traits",j);
  assert.equal(S.draft.traits.length,3);for(let i=0;i<9;i++)roll();
@@ -27,7 +27,7 @@ test('筑基丹提升、只扣一枚、寿限更新',()=>game()(base+`
 `));
 for(let [r,what,verify] of [[.6,'受伤','assert.equal(p.hurt,2);decide(0);assert.equal(run(0,1),0);run(4,2);assert.equal(p.hurt,0);'],
  [.2,'倒退','assert.equal(p.exp,47);assert.equal(p.rank,4);assert.equal(risk().retry,10);'],
- [.02,'身死','assert.equal(p,null);assert.equal(S.end.reason,"身死道消");assert.equal(S.count,1);assert.equal(S.res[2],2)']]){
+ [.02,'身死','assert.equal(p,null);assert.equal(S.end.reason,"身死道消");assert.equal(S.count,1);assert.equal(S.res[2],3)']]){
  test('筑基失败 · '+what,()=>game()(base+'let seq=[.99,'+r+'];Math.random=()=>seq.shift()??0;attempt(true,false,0);'+verify));
 }
 test('向死而生、寿限当年突破与封顶',()=>game()(base+`
@@ -97,4 +97,20 @@ test('跨世自动解锁与凡人守桥立业',()=>game()(`
  }
  assert.equal(S.end.rank,0);assert(S.medals.includes(14));assert(S.medals.includes(18));
  assert.equal(S.end.title,'长桥留名');assert.equal(S.end.dao,4);assert(S.book.cg.includes(6));
+`));
+test('新档采药和奇遇分账，药铺可拿药囊',()=>game()(`
+ run(6,3);assert.equal(p.herb,3);assert.equal(p.exp,1);assert.equal(p.money,6);
+ assert.equal(situation().type,'shop');decide(0);assert(gear(4));assert.equal(p.herb,2);
+ run(6,3);assert.equal(p.age,19);const m=p.money,h=p.herb;decide(1);
+ assert((p.money>m)!==(p.herb>h));assert(p.notes[0][1].includes('选择'));
+`));
+test('静悟与临时静心不可重复叠加',()=>game()(`
+ p.rank=4;p.exp=54;p.age=31;
+ assert.equal(run(3,6),1);assert.equal(risk().pct,87);assert.equal(risk(false,true).pct,87);assert.equal(risk(false,true).years,1);
+ Math.random=()=>.3;attempt(false,true,0);assert.equal(p.age,33);assert(!p.calm);
+ assert(S.pictures.includes('BR2'));
+`));
+test('连续云游十五年得一株灵草',()=>game()(`
+ p.rank=9;p.exp=120;p.age=250;p.limit=320;const h=p.herb;
+ run(5,6);run(5,6);assert.equal(p.herb,h);run(5,3);assert.equal(p.herb,h+1);
 `));
