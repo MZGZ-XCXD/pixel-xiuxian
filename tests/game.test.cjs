@@ -114,3 +114,23 @@ test('连续云游十五年得一株灵草',()=>game()(`
  p.rank=9;p.exp=120;p.age=250;p.limit=320;const h=p.herb;
  run(5,6);run(5,6);assert.equal(p.herb,h);run(5,3);assert.equal(p.herb,h+1);
 `));
+
+test('回乡后置船，百年后有人接手',()=>game()(`
+ p.age=59;p.limit=300;p.rank=12;p.bridge=false;p.money=10;
+ birthday(true);assert.equal(situation().art,'returnB');decide(0);assert.equal(ties().river,2);
+ p.age=179;birthday(true);assert.equal(situation().art,'CU2');decide(0);assert(S.pictures.includes('CU2'));
+`));
+test('六派差事各自独立，资源不足不能接下',()=>game()(`
+ for(let i=0;i<6;i++){
+  p.money=p.herb=60;p.age=57;p.school=i;p.task=3;ties().school=false;
+  birthday(true);assert.equal(situation().art,'FR'+(i+1));decide(0);assert(ties().school)
+ }
+ p.money=0;p.school=4;p.age=57;birthday(true);assert(!situation().opt[0].enable);decide(1);
+`));
+test('两位道侣可同行，遗愿和延寿分别生效',()=>game()(`
+ p.spouse=[0,1];p.bonds[0]=p.bonds[1]=5;p.age=47;p.limit=180;p.money=p.herb=50;
+ birthday(true);assert.equal(situation().type,'lanternPair');decide(0);
+ p.age=73;birthday(true);assert.equal(situation().art,'LY1');decide(1);assert.equal(lastYear(0),95);
+ p.age=78;birthday(true);decide(0);assert.deepEqual(ties().gifts.join(),'1');p.age=90;assert(alive(0)&&!alive(1));
+ p.age=121;birthday(true);assert.equal(situation().type,'oldBox');decide(0);
+`));

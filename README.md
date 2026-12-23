@@ -1,18 +1,20 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.2.0
+原创像素修仙人生游戏 · v0.3.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.2.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.2.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.3.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.3.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
-## 行旅画卷与修行收支
+## 故人和故乡
 
-奇遇与斗法各给一种物资。云游连续十五年才能采到一株灵草。静悟一年能为下一次大境界突破做好准备。
+你在三十岁作出的选择，会改变六十岁回乡时的渡口。若能活到一百八十岁，还可以看到那一年留下的东西。
 
-下调山门升级成本，首次归山至少获得三点道痕。新增二十一幅独立场景，可在图鉴的「行旅」中回看。
+六派都有独立托付。六位故人各有晚年的心愿，可以续命相伴，也可以接过他们的事业。你还能和多位道侣一起放灯。
+
+新增四十幅行旅画卷。在尘缘中可以查看故人的近况。已过去的年份不会重复触发旧事。
 
 ## 第一次下山
 

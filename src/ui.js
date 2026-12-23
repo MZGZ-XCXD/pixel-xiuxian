@@ -115,6 +115,7 @@ function lifePage(){
  </article><article>
  <div class="line"><h2>安排行程</h2><select id="region" aria-label="选择地点">${D.regions.map((w,i)=>`<option value="${i}" ${i===p.where?'selected':''}>${w}</option>`).join('')}</select></div>
  ${noteBox(lifeGoal())}
+ ${p.age>=30?'<div class="ties">白芦渡 · '+['旧桥已毁','长桥仍在','有船往来'][ties().river]+(ties().school?'　师门护法':'')+(ties().gifts.length?'　故人信物 × '+ties().gifts.length:'')+'</div>':''}
  <div class="actions">${[0,1,2,6,p.hurt?4:3,5].map(a=>btn('act:'+a,actions[a]+'<small>'+yields[a]+'</small>',p.act===a?'active':'',(!p.hurt||a===4)&&(a!==5||p.rank>=9),a===5?'金丹起可云游':actions[a])).join('')}</div>
  <div class="line"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'',p.act!==3||y===1)).join('')}</div>
  ${btn('run',actions[p.act]+' ›','primary')}</div>
@@ -150,6 +151,7 @@ function social(){
  if(!openItem('friends',i,p.ach))return noteBox('缘分未至 · '+condition('friends',i));
  if(p.bonds[i]<0)return noteBox(f[1]+' · '+f[2]+'，'+f[3]+'～'+f[4]+' 岁'+(p.bonds[i]===-2||p.age>f[4]?' · 已错过':''));
  return `<div class="line friend">${face(i+2)}<div><h3>${f[0]} · ${!alive(i)?'已故':knows('spouse',i)?'道侣':p.bonds[i]>=2?'知交':'初识'}</h3><p>${f[5]} · 情分 ${p.bonds[i]} / 5</p>
+ <p>${ties().gifts.includes(i)?'你收下了故人的信物。':ties().extended.includes(i)?'你为故人续了二十年寿命。':alive(i)?'若无变故，你们可以相伴到你 '+lastYear(i)+' 岁。':'你们的往事留在了生平里。'}</p>
  ${alive(i)&&!knows('spouse',i)?p.bonds[i]===5&&knows('wish',i)?btn('marry:'+i,'结为道侣','primary'):btn('visit:'+i,'拜访一年','',!p.hurt):''}</div></div>`;
  }).join('')}`];
 }
@@ -183,6 +185,7 @@ function historyInfo(e){
  ${noteBox('带回宗门　道痕 +'+e.dao+'　木材 +6　青石 +4')}
  <p>${e.school<0?'散修':D.schools[e.school][0]} · 道侣　${e.spouse.map(i=>D.friends[i][0]).join('、')||'无'}</p>
  ${e.medals.length?'<h3>新成就</h3><p>'+e.medals.map(n=>D.medals[n-1][0]).join(' · ')+'</p>':''}
+ ${e.river!=null?noteBox('故乡 · '+['断桥','长桥','渡船'][e.river]+(e.guard?'　师门已答应护法。':'')+(e.gifts?.length?'　你保留了 '+e.gifts.length+' 件信物。':'')):''}
  ${log(e.notes.slice(0,panel==='end'?4:10))}`;
 }
 function eventInfo(){
@@ -253,10 +256,13 @@ function validate(s){
   assert(num(l.face,1)&&num(l.root,11)&&num(l.blood,3)&&num(l.last,80,-1)&&arr(l.bonds,6)&&valid(l.bonds,5,-2)&&notes(l.notes)&&arr(l.pills,9)&&valid(l.pills));
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:23}))assert(valid(l[k],v));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
+  if(l.ties)assert(num(l.ties.river,2)&&valid(l.ties.extended,5)&&valid(l.ties.gifts,5));
+  if(l.lastPicture!=null)assert(typeof l.lastPicture==='string');
   for(let e of l.events){
-   const max={shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
+   if(e.type==='oldBox')assert(l.ties?.gifts.length>0);
   }
  }
  return s;

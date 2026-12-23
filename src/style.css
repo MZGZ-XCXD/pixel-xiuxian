@@ -257,3 +257,4 @@ strong small{font-size:.4em;display:block}
 .event .painting+.meet p{margin:0}
 .art{white-space:normal}
 @media(max-width:620px){.break .painting{display:none}.event .painting{max-height:none}.modal.event .inside{padding-top:.65em}.event .option b{flex-basis:31%}}
+.ties{color:#9edfc9;margin:.5em 0;font-size:.92em}

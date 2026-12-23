@@ -98,13 +98,24 @@ function income(x,m,h){
  return lines.length?lines.join('，')+'。':'';
 }
 function note(t){p.notes.unshift([p.age,t]);if(p.notes.length>90)p.notes.length=90}
+// 因果只跟随当前这一世。已在进行中的旧存档按原有选择补全缺省值。
+function ties(){
+ return p.ties??={river:p.bridge?1:p.trade?2:0,school:false,extended:[],gifts:[],lamps:false};
+}
+const lastYear=i=>D.friends[i][10]+(ties().extended.includes(i)?20:0);
+function storyYear(a){
+ if(a===48&&p.spouse.filter(alive).length>0)queue('lanternPair');
+ if(a===58&&p.school>=0&&p.task>=3)queue('duty',p.school);
+ if(a===180)queue('river',ties().river);
+ if(a===122&&ties().gifts.length)queue('oldBox');
+}
 const once=k=>{if(p.done.includes(k))return false;p.done.push(k);return true},
  queue=(type,...ids)=>p.events.push({type,ids}),
  rankName=r=>r?D.realms[(r-1)>>2][0]+['初期','中期','后期','大圆满'][(r-1)%4]:'凡人',
  target=(r=p.rank)=>r>=36?2160:D.realms[r>>2][1+r%4],
  nextMajor=()=>p.rank%4===0&&p.rank<36,
  ready=()=>nextMajor()&&p.exp>=target(),
- alive=i=>p.bonds[i]>=0&&p.age<D.friends[i][10];
+ alive=i=>p.bonds[i]>=0&&p.age<lastYear(i);
 function gain(k,i){
  if(knows(k,i))return;
  add(p[k],i);discover(k,i);note((k==='gear'?'你收下了':'你学会了')+'「'+D[k][i][0]+'」。');
@@ -124,7 +135,7 @@ function finish(reason){
  const dao=Math.max(S.count===0?3:1,cap(1+Math.floor((p.rank+3)/4)+Number(p.pledge)+Number(achieved)+Number(p.remember),10));
  S.res[2]+=dao;S.res[0]+=6;S.res[1]+=4;
  const row={name:p.name,face:p.face,age:p.age,rank:p.rank,reason,title:reason==='身死道消'?'劫火余灰':D.outcomes[kind],dao,
-  no:++S.count,school:p.school,spouse:p.spouse,medals:S.medals.filter(n=>!p.old.includes(n)),notes:p.notes.slice(0,10)};
+  no:++S.count,school:p.school,spouse:p.spouse,river:ties().river,guard:ties().school,gifts:ties().gifts,medals:S.medals.filter(n=>!p.old.includes(n)),notes:p.notes.slice(0,10)};
  S.history.unshift(row);if(S.history.length>80)S.history.pop();
  S.end=row;S.life=p=null;
 }
@@ -199,7 +210,7 @@ function taskDone(){
  note('完成师门三载之约，又获授艺。');teach(i);
 }
 function birthday(encounter){
- const a=++p.age;
+ const a=++p.age;storyYear(a);
  if(a===18&&S.count&&S.history.length)queue('echo');
  const testAt=[23,38,57,84,138,215,330,500,720].indexOf(a);
  if(testAt>=0&&a<p.limit)queue('trial',testAt);
@@ -210,7 +221,7 @@ function birthday(encounter){
  }
  if(a===60){
   p.remember=true;medal(6);discover('cg',6);
-  if(p.rank>=9)gain('gear',0);
+  ties().river=p.bridge?1:p.trade?2:0;
   queue('return');
  }
  if([19,26,35,45,55,75,110,155,218,315,450,630].includes(a)&&p.trips.length)queue('trip',p.trips.shift());
@@ -218,7 +229,8 @@ function birthday(encounter){
  if(a===130&&p.school<0)lesson([18,19,20]);
  if(p.school>=0&&p.task<3&&a===p.due+1)note('六载之约已过，仍可修习原有功法。');
  D.friends.forEach((f,i)=>{
-  if(p.bonds[i]>=0&&a===f[10])note(f[0]+'已经辞世。送信人捎来了最后一封信。');
+  if(p.bonds[i]>=4&&a===f[10]-1&&a<p.limit)queue('late',i);
+  if(p.bonds[i]>=0&&a===lastYear(i))note(f[0]+'已经辞世。送信人捎来了最后一封信。');
   if(encounter&&a>=f[3]&&a<=f[4]&&p.where===i&&p.bonds[i]===-1&&openItem('friends',i,p.ach)&&chance(28+p.luck/4+(p.done.includes("letter")?10:0))){
    p.bonds[i]=0;discover('friends',i);queue('meet',i);
   }
@@ -284,7 +296,7 @@ function actOne(act,friend=-1){
  if(p.age>=30&&!p.trade&&w===0&&act===1){
   if(!p.bridge&&has(19)&&n===3&&once('fix')){p.money+=3;p.exp+=3}
   if(++p.job>=(legacy(1)||spell(8)?3:6)){
-   p.trade=true;if(!p.bridge)medal(7);gain('gear',2);
+   p.trade=true;if(!p.bridge){medal(7);ties().river=2;}gain('gear',2);
    p.exp+=12+(legacy(5)?12:0);note('立业 · '+(p.bridge?'重修长桥':'以舟代桥')+'，后人将永记于心。');
   }
  }else if(!p.trade)p.job=0;
@@ -319,7 +331,7 @@ function marry(i){
  if(!alive(i)||p.bonds[i]<5||!knows('wish',i)||knows('spouse',i))return;
  add(p.spouse,i);medal(16);discover('cg',i);queue('vow',i);
  if(p.spouse.filter(alive).length>=2)medal(19);
- note('与'+D.friends[i][0]+'在山河前结为道侣。');
+ note('你和'+D.friends[i][0]+'结为了道侣。');
 }
 function join(i){
  p.school=i;p.due=p.age+(has(14)?8:6);
@@ -337,7 +349,7 @@ function bridge(){
  else if(spell(5)&&p.money>=3){p.money-=3;p.bridge=true}
  else p.bridge=chance(odds);
  if(has(15))p.exp+=4;
- if(p.bridge)medal(2);
+ if(p.bridge){medal(2);ties().river=1;}
  else if(!has(10))p.hurt=1;
  note(p.bridge?'长桥守住了。阿禾把一根旧桥钉交给了你。':'你救起了最后一个孩子，桥却被冲垮了。');
 }
@@ -345,12 +357,38 @@ function seeArt(id){if(id&&D.art.some(a=>a[0]===id))add(S.pictures??=[],id)}
 function eventArt(type,i){
  return ({trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
   echo:'echo',debt:'debt',lantern:'lantern',learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
-  shop:'shop',result:p.lastPicture})[type];
+  duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
 }
 function situation(){
  const {type,ids}=p.events[0],i=ids[0],f=D.friends[i],opt=[],choice=(label,hint,fn,enable=true)=>opt.push({label,hint,fn,enable});
  let title,body,scene=0,face=-1,cg=-1;
- if(type==='shop'){
+ if(type==='duty'){
+  const [heading,story,take,info,hurt,money,herb=0]=D.requests[i];title=heading;body=story;
+  choice(take,info+'师门会在日后助你渡劫。',()=>{p.hurt+=hurt;p.money-=money;p.herb-=herb;ties().school=true;},p.money>=money&&p.herb>=herb);
+  choice('留守山门','你把差事让给同门，留在山中读书，修为增加 12 点。',()=>p.exp+=12);
+ }else if(type==='lanternPair'){
+  title='两盏天灯';const names=p.spouse.filter(alive).map(x=>D.friends[x][0]).join('、');
+  body=names+'和你一起去湖边放灯。小贩送来一张红纸，说今年可以多写一个愿望。';
+  choice('愿我们平安','家人替你守夜，下一次破境可以直接获得静心的好处。',()=>{p.calm=true;ties().lamps=true});
+  choice('愿家乡丰收','你们把灯钱送给渡口的孩子，收到 4 株灵草作为回礼。',()=>p.herb+=4);
+ }else if(type==='late'){
+  const m=D.lastWish[i];title=f[0]+' · '+m[0];body=m[1];face=i+2;
+  choice(m[2],m[3]+'你会留下一件故人的信物。',()=>{
+   add(ties().gifts,i);if(i%3===0)p.herb+=6;if(i%3===1)p.money+=12;if(i%3===2)p.exp+=18;
+  });
+  choice('陪伴余生','用 4 株灵草和 6 两银子调养身体，你们能多相伴二十年。',()=>{
+   p.herb-=4;p.money-=6;add(ties().extended,i);p.calm=true;
+  },p.herb>=4&&p.money>=6);
+ }else if(type==='oldBox'){
+  title='旧匣来书';body='你在旧匣底下摸到一枚玉扣。'+D.friends[ties().gifts[0]][0]+'在信里说，若有一日走累了，记得回去看看。';
+  choice('把信交给后人','每件信物能为宗门添 2 单位木材和 2 单位青石。',()=>{for(let j of [0,1])S.res[j]+=2*ties().gifts.length});
+  choice('再读一遍','每件信物都能帮你找回 12 点修为。',()=>p.exp+=12*ties().gifts.length);
+ }else if(type==='river'){
+  title=['重返断桥','桥头的学舍','不收钱的渡船'][i];
+  body=['断桥上长出了两棵树。雨一大，孩子们就没法去对岸上学。','你从桥下抬头望去，学舍的弟子正沿着石栏布阵。领头的孩子说，先生教的第一课就是如何守住这座桥。','船家把你的银子推回来。“孩子坐船不用给钱，这是我爷爷的爷爷定的规矩。”他早就不知道第一条船是谁买的了。'][i];
+  choice(i?'留下来传授本领':'出资办渡船',i?'你教了孩子们三招，修为增加 18 点。渡口会在天劫时帮你。':'花十二两银子办船。渡口的人会记住这份恩情。',()=>{if(i)p.exp+=18;else{p.money-=12;ties().river=2}},!!i||p.money>=12);
+  choice('继续赶路','你收好旧物，带走了岸边的 3 株灵草。',()=>p.herb+=3);
+ }else if(type==='shop'){
   title='药铺的旧药囊';body='掌柜刚卸下两筐新药，伙计却告假了。“你肯留下帮我分一分吗？架上那只药囊还结实，拿去装你的药吧。”';
   choice('帮忙分药','留下一株灵草作样本，换取旧药囊。以后每炉丹药能省一两银子。',()=>{p.herb--;gain('gear',4)},p.herb>0);
   choice('带药赶路','你会保留全部灵草。',()=>{});
@@ -407,7 +445,9 @@ function situation(){
   cg=i;title=f[8];body=f[0]+'说，“'+f[9]+'”';choice('共度此生','这幅画已收入图鉴，随时都能回看。',()=>{});
  }else if(type==='return'){
   scene=3;title='花甲回望';body=(p.bridge?'桥头的桃树比你记得的高了。':'当年长桥的位置，渔火连成了一线。')+(p.trade?'孩子们唱着你的歌谣。':'远处传来了熟悉的船歌。');
-  choice('回首旧时月','画卷已收录 · '+(p.age>=p.limit?'安然辞世':'再赴山海'),()=>{});
+  if(!p.bridge&&!p.trade&&p.age<p.limit)choice('置办渡船','拿出 6 两银子，让两岸的孩子能过河上学。',()=>{p.money-=6;ties().river=2;},p.money>=6);
+  choice('回首旧时月',p.age>=p.limit?'你在熟悉的水声中度过了最后一天。':'你记下了渡口的新模样，准备再去远方看看。',()=>{});
+  if(p.age<p.limit&&p.rank>=9&&!gear(0))choice('下河寻印','花 3 株灵草驱散水雾，捞起归墟印。云游时每年多得 1 点修为。',()=>{p.herb-=3;gain('gear',0)},p.herb>=3);
  }else if(type==='result'){
   scene=i?1:2;title=ids[1].startsWith('斗法')?ids[1].split('，')[0]:i?'霞举云升':'破境遇劫';body=ids[1];
   choice('合卷','你现在是'+rankName(p.rank)+'，有 '+p.exp+' 点修为。',()=>{});
