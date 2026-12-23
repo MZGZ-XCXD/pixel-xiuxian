@@ -35,9 +35,9 @@ function discover(k,i){add(S.book[k],i)}
 function collect(now=Date.now()){
  const delta=cap(Math.max(0,now-S.at),(S.level[0]>1?12:8)*3600000);
  S.at=Math.max(now,S.at);
- return [5,10,S.level[3]===2?90:120].map((minutes,j)=>{
+ return rates().map((minutes,j)=>{
   let lv=S.level[j+1];if(!lv)return 0;
-  let ms=minutes*60000, t=S.carry[j]+delta, value=Math.floor(t/ms)*(j===2?1:lv);
+  let ms=minutes*60000, t=S.carry[j]+delta, value=Math.floor(t/ms)*outputAt(j);
   S.carry[j]=t%ms;S.res[j]+=value;
   if(j===2){S.incense+=value;if(S.incense>=4)medal(11)}
   return value;
@@ -54,16 +54,18 @@ function build(i){
   if(!pay(costOf(i)))return false;S.level[i]++;
  }
  if(S.level.every(Boolean))medal(12);
+ timeline(i===7?'修复了林场、采石场和祖师殿。':D.buildings[i][0]+'已修至 '+S.level[i]+' 级。');
  return true;
 }
 function learn(i){
  if(S.learned.includes(i)||S.level[4+Math.floor(i/2)]<=i%2||!pay([0,0,i%2?5:3]))return false;
- add(S.learned,i);return true;
+ add(S.learned,i);timeline('门人参悟了「'+D.legacy[i][0]+'」。');return true;
 }
 function roll(){
  const d=S.draft;if(d.rolls.length>=4)return;
  const attr=()=>1+Math.floor(Math.random()*100);
- d.rolls.push([draw('roots',1)[0],attr(),attr(),attr()]);d.choice=d.rolls.length-1;
+ const earned=!d.rolls.length&&openItem('roots',11)&&(S.unusual||0)>=7;
+ d.rolls.push([earned?11:draw('roots',1)[0],attr(),attr(),attr()]);d.choice=d.rolls.length-1;
 }
 function draft(){
  if(S.life||S.draft||S.end)return;
@@ -75,7 +77,7 @@ function draft(){
 function toggle(k,i){
  const d=S.draft,a=d[k];
  if(a.includes(i))a.splice(a.indexOf(i),1);
- else if(k==='traits'?d.offers.includes(i)&&a.length<3:S.learned.includes(i)&&a.length<S.level[0]&&!a.some(x=>(x>>1)===(i>>1)))a.push(i);
+ else if(k==='traits'?d.offers.includes(i)&&a.length<3:S.learned.includes(i)&&a.length+Number(d.manual!=null)<S.level[0]&&!a.some(x=>(x>>1)===(i>>1)))a.push(i);
 }
 function begin(){
  const d=S.draft;if(!d||d.traits.length!==3)return;
@@ -86,9 +88,10 @@ function begin(){
   school:-1,task:0,due:0,trial:0,pet:false,bonds:[-1,-1,-1,-1,-1,-1],spouse:[],wish:[],
   gear:[],skills:[],spells:[],done:[],ach:S.medals.slice(),old:S.medals.slice(),events:[],notes:[],remember:false,
   trips:sample(indices(D.travel).slice(0,5),5).concat(sample(indices(D.travel).slice(5),7))};
- S.draft=null;
+ if(openItem('roots',11))S.unusual=d.rolls.some(r=>r[0]===11)?0:(S.unusual||0)+1;
+ S.draft=null;enterSchool(d);
  discover('roots',root);discover('blood',p.blood);p.traits.forEach(i=>discover('traits',i));
- note('十六岁那年，你带着六两银子和一株灵草下了山。临走前，你答应阿禾，三十岁一定回来帮她守桥。');
+ note('十六岁那年，你带着 '+p.money+' 两银子和 '+p.herb+' 株灵草下了山。临走前，你答应阿禾，三十岁一定回来帮她守桥。');
 }
 function income(x,m,h){
  const lines=[];
@@ -138,6 +141,7 @@ function finish(reason){
  S.res[2]+=dao;S.res[0]+=6;S.res[1]+=4;
  const row={name:p.name,face:p.face,age:p.age,rank:p.rank,reason,title:reason==='身死道消'?'劫火余灰':reason==='留在人间'?'人间散仙':D.outcomes[kind],dao,route:p.storm?.ways||[],first:climbed&&!S.first,
   no:++S.count,school:p.school,spouse:p.spouse,river:ties().river,guard:ties().school,gifts:ties().gifts,medals:S.medals.filter(n=>!p.old.includes(n)),notes:p.notes.slice(0,10)};
+ registerLife(row);
  if(row.first)S.first=row;
  S.history.unshift(row);if(S.history.length>80)S.history.pop();
  S.end=row;S.life=p=null;
@@ -218,7 +222,7 @@ function taskDone(){
  note('完成师门三载之约，又获授艺。');teach(i);
 }
 function birthday(encounter){
- const a=++p.age;storyYear(a);
+ const a=++p.age;familyYear(a);storyYear(a);
  if(a===18&&S.count&&S.history.length)queue('echo');
  const testAt=[23,38,57,84,138,215,330,500,720].indexOf(a);
  if(testAt>=0&&a<p.limit)queue('trial',testAt);
@@ -235,7 +239,7 @@ function birthday(encounter){
  if([19,26,35,45,55,75,110,155,218,315,450,630].includes(a)&&p.trips.length)queue('trip',p.trips.shift());
  if(a===92&&p.school>=0)teach(p.school);
  if(a===130&&p.school<0)lesson([18,19,20]);
- if(p.school>=0&&p.task<3&&a===p.due+1)note('六载之约已过，仍可修习原有功法。');
+ if(p.school>=0&&p.task<3&&a===p.due+1)note('师门约定的期限已经过了。学过的功法仍然能用。');
  D.friends.forEach((f,i)=>{
   if(p.bonds[i]>=4&&a===f[10]-1&&a<p.limit)queue('late',i);
   if(p.bonds[i]>=0&&a===lastYear(i))note(f[0]+'已经辞世。送信人捎来了最后一封信。');
@@ -313,13 +317,13 @@ function actOne(act,friend=-1){
 // 整段行动在等待抉择、受伤、修满、寿尽时中断，未执行的年份不扣资源。
 function run(act,years,friend=-1){
  if(!p||p.events.length)return 0;
- if(act===3)years=1;
+ if(act===3){if(p.calm)return 0;years=1;}
  let n=0,x=p.exp,m=p.money,h=p.herb;
  while(n<years&&p.age<p.limit){
   const wasReady=ready();
   if(!actOne(act,friend))break;
   n++;
-  if(act===3&&!wasReady||p.events.length||p.hurt&&act!==4||p.rank===36||!wasReady&&ready())break;
+  if(p.events.length||p.hurt&&act!==4||p.rank===36||!wasReady&&ready())break;
  }
  if(n){
   note('你在'+D.regions[p.where]+(D.action[act]||['采药','访友'][act-6])+'，过了 '+n+' 年。'+income(p.exp-x,p.money-m,p.herb-h));
@@ -365,12 +369,25 @@ function seeArt(id){if(id&&D.art.some(a=>a[0]===id))add(S.pictures??=[],id)}
 function eventArt(type,i){
  return ({trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
   echo:'echo',debt:'debt',lantern:'lantern',learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
-  passage:D.passages[i]?.[1],storm:'final',stay:'final',heaven:'ascend',duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
+  student:'master',ancestor:'lineage',passage:D.passages[i]?.[1],storm:'final',stay:'final',heaven:'ascend',duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
 }
 function situation(){
  const {type,ids}=p.events[0],i=ids[0],f=D.friends[i],opt=[],choice=(label,hint,fn,enable=true)=>opt.push({label,hint,fn,enable});
  let title,body,scene=0,face=-1,cg=-1;
- if(type==='passage'){
+ if(type==='student'){
+  const disciple=D.pupils[i],m=member(i);title=disciple[0]+'下山';body=disciple[0]+'从包袱里取出一卷手抄本。山里新收的孩子总练不好开头那几式，托人来请你指点。';
+  choice('亲自示范','弟子的学业最多增加 2 点，你也能得到 4 点修为。'+(S.level[3]?'祖师殿还会留下 1 点道痕。':''),()=>{
+   m.xp=Math.min(6,m.xp+2);p.exp+=4;
+   if(S.level[3]){S.res[2]++;if(++S.incense>=4)medal(11)}
+   timeline(p.name+'在山下指点了'+disciple[0]+'。',S.count+1);
+  });
+  choice('托弟子捎信','门人已替你备好船，三十岁时亲自守桥就能成功。',()=>{p.boat=Math.max(6,p.boat)});
+ }else if(type==='ancestor'){
+  const ancestor=elder(p.patron);title='祖师灯前';
+  body='香案上供着第 '+ancestor.no+' 世的祖师'+ancestor.name.replace(/[<>&]/g,'')+'。'+(['祖师留下的地图上，旧渡旁还空着一段路。','灯座下压着一根锈迹斑斑的桥钉。','灯座是用旧渡船上的木头刻成的。'][ancestor.river])+'你从案头捧起一本旧册。';
+  choice('读行船札记','照着札记准备船只，便能在春汛时保住桥。',()=>{p.boat=Math.max(p.boat,6)});
+  choice('读修行笔记','你会得到 '+(3+Math.floor(ancestor.rank/4))+' 点修为。',()=>{p.exp+=3+Math.floor(ancestor.rank/4)});
+ }else if(type==='passage'){
   let [,,name,story,option,help,cost,herbs,other,detail,growth]=D.passages[i];title=name;body=story;
   choice(option,help+'终劫时可抵一道天雷。',()=>{p.money-=cost;p.herb-=herbs;add(p.insights??=[],i)},p.money>=cost&&p.herb>=herbs);
   choice(other,detail,()=>{if(growth)p.exp+=growth;else if(i===1)p.herb+=3;else p.money+=i===2?6:8});
@@ -493,4 +510,97 @@ function decide(i){
  if(p&&!['result','return'].includes(a.type))note('在「'+a.title+'」中，你选择了「'+c.label+'」。'+income(p.exp-exp,p.money-money,p.herb-herb));
  if(S.book.ways.length===2)medal(13);
  checkLife();
+}
+
+// 传道院的记录与本世状态分开。旧版前尘录没有逐世功法，故只以“旧藏”标注来源。
+function ancestorsFrom(row,arts=[]){
+ return {no:row.no,name:row.name,face:row.face,rank:row.rank,age:row.age,school:row.school,reason:row.reason,arts,river:row.river??0,dao:row.dao};
+}
+function lineage(s=S){
+ if(!s.line){
+  const elders=s.history.map(v=>ancestorsFrom(v));
+  if(s.first&&!elders.some(e=>e.no===s.first.no))elders.push(ancestorsFrom(s.first));
+  s.line={elders,old:[...s.book.spells],members:[],books:[],patron:elders[0]?.no||0,events:[],visits:0};
+  if(s.count)s.line.events.push([s.count,'旧谱重修。现存前尘录中的人物已经入谱，旧版图鉴中见过的功法也已登记。']);
+ }
+ return s.line;
+}
+function timeline(text,at=S.count){
+ const list=lineage().events;
+ list.unshift([at,text]);if(list.length>400)list.length=400;
+}
+function registerLife(row){
+ const tree=lineage(),arts=p.spells.filter(x=>x!==p.inherit);
+ tree.elders.unshift(ancestorsFrom(row,arts));
+ if(!tree.patron)tree.patron=row.no;
+ timeline(row.name+'在'+row.age+'岁时'+(row.reason==='渡尽天劫'?'飞升':row.reason==='身死道消'?'未能渡过死劫':row.reason==='寿元耗尽'?'安然辞世':row.reason==='留在人间'?'选择留在人间':'归隐山林')+'，为宗门留下了 '+row.dao+' 点道痕。');
+ for(const m of tree.members)m.xp=Math.min(6,m.xp+1);
+}
+function elder(no){return lineage().elders.find(e=>e.no===no)}
+function member(id){return lineage().members.find(m=>m.id===id)}
+function writing(id){return lineage().books.find(b=>b.id===id)}
+function honor(no){
+ const a=elder(no);if(!a||lineage().patron===no)return false;
+ lineage().patron=no;timeline('宗门奉第 '+no+' 世的'+a.name+'为本山祖师。');return true;
+}
+function tier(m){return m.xp>=6?3:m.xp>=2?2:1}
+function clerk(post){return S.line?.members.find(m=>m.post===post)}
+function boost(post){
+ const m=clerk(post);if(!m)return 0;
+ return tier(m)+Number(D.pupils[m.id][2]===post);
+}
+function rates(){
+ return [5,10,(S.level[3]===2?90:120)-boost(2)*5];
+}
+function outputAt(j){return j===2?1:S.level[j+1]+boost(j)}
+function assign(id,post){
+ const m=member(id);if(!m||post<0||post>2||!S.level[post+1])return false;
+ const last=clerk(post);if(last)last.post=-1;
+ if(last===m){timeline(D.pupils[id][0]+'暂时卸下了差事。');return true}
+ m.post=post;timeline(D.pupils[id][0]+'奉命照管'+D.buildings[post+1][0]+'。');return true;
+}
+function enroll(id){
+ const t=lineage();if(!D.pupils[id]||member(id)||t.members.length>=S.count+1)return false;
+ t.members.push({id,xp:0,post:-1,teacher:t.patron});
+ seeArt('master');timeline(D.pupils[id][0]+'上山拜师，成为本门弟子。');return true;
+}
+function instruct(id){
+ const m=member(id);if(!m||m.xp>=6||!pay([0,0,1]))return false;
+ m.xp=Math.min(m.xp+2,6);m.teacher=lineage().patron;
+ timeline(D.pupils[id][0]+'修完一课，学业已达'+['入门','亲传','执事'][tier(m)-1]+'。');return true;
+}
+function publishArt(no,id){
+ const t=lineage(),a=elder(no);
+ if(writing(id)||!S.level[5]||!(no===0?t.old:a?.arts)?.includes(id))return false;
+ if(no&&t.books.some(b=>b.no===no))return false;
+ if(!pay([0,0,1]))return false;
+ t.books.unshift({id,no,author:-1,chapter:-1});
+ timeline((a?a.name+'的遗稿':'旧藏')+'「'+D.spells[id][0]+'」已誊入藏经阁。');
+ return true;
+}
+function annotate(id,scribe,chapter){
+ const book=writing(id),m=member(scribe);
+ if(!book||book.chapter>=0||!m||tier(m)<2||!D.guides[chapter]||!pay([0,0,2]))return false;
+ book.author=scribe;book.chapter=chapter;
+ timeline(D.pupils[scribe][0]+'为「'+D.spells[id][0]+'」续写了「'+D.guides[chapter][0]+'」。');return true;
+}
+function carryArt(id){
+ const d=S.draft;if(!d||!writing(id))return false;
+ if(d.manual===id){d.manual=null;return true}
+ if(d.legacy.length>=S.level[0])return false;
+ d.manual=id;return true;
+}
+function enterSchool(d){
+ const t=lineage();p.patron=t.patron;p.pupil=t.members.find(m=>m.post===2)?.id??t.members[0]?.id??-1;
+ const b=writing(d.manual);
+ if(!b||d.legacy.length>=S.level[0])return;
+ p.inherit=b.id;gain('spells',b.id);
+ if(b.chapter===0)p.calm=true;
+ if(b.chapter===1){p.money+=4;p.herb+=2}
+ if(b.chapter===2)p.wit=cap(p.wit+12);
+ note('你带着前人留下的「'+D.spells[b.id][0]+'」下山。'+(b.chapter<0?'':'你还读了「'+D.guides[b.chapter][0]+'」。'));
+}
+function familyYear(a){
+ if(a===21&&p.pupil>=0&&member(p.pupil))queue('student',p.pupil);
+ if(a===28&&p.patron&&elder(p.patron))queue('ancestor');
 }

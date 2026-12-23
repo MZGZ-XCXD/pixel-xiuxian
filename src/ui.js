@@ -37,6 +37,7 @@ function mapPage(){
  const links=[['all','gate','营造'],['book','book','图鉴'],['medals','cup','成就'],['history','scroll','前尘']];
  const init=S.level.slice(1,4).every(l=>!l);
  return `<div class="land"><div class="world">
+ <button class="building academy built" data-a="hall:1" style="--x:78.6%;--y:40.8%"><span class="mark">${icon('book')}传道院</span></button>
  ${coords.map(([x,y],i)=>{
   const lv=S.level[i],cost=costOf(i),can=affordable(cost);
   return btn('site:'+i,`<span class="mark">${D.buildings[i][0]}${lv?'<small>'+lv+'级</small>':''}${can?'<i>'+icon('plus')+'</i>':''}</span>`,'building '+(lv?'built':'')+' b'+i,true,D.buildings[i][0]+(lv?' '+lv+'级':' 待修复')).replace('<button','<button style="--x:'+x+'%;--y:'+y+'%"');
@@ -65,7 +66,7 @@ function siteInfo(){
  ${btn('all','全部建筑','wide')}`];
 }
 function production(){
- return [5,10,S.level[3]===2?90:120].map((m,j)=>`<div class="line">${icon(['wood','rock','jade'][j])}${D.buildings[j+1][0]}<span>每 ${m} 分钟 +${j===2?1:S.level[j+1]||1}</span><b>${S.level[j+1]?'运作中':'待修复'}</b></div>`).join('');
+ return rates().map((m,j)=>`<div class="line">${icon(['wood','rock','jade'][j])}${D.buildings[j+1][0]}<span>每 ${m} 分钟 +${outputAt(j)||1}</span><b>${S.level[j+1]?'运作中':'待修复'}</b></div>`).join('');
 }
 function draftPage(){
  const d=S.draft,[r,a,w,l]=d.rolls[d.choice];
@@ -77,19 +78,20 @@ function draftPage(){
  <div class="line">${item('roots',r)}<span class="muted">灵根</span></div><p>${D.roots[r][2]}</p>
  ${[a,w,l].map((v,i)=>`<div class="stat">${['资质','悟性','气运'][i]}<meter max="100" value="${v}"></meter><b>${v}</b></div>`).join('')}
  <div class="row rolls">${d.rolls.map((_,i)=>btn('choice:'+i,i?'第 '+i+' 掷':'初始',d.choice===i?'active':'')).join('')}</div>
- <p>资质加快修炼，悟性帮助领悟与破境，气运影响相遇。可回选任一结果。</p>
+ <p>资质影响修炼速度，悟性有助于破境，气运影响你与他人相遇的机会。重掷后也能选回原来的结果。</p>${openItem('roots',11)?'<p>混元灵根已开放。若连续七世未曾掷出，下一世初掷必定出现。当前已连续 '+(S.unusual||0)+' 世未出现。</p>':''}
  </aside><article>
  ${heading('天赋九选三',d.traits.length+' / 3')}
  <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
- <div class="line"><h3>宗门传承</h3><span>${d.legacy.length} / ${S.level[0]}</span></div>
- ${S.learned.length?S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join(''):'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
+ <div class="line"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
+ ${S.learned.length?'<div class="row wrap manuals">'+S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join('')+'</div>':lineage().books.length?'':'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
+ ${lineage().books.length?'<p>传世功法限带一卷，和学馆传承共用栏位。点选已带的传承即可卸下。</p><div class="folio">'+lineage().books.map(legacyCard).join('')+'</div>':''}
  <div class="line"><span>你十六岁下山，带着六两银子和一株灵草。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
  </article></div></section></main>`;
 }
 function log(entries){return entries.map(([a,t])=>`<div class="log"><b>${a} 岁</b><span>${esc(t)}</span></div>`).join('')}
 function lifeGoal(){
- if(p.calm&&ready())return '你已静悟过一次，破境时会自动计入这次准备。';
- if(p.hurt)return '负伤中，先静养 '+p.hurt+' 年。静养仍消耗寿元。';
+ if(p.calm&&ready()&&!p.hurt)return '你已经静悟过了，破境时会自动计入这次准备。';
+ if(p.hurt)return '你受了伤，需要休养 '+p.hurt+' 年。这段时间仍会消耗寿元。';
  if(p.age>=p.limit-3)return '寿元将尽。若要突破，请先核对耗时。';
  if(p.rank>=17)return '渡劫大圆满后要接下三道天雷。你已积累 '+(p.insights?.length||0)+' 次历练心得。每次心得都能挡下一道天雷。';
  if(p.school>=0&&p.task<3&&p.age<p.due)return '师门之约 · '+p.due+' 岁前，在'+D.regions[jobPlace[p.school]]+D.action[jobAct[p.school]]+'三年（'+p.task+'/3）';
@@ -137,9 +139,9 @@ function breakthrough(){
  const why=p.hurt?'请先养伤':!ready()?'还差 '+(target()-p.exp)+' 点修为':p.age+r.years>p.limit?'寿元不足':'';
  return ['突破 · '+D.realms[j][0],`${illustration('BR'+(j+1),'compact')}<div class="risk"><div><h3>${story[0]}</h3><p>${story[1]}</p></div><strong>${r.pct}%<small>成功率</small></strong></div>
  <div class="row wide">${story.slice(2).map((t,i)=>btn('path:'+i,t+'<small>成功后 +'+(i?'3 两银子':'2 株灵草')+'</small>',pathway===i?'active':'')).join('')}</div>
- <p>基础 ${r.base}%　悟性与加成 +${r.mod}　再试 +${r.retry}　上限 98%</p>
- <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+pill[0]+' +'+pill[2]+'%（余 '+p.pills[j]+'）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
- <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年 +12%',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
+ <p>基础成功率为 ${r.base}%。悟性等加成提高 ${r.mod} 个百分点，重试提高 ${r.retry} 个百分点。服用${pill[0]}还能提高 ${pill[2]} 个百分点，最终不超过 98%。</p>
+ <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+pill[0]+'（余 '+p.pills[j]+' 枚）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
+ <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年，提高 12 个百分点',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
  <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>损失 ${r.loss} 点修为　35%</div>
  <div>${r.shield?'向死而生 · 免死一次，受伤三年':'身死道消 · 本世结束'}　${r.death}%</div></div>
@@ -197,8 +199,11 @@ function eventInfo(){
 }
 function overlay(){
  switch(panel){
- case 'all':return ['宗门营造',D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
+ case 'all':return ['宗门营造',btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
  case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算时会带回 6 单位木材、4 单位青石和 1～10 点道痕。')+btn('all','前往营造','wide')];
+ case 'pupil':return pupilInfo();
+ case 'archive':return archiveInfo(sourceNo);
+ case 'annotate':return annotateInfo();
  case 'site':return siteInfo();
  case 'book':return codex();
  case 'see':return [D.art[idx][1],illustration(D.art[idx][0])+btn('tab:pictures','回到行旅画卷','wide')];
@@ -208,7 +213,7 @@ function overlay(){
  return `<div class="entry"><b class="${S.medals.includes(i+1)?'gold':''}">${S.medals.includes(i+1)?'已达成':'未达成'} · ${name}</b><p>${t}</p>${unlock.length?'<small>关联　'+unlock.join('、')+'</small>':''}</div>`;
  }).join('')];
  case 'first':return ['首次飞升',historyInfo(S.first)+btn('history','返回前尘录')];
- case 'history':return ['前尘录 · '+S.count+' 世',S.history.length?(S.first?btn('first','首次飞升 · 第 '+S.first.no+' 世','primary wide'):noteBox('达到渡劫大圆满后，再渡过三道天雷，就能在这里留下首通记录。'))+S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>'];
+ case 'history':return ['前尘录 · '+S.count+' 世',journeyProgress()+(S.history.length?(S.first?btn('first','首次飞升 · 第 '+S.first.no+' 世','primary wide'):noteBox('达到渡劫大圆满后，再渡过三道天雷，就能在这里留下首通记录。'))+S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>')];
  case 'record':return ['前尘录',historyInfo(S.history[idx])+btn('history','返回前尘录')];
  case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)+btn('return','携道痕归山','primary wide')];
  case 'event':return eventInfo();
@@ -216,13 +221,14 @@ function overlay(){
  ${['roots','blood','traits','spells','gear','skills'].map(k=>{
  const ids=k==='roots'?[p.root]:k==='blood'?[p.blood]:p[k];
  return '<h3>'+labels[k]+'</h3>'+ (ids.map(i=>'<div class="entry">'+item(k,i)+'<p>'+D[k][i][2]+'</p></div>').join('')||'<p>暂无</p>');
- }).join('')}<h3>传承</h3><p>${p.legacy.map(i=>D.legacy[i].join(' · ')).join('<br>')||'未携带'}</p>`];
+ }).join('')}<h3>传承</h3><p>${[...p.legacy.map(i=>D.legacy[i].join(' · ')),...(p.inherit!=null?['传世功法 · '+D.spells[p.inherit][0]]:[])].join('<br>')||'未携带'}</p>`];
  case 'journal':return ['本世生平',log(p.notes)];
  case 'brew':return furnace();
  case 'break':return breakthrough();
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
+ <h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开尘缘查看各地故人的年龄窗口，拜访能加深情分。24～28 岁回白芦渡放灯，三十岁决定守桥或拜师，四十、五十岁散修仍有机会。三十一岁起可归隐。</p>
  <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才算飞升通关。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
@@ -249,10 +255,20 @@ function validate(s){
  if(s.first)assert(record(s.first)&&s.first.reason==='渡尽天劫');
  else s.first=s.history.slice().reverse().find(e=>e.reason==='渡尽天劫')||null;
  if(s.first)add(s.pictures,'ascend');
+ for(const i of s.book.cg)if(i<6)add(s.pictures,'VO'+(i+1));
+ assert(s.unusual==null||num(s.unusual,7));
+ const tree=lineage(s);
+ const distinct=(arr,key)=>Array.isArray(arr)&&new Set(arr.map(a=>a[key])).size===arr.length;
+ assert(valid(tree.old,20)&&Array.isArray(tree.events)&&tree.events.every(r=>arr(r,2)&&num(r[0])&&typeof r[1]==='string'));
+ assert(distinct(tree.elders,'no')&&tree.elders.every(a=>num(a.no,s.count,1)&&num(a.rank,36)&&num(a.school,5,-1)&&num(a.face,1)&&num(a.age,1500)&&num(a.dao,10)&&valid(a.arts,20)&&num(a.river,2)&&typeof a.name==='string'&&typeof a.reason==='string'));
+ assert(num(tree.patron,s.count)&&(!tree.patron||tree.elders.some(a=>a.no===tree.patron)));
+ assert(distinct(tree.members,'id')&&tree.members.every(m=>num(m.id,5)&&num(m.post,2,-1)&&num(m.teacher,s.count)&&num(m.xp,6))&&distinct(tree.members.filter(m=>m.post>=0),'post'));
+ assert(distinct(tree.books,'id')&&tree.books.every(b=>num(b.id,20)&&num(b.no,s.count)&&num(b.chapter,2,-1)&&num(b.author,5,-1)&&(b.chapter<0||b.author>=0)));
  const d=s.draft,l=s.life;
  assert(Number(!!d)+Number(!!l)+Number(!!s.end)<=1);
  if(d){
   assert(typeof d.name==='string'&&num(d.face,1)&&num(d.blood,3)&&arr(d.offers,9)&&valid(d.offers,23)&&valid(d.traits,23)&&valid(d.legacy,5));
+  assert(d.manual==null||tree.books.some(b=>b.id===d.manual));
   assert(num(d.choice,d.rolls.length-1)&&d.rolls.length<=4&&d.rolls.every(r=>arr(r,4)&&num(r[0],11)&&valid(r.slice(1),100)));
  }
  if(l){
@@ -261,15 +277,18 @@ function validate(s){
   assert(num(l.face,1)&&num(l.root,11)&&num(l.blood,3)&&num(l.last,80,-1)&&arr(l.bonds,6)&&valid(l.bonds,5,-2)&&notes(l.notes)&&arr(l.pills,9)&&valid(l.pills));
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:23}))assert(valid(l[k],v));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
+  if(l.inherit!=null)assert(num(l.inherit,20));
   if(l.insights)assert(valid(l.insights,5));
   if(l.storm)assert(Array.isArray(l.storm.ways)&&l.storm.ways.length<=3&&l.storm.ways.every(w=>typeof w==='string'));
   if(l.ties)assert(num(l.ties.river,2)&&valid(l.ties.extended,5)&&valid(l.ties.gifts,5));
   if(l.lastPicture!=null)assert(typeof l.lastPicture==='string');
   for(let e of l.events){
-   const max={storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
    if(['storm','heaven','stay'].includes(e.type))assert(l.rank===36&&l.storm&&(e.type==='heaven'?l.storm.ways.length===3:l.storm.ways.length<3));
+   if(e.type==='ancestor')assert(tree.elders.some(a=>a.no===l.patron));
+   if(e.type==='student')assert(tree.members.some(m=>m.id===e.ids[0]));
    if(e.type==='oldBox')assert(l.ties?.gifts.length>0);
   }
  }
@@ -292,7 +311,7 @@ function render(reset=false){
  }
  const prev=root.querySelector('.land'),pan=prev&&prev.scrollWidth>prev.clientWidth?prev.scrollLeft:null;
  let offset=reset?0:root.querySelector('main.scroll')?.scrollTop||0;
- root.innerHTML=`<div class="game ${page==='map'?'':'inner'}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='draft'?draftPage():lifePage()}</div>`+modal;
+ root.innerHTML=`<div class="game ${page==='map'?'':'inner'}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():lifePage()}</div>`+modal;
  const land=root.querySelector('.land');
  if(land)land.scrollLeft=pan??(land.scrollWidth-land.clientWidth)/2;
  const main=root.querySelector('main.scroll');if(main)main.scrollTop=offset;
@@ -315,6 +334,19 @@ function command(code){
  case 'pan':root.querySelector('.land').scrollBy({left:(i?1:-1)*innerWidth*.5,behavior:'smooth'});return;
  case 'reload':location.reload();return;
  case 'home':gotoMap();break;
+ case 'hall':panel='';page='hall';hallTab=i;reset=true;seeArt('lineage');break;
+ case 'enroll':if(enroll(i))toast(D.pupils[i][0]+'拜入山门。可以安排差事了。');break;
+ case 'pupil':idx=i;panel='pupil';break;
+ case 'train':if(instruct(i))toast('授课完成，弟子学业已有长进。');break;
+ case 'post':if(assign(idx,i)){panel='';toast('差事已重新安排。')}break;
+ case 'honor':if(honor(i))toast('祖师已经入祠。下次出发可读到这位祖师的笔记。');break;
+ case 'archive':sourceNo=i;panel='archive';break;
+ case 'copy':if(publishArt(sourceNo,i)){panel='';hallTab=2;reset=true;toast('功法已入藏，下一世可在择命时选用。')}break;
+ case 'annotate':selectedBook=i;scribeId=lineage().members.find(m=>tier(m)>1)?.id??-1;chapterId=0;panel='annotate';break;
+ case 'scribe':scribeId=i;break;
+ case 'chapter':chapterId=i;break;
+ case 'write':if(annotate(selectedBook,scribeId,chapterId)){panel='';toast('弟子已经把心得写进功法。')}break;
+ case 'manual':if(!carryArt(i))toast('传承位已满，先点选一项已带的传承把它卸下。');break;
  case 'close':if(panel==='event'||panel==='end')return;panel='';break;
  case 'sound':S.sound=!S.sound;toast(S.sound?'音效已开启':'音效已关闭');break;
  case 'site':case 'paint':case 'record':panel=a;idx=i;break;
@@ -325,7 +357,7 @@ function command(code){
  case 'choice':S.draft.choice=i;break;
  case 'face':S.draft.face=i;break;
  case 'trait':toggle('traits',i);if(!S.draft.traits.includes(i)&&S.draft.traits.length===3)toast('已选满三项，点击已选项可取消');break;
- case 'legacy':toggle('legacy',i);break;
+ case 'legacy':{const had=S.draft.legacy.includes(i);toggle('legacy',i);if(!had&&!S.draft.legacy.includes(i))toast('请先卸下同一学馆的传承，或腾出一个传承位。');break}
  case 'begin':begin();page='life';reset=true;break;
  case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
@@ -379,3 +411,91 @@ function tick(){
 }
 setInterval(tick,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+
+
+let hallTab=1,selectedBook=0,scribeId=-1,chapterId=0,sourceNo=0;
+const homeName=no=>no?'第 '+no+' 世 · '+esc(elder(no)?.name||'山中前辈'):'山门旧藏';
+const portrait=id=>`<div class="apprentice" style="--x:${id%3*50}%;--y:${id>2?100:0}%"></div>`;
+function pupilCard(i){
+ const [name,bio,talent]=D.pupils[i],m=member(i),vacant=lineage().members.length<S.count+1;
+ const job=m?.post>=0?D.buildings[m.post+1][0]:'尚未派驻';
+ return `<section class="entry rollcard">
+ <div class="row">${portrait(i)}<div><h3>${name}</h3><small>${m?['入门','亲传','执事'][tier(m)-1]+' · '+job:'擅长'+D.buildings[talent+1][0]+'的差事'}</small>
+ ${m?'<div class="bar"><i style="width:'+m.xp/6*100+'%"></i></div><small>学业 '+m.xp+' / 6</small>':''}</div></div>
+ <p>${bio}</p>
+ ${m?btn('pupil:'+i,'授课与派驻','wide'):btn('enroll:'+i,vacant?'收入门下':'归山后可再收徒','wide',vacant)}
+ </section>`;
+}
+function pupilInfo(){
+ const m=member(idx),[name,,talent]=D.pupils[idx];
+ return [name+' · '+['入门','亲传','执事'][tier(m)-1],`<div class="row">${portrait(idx)}<div><b>学业 ${m.xp} / 6</b><p>${m.teacher?'师承 '+homeName(m.teacher):'师承开山一脉。'}</p></div></div>
+ <p>每次人生结算，门下弟子的学业都会增加 1 点。满 2 点可晋升亲传，满 6 点可担任执事。亲传和执事都能续写功法。</p>
+ ${btn('train:'+idx,m.xp>=6?'学业已满':'授课一次 · 花 1 点道痕，学业增加 2 点','wide primary',S.res[2]>=1&&m.xp<6)}
+ <h3>安排差事</h3><p>每处只能派驻一人。接替原来的弟子后，原来的弟子会回山待命。做擅长的差事还有额外收益。</p>
+ ${[0,1,2].map(j=>{
+ const plus=tier(m)+Number(j===talent),site=D.buildings[j+1][0],here=clerk(j);
+ return btn('post:'+j,'<b>'+site+'</b><span>'+(j===2?'每轮缩短 '+plus*5+' 分钟':'每轮增产 '+plus+' 单位')+(j===talent?' · 擅长':'')+'</span>'+(!S.level[j+1]?'尚未修复':here===m?'卸任':here?'接替'+D.pupils[here.id][0]:'派驻'),'option',!!S.level[j+1]);
+ }).join('')}`];
+}
+function bookInfo(b){
+ const annex=b.chapter<0?'尚无弟子批注。':D.pupils[b.author][0]+'续写了「'+D.guides[b.chapter][0]+'」。'+D.guides[b.chapter][1];
+ return `<section class="entry scripture">${item('spells',b.id)}<p>${homeName(b.no)}</p><p>${D.spells[b.id][2]}</p><p>${annex}</p>
+ ${b.chapter<0?btn('annotate:'+b.id,'请弟子续写','wide'):''}</section>`;
+}
+function annotateInfo(){
+ const writers=lineage().members.filter(m=>tier(m)>1);
+ return ['续写'+D.spells[selectedBook][0],`<p>每卷可添一篇心得，须由亲传或执事执笔。落笔后，下一世带上此卷即可同时获得心得效果。</p>
+ ${writers.length?'<div class="row wrap">'+writers.map(m=>btn('scribe:'+m.id,D.pupils[m.id][0],m.id===scribeId?'active':'')).join('')+'</div>':noteBox('还没有弟子达到亲传。可以先去「门下弟子」安排一次授课。')}
+ ${D.guides.map(([name,text],k)=>btn('chapter:'+k,'<b>'+name+'</b><span>'+text+'</span>','option '+(k===chapterId?'active':''))).join('')}
+ ${btn('write','确认续写 · 花 2 点道痕','primary wide',scribeId>=0&&S.res[2]>=2)}`];
+}
+function elderCard(a){
+ const active=lineage().patron===a.no;
+ return `<section class="entry elder"><div class="row">${face(a.face)}<div>
+ <h3>${esc(a.name)}</h3><b>第 ${a.no} 世 · ${rankName(a.rank)}</b><p>${a.school<0?'散修':D.schools[a.school][0]} · ${a.age} 岁 · ${esc(a.reason)}</p>
+ </div></div>
+ <p>留下了 ${a.arts.length} 门可查的功法与 ${a.dao} 点道痕。</p>
+ <div class="row wide">${btn('honor:'+a.no,active?'供奉中':'供奉祖师',active?'active':'',!active)}
+ ${a.arts.length?btn('archive:'+a.no,'查看遗稿'):''}</div></section>`;
+}
+function archiveInfo(no){
+ const notes=no===0?lineage().old:elder(no).arts;
+ const used=no!==0&&lineage().books.some(b=>b.no===no);
+ return ['誊录功法',`<h3>${homeName(no)}</h3>
+ <p>修好藏经阁后，可用 1 点道痕誊录一门功法。每位祖师只能传下一卷，已入藏的功法无需重抄。旧藏没有世次记录，不受此限。</p>
+ ${notes.map(i=>btn('copy:'+i,'<b>'+item('spells',i)+'</b><span>'+D.spells[i][2]+'</span>'+(writing(i)?'已收录':used?'已传卷':!S.level[5]?'未修阁':S.res[2]<1?'缺道痕':'选用'),'option',!writing(i)&&!used&&S.level[5]&&S.res[2]>=1)).join('')}
+ ${!S.level[5]?btn('site:5','前往藏经阁','wide'):''}`];
+}
+function hallPage(){
+ const t=lineage(),total=D.pupils.length,can=Math.min(total,S.count+1)-t.members.length;
+ const intro=['供奉一位祖师，下一世二十八岁时可以读到这位前辈的修行笔记。','开山时可收一位弟子。每过一世，就能多收一位。派他们管理产业，离山后也会增产。','从前人手稿中选一卷留下。下一世择命时，可用一个传承位携带一门功法。','每一次修建、收徒、传功与归山的经历都会记在这里。最近四百条记录会一直保留。'];
+ const papers=t.elders.filter(a=>a.arts.some(i=>!writing(i))&&!t.books.some(b=>b.no===a.no));
+ const names=['历代祖师','门下弟子','传世功法','宗门年表'];
+ let body='';
+ if(hallTab===0)body=t.elders.length?'<div class="folio">'+t.elders.map(elderCard).join('')+'</div>':noteBox('山门才立，祖师堂还空着。第一世结束后，你的生平就会写进宗谱。');
+ if(hallTab===1)body=`<div class="line"><b>门下 ${t.members.length} 人 · 还可收 ${can} 人</b>${btn('supply','查看产出')}</div><div class="folio">${indices(D.pupils).sort((a,b)=>Number(!!member(b))-Number(!!member(a))).map(pupilCard).join('')}</div>`;
+ if(hallTab===2)body=`<div class="line"><b>有 ${t.books.length} 卷功法可以带下山</b>${btn('site:5',S.level[5]?'查看藏经阁':'修复藏经阁')}</div>
+ <div class="row wrap">${t.old.some(i=>!writing(i))?btn('archive:0','翻阅旧藏'):''}${papers.map(a=>btn('archive:'+a.no,homeName(a.no)+'的遗稿')).join('')}</div>
+ ${!papers.length&&!t.books.length&&!t.old.length?noteBox('下山后向游师或师门学一门功法。等这一世结束，就能从遗稿里选一门誊入藏经阁。'):''}
+ <div class="folio">${t.books.map(bookInfo).join('')}</div>`;
+ if(hallTab===3)body=t.events.map(([no,s])=>'<div class="log"><b>'+(no?'第 '+no+' 世':'开山')+'</b><span>'+esc(s)+'</span></div>').join('')||noteBox('修复建筑或收下弟子后，第一段往事就会记在这里。');
+ return `<main class="scroll"><section class="frame hall">
+ <div class="hallsky" style="background-image:linear-gradient(90deg,#081f26ed,transparent 95%),url('${PAINTINGS[hallTab===1?'master':'lineage']}')">
+ <div class="line"><h1>传道院</h1>${btn('home','返回宗门')}</div>
+ <p>山门 ${S.level[0]} 级　·　历经 ${S.count} 世　·　藏书 ${t.books.length} 卷</p>
+ </div>
+ <div class="row tabs wrap">${names.map((name,i)=>btn('hall:'+i,name,hallTab===i?'active':'')).join('')}</div>
+ ${noteBox(intro[hallTab])}${body}</section></main>`;
+}
+function legacyCard(b){
+ return btn('manual:'+b.id,item('spells',b.id)+'<p>'+D.spells[b.id][2]+(b.chapter>=0?D.guides[b.chapter][1]:'')+'</p>','card '+(S.draft.manual===b.id?'active':''));
+}
+
+function journeyProgress(){
+ const numbers=Object.keys(labels).map(k=>[k==='pictures'?S.pictures.length:S.book[k].length,k==='pictures'?D.art.length:k==='cg'?7:D[k].length]);
+ const sum=j=>numbers.reduce((a,t)=>a+t[j],0);
+ const buildings=S.level.filter((v,i)=>v===(i===0?3:2)).length;
+ const reaches=[['图鉴与画卷',sum(0),sum(1)],['成就',S.medals.length,D.medals.length],['满级建筑',buildings,7],['学馆传承',S.learned.length,6],['门下弟子',lineage().members.length,6]];
+ const done=S.first&&reaches.every(r=>r[1]===r[2]);
+ return '<h3>'+(done?'百世圆满 · 全收集':S.first?'已经通关 · 继续收集':'修行足迹')+'</h3><div class="progressRows">'+reaches.map(([label,value,total])=>'<div><span>'+label+'</span><div class="bar"><i style="width:'+value/total*100+'%"></i></div><b>'+value+' / '+total+'</b></div>').join('')+'</div>';
+}

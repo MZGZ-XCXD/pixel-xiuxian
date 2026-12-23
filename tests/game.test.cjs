@@ -151,3 +151,39 @@ test('中晚期六场历练可以供散修渡劫',()=>game()(`
  assert.equal(p.insights.length,6);p.rank=36;checkLife();decide(0);decide(0);decide(0);decide(0);
  assert(S.first);assert.equal(S.first.route[0],'雪夜借火');
 `));
+test('传道院限制收徒名额，派驻和换岗都影响离线产出',()=>game()(`
+ assert(build(7));assert(enroll(0));assert(!enroll(0));assert(!enroll(1));assert(assign(0,0));
+ assert.equal(collect(S.at+300000)[0],3);
+ assert(assign(0,1));assert.equal(boost(0),0);assert.equal(boost(1),1);
+ assert.equal(collect(S.at+300000).join(),'1,2,0');
+ assert(assign(0,1));assert.equal(boost(1),0);assert(!instruct(0));
+ finish('归隐山林');assert(enroll(2));assert(assign(2,2));assert.equal(rates()[2],110);
+ assert(instruct(2));assert.equal(rates()[2],105);assert.equal(collect(S.at+95*60000)[2],1);
+`));
+test('祖师传经、弟子续篇与学馆共用栏位，后人不能把继承的经卷当作自己的遗稿',()=>game()(`
+ assert(build(7));assert(build(5));assert(enroll(0));
+ gain('spells',18);gain('spells',19);finish('归隐山林');S.end=null;
+ assert.equal(lineage().patron,1);assert(!publishArt(1,12));assert(publishArt(1,18));assert(!publishArt(1,19));
+ assert(!annotate(18,0,1));assert(instruct(0));assert(!annotate(18,0,1));
+ S.res[2]++;assert(annotate(18,0,1));assert(!annotate(18,0,0));assert.equal(S.res[2],0);
+ S.learned.push(0);draft();assert(!carryArt(18));toggle('legacy',0);assert(carryArt(18));toggle('legacy',0);
+ assert.equal(S.draft.legacy.length,0);S.draft.traits=S.draft.offers.slice(0,3);begin();
+ assert.equal(p.money,10);assert.equal(p.herb,3);assert(spell(18));assert.equal(p.patron,1);
+ assert.equal(p.pupil,0);p.age=20;birthday(false);assert.equal(situation().type,'student');decide(0);
+ assert.equal(S.res[2],1);assert.equal(S.incense,1);p.age=27;birthday(false);assert.equal(situation().type,'ancestor');decide(0);
+ assert(p.boat>=6);finish('归隐山林');assert(!elder(2).arts.includes(18));assert(honor(2));assert.equal(lineage().patron,2);
+`));
+test('旧档恢复时保留图鉴里的功法，来源不明的旧藏不挂在祖师名下',()=>game()(`
+ gain('spells',18);finish('归隐山林');delete S.line;assert(lineage().old.includes(18));assert.equal(elder(1).arts.length,0);
+ assert(build(5));assert(!publishArt(1,18));assert(publishArt(0,18));assert(!publishArt(0,18));assert.equal(writing(18).no,0);
+`));
+test('混元灵根的保底只在解锁后计数，掷到后归零',()=>game()(`
+ finish('归隐山林');S.end=null;S.unusual=7;draft();assert.notEqual(S.draft.rolls[0][0],11);
+ S.draft=null;medal(3);medal(8);draft();assert.equal(S.draft.rolls[0][0],11);
+ roll();S.draft.traits=S.draft.offers.slice(0,3);begin();assert.equal(S.unusual,0);
+`));
+test('九十幅事件图均有独立文件，且没有完全相同的图片',()=>{
+ const ids=game()('D.art.map(row=>row[0])');assert.equal(ids.length,90);assert.equal(new Set(ids).size,90);
+ const images=ids.map(id=>fs.readFileSync('assets/story/'+id+'.webp').toString('base64'));
+ assert.equal(new Set(images).size,90);
+});

@@ -258,3 +258,41 @@ strong small{font-size:.4em;display:block}
 .art{white-space:normal}
 @media(max-width:620px){.break .painting{display:none}.event .painting{max-height:none}.modal.event .inside{padding-top:.65em}.event .option b{flex-basis:31%}}
 .ties{color:#9edfc9;margin:.5em 0;font-size:.92em}
+
+.academy .mark{background:linear-gradient(#35685c,#173234);color:#ffedb6}
+.academy svg{width:1.16em;height:1.16em}
+.hallsky{background-size:cover;background-position:50% 48%;border-radius:5px;padding:1.25em 1.6em;min-height:10.8em;border:1px solid #bf9c60;display:flex;justify-content:space-between;flex-direction:column}
+.hallsky .line{margin:0}
+.hallsky p{color:#fff4d4;font-weight:600;letter-spacing:.05em;text-shadow:0 2px 3px #041b20,1px 0 2px #061921;margin-bottom:0}
+.hallsky h1{text-shadow:0 2px 4px #07191b}
+.hall .tabs{gap:.45em}
+.hall .tabs button{font-size:1.06em;white-space:nowrap}
+.hall .hint{margin-bottom:1em}
+.folio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.folio>.entry{display:flex;flex-direction:column;align-items:stretch;margin:0}
+.folio .entry>p{margin-bottom:.75em}
+.folio .entry>:last-child{margin-top:auto;margin-bottom:0}
+.elders .face,.elder .face{width:4.5em}
+.elder h3,.rollcard h3{margin:0 0 .18em}
+.apprentice{background:var(--pupils) var(--x) var(--y)/300% 200%;width:6.1em;aspect-ratio:1;flex:none;border-radius:5px;outline:1px solid var(--gold)}
+.rollcard .bar{margin:.35em 0}
+.rollcard .row>div+div{flex:1}
+.hall .log b{min-width:6em}
+.manuals button,.pupil button,.annotate button,.folio button{white-space:normal}
+.draftbody .folio{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1em}
+@media(max-width:950px){.folio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){
+ .folio,.draftbody .folio{grid-template-columns:1fr}
+ .hallsky{min-height:9.5em;padding:1em}
+ .hall .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .hall .tabs button{font-size:1em}
+ .line .primary{flex:none}
+ .hall .log b{min-width:4.8em}
+ .archive .option,.annotate .option,.pupil .option{flex-wrap:wrap}
+ .pupil .option b,.archive .option b,.annotate .option b{flex:0 0 auto}
+ .hall .entry{padding:1em}
+}
+.progressRows{margin:.75em 0 1.3em;display:grid;gap:.48em}
+.progressRows>div{display:grid;grid-template-columns:6em 1fr 5em;gap:.6em;align-items:center}
+.progressRows b{text-align:right}
+@media(max-width:620px){.break .painting{display:block;max-height:128px}.break .line button{padding:.54em .66em}}

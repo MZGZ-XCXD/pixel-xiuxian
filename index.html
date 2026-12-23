@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#10272d">
 <title>一山百世 · 像素修仙人生</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect fill='%23163737' width='24' height='24' rx='4'/%3E%3Cpath fill='%23ffdb8a' d='M2 19L11 4 16 13 19 9 23 19Z'/%3E%3C/svg%3E">
-<style>:root{--map:url("assets/map.webp?v=0.4.0");--cg:url("assets/cg.webp?v=0.4.0");--faces:url("assets/faces.webp?v=0.4.0");--scenes:url("assets/scenes.webp?v=0.4.0");}
+<style>:root{--map:url("assets/map.webp?v=0.5.0");--cg:url("assets/cg.webp?v=0.5.0");--faces:url("assets/faces.webp?v=0.5.0");--scenes:url("assets/scenes.webp?v=0.5.0");--pupils:url("assets/pupils.webp?v=0.5.0");}
 *{box-sizing:border-box}
 :root{--ink:#0b2028;--text:#f9efd6;--gold:#f7cd80;--muted:#c0cec5;--rule:#b098644f;--serif:STKaiti,KaiTi,"Kaiti SC","Songti SC",SimSun,serif;--s:clamp(14px,1.07vw,17px);color-scheme:dark}
 html,body,#root,.game{margin:0;height:100%;overflow:hidden}
@@ -267,14 +267,52 @@ strong small{font-size:.4em;display:block}
 .art{white-space:normal}
 @media(max-width:620px){.break .painting{display:none}.event .painting{max-height:none}.modal.event .inside{padding-top:.65em}.event .option b{flex-basis:31%}}
 .ties{color:#9edfc9;margin:.5em 0;font-size:.92em}
+
+.academy .mark{background:linear-gradient(#35685c,#173234);color:#ffedb6}
+.academy svg{width:1.16em;height:1.16em}
+.hallsky{background-size:cover;background-position:50% 48%;border-radius:5px;padding:1.25em 1.6em;min-height:10.8em;border:1px solid #bf9c60;display:flex;justify-content:space-between;flex-direction:column}
+.hallsky .line{margin:0}
+.hallsky p{color:#fff4d4;font-weight:600;letter-spacing:.05em;text-shadow:0 2px 3px #041b20,1px 0 2px #061921;margin-bottom:0}
+.hallsky h1{text-shadow:0 2px 4px #07191b}
+.hall .tabs{gap:.45em}
+.hall .tabs button{font-size:1.06em;white-space:nowrap}
+.hall .hint{margin-bottom:1em}
+.folio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.folio>.entry{display:flex;flex-direction:column;align-items:stretch;margin:0}
+.folio .entry>p{margin-bottom:.75em}
+.folio .entry>:last-child{margin-top:auto;margin-bottom:0}
+.elders .face,.elder .face{width:4.5em}
+.elder h3,.rollcard h3{margin:0 0 .18em}
+.apprentice{background:var(--pupils) var(--x) var(--y)/300% 200%;width:6.1em;aspect-ratio:1;flex:none;border-radius:5px;outline:1px solid var(--gold)}
+.rollcard .bar{margin:.35em 0}
+.rollcard .row>div+div{flex:1}
+.hall .log b{min-width:6em}
+.manuals button,.pupil button,.annotate button,.folio button{white-space:normal}
+.draftbody .folio{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1em}
+@media(max-width:950px){.folio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){
+ .folio,.draftbody .folio{grid-template-columns:1fr}
+ .hallsky{min-height:9.5em;padding:1em}
+ .hall .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .hall .tabs button{font-size:1em}
+ .line .primary{flex:none}
+ .hall .log b{min-width:4.8em}
+ .archive .option,.annotate .option,.pupil .option{flex-wrap:wrap}
+ .pupil .option b,.archive .option b,.annotate .option b{flex:0 0 auto}
+ .hall .entry{padding:1em}
+}
+.progressRows{margin:.75em 0 1.3em;display:grid;gap:.48em}
+.progressRows>div{display:grid;grid-template-columns:6em 1fr 5em;gap:.6em;align-items:center}
+.progressRows b{text-align:right}
+@media(max-width:620px){.break .painting{display:block;max-height:128px}.break .line button{padding:.54em .66em}}
 </style>
 </head>
 <body><div id="root"></div><div id="toast" role="status"></div>
 <input id="import" type="file" accept=".json,application/json" hidden>
-<script>const PAINTINGS={"ascend":"assets/story/ascend.webp?v=0.4.0","BR1":"assets/story/BR1.webp?v=0.4.0","BR2":"assets/story/BR2.webp?v=0.4.0","BR3":"assets/story/BR3.webp?v=0.4.0","BR4":"assets/story/BR4.webp?v=0.4.0","BR5":"assets/story/BR5.webp?v=0.4.0","BR6":"assets/story/BR6.webp?v=0.4.0","BR7":"assets/story/BR7.webp?v=0.4.0","BR8":"assets/story/BR8.webp?v=0.4.0","BR9":"assets/story/BR9.webp?v=0.4.0","CU1":"assets/story/CU1.webp?v=0.4.0","CU2":"assets/story/CU2.webp?v=0.4.0","CU3":"assets/story/CU3.webp?v=0.4.0","debt":"assets/story/debt.webp?v=0.4.0","DU1":"assets/story/DU1.webp?v=0.4.0","DU2":"assets/story/DU2.webp?v=0.4.0","DU3":"assets/story/DU3.webp?v=0.4.0","DU4":"assets/story/DU4.webp?v=0.4.0","DU5":"assets/story/DU5.webp?v=0.4.0","DU6":"assets/story/DU6.webp?v=0.4.0","DU7":"assets/story/DU7.webp?v=0.4.0","DU8":"assets/story/DU8.webp?v=0.4.0","DU9":"assets/story/DU9.webp?v=0.4.0","duel":"assets/story/duel.webp?v=0.4.0","echo":"assets/story/echo.webp?v=0.4.0","exam30":"assets/story/exam30.webp?v=0.4.0","examLater":"assets/story/examLater.webp?v=0.4.0","farewell":"assets/story/farewell.webp?v=0.4.0","final":"assets/story/final.webp?v=0.4.0","FR1":"assets/story/FR1.webp?v=0.4.0","FR2":"assets/story/FR2.webp?v=0.4.0","FR3":"assets/story/FR3.webp?v=0.4.0","FR4":"assets/story/FR4.webp?v=0.4.0","FR5":"assets/story/FR5.webp?v=0.4.0","FR6":"assets/story/FR6.webp?v=0.4.0","harbor":"assets/story/harbor.webp?v=0.4.0","lantern":"assets/story/lantern.webp?v=0.4.0","learn":"assets/story/learn.webp?v=0.4.0","letter":"assets/story/letter.webp?v=0.4.0","LY1":"assets/story/LY1.webp?v=0.4.0","LY2":"assets/story/LY2.webp?v=0.4.0","LY3":"assets/story/LY3.webp?v=0.4.0","LY4":"assets/story/LY4.webp?v=0.4.0","LY5":"assets/story/LY5.webp?v=0.4.0","LY6":"assets/story/LY6.webp?v=0.4.0","market":"assets/story/market.webp?v=0.4.0","ME1":"assets/story/ME1.webp?v=0.4.0","ME2":"assets/story/ME2.webp?v=0.4.0","ME3":"assets/story/ME3.webp?v=0.4.0","ME4":"assets/story/ME4.webp?v=0.4.0","ME5":"assets/story/ME5.webp?v=0.4.0","ME6":"assets/story/ME6.webp?v=0.4.0","returnA":"assets/story/returnA.webp?v=0.4.0","returnB":"assets/story/returnB.webp?v=0.4.0","shop":"assets/story/shop.webp?v=0.4.0","snow":"assets/story/snow.webp?v=0.4.0","TE1":"assets/story/TE1.webp?v=0.4.0","TE2":"assets/story/TE2.webp?v=0.4.0","TE3":"assets/story/TE3.webp?v=0.4.0","TE4":"assets/story/TE4.webp?v=0.4.0","TE5":"assets/story/TE5.webp?v=0.4.0","TE6":"assets/story/TE6.webp?v=0.4.0","TR1":"assets/story/TR1.webp?v=0.4.0","TR10":"assets/story/TR10.webp?v=0.4.0","TR11":"assets/story/TR11.webp?v=0.4.0","TR12":"assets/story/TR12.webp?v=0.4.0","TR2":"assets/story/TR2.webp?v=0.4.0","TR3":"assets/story/TR3.webp?v=0.4.0","TR4":"assets/story/TR4.webp?v=0.4.0","TR5":"assets/story/TR5.webp?v=0.4.0","TR6":"assets/story/TR6.webp?v=0.4.0","TR7":"assets/story/TR7.webp?v=0.4.0","TR8":"assets/story/TR8.webp?v=0.4.0","TR9":"assets/story/TR9.webp?v=0.4.0","village":"assets/story/village.webp?v=0.4.0","VO1":"assets/story/VO1.webp?v=0.4.0","VO2":"assets/story/VO2.webp?v=0.4.0","VO3":"assets/story/VO3.webp?v=0.4.0","VO4":"assets/story/VO4.webp?v=0.4.0","VO5":"assets/story/VO5.webp?v=0.4.0","VO6":"assets/story/VO6.webp?v=0.4.0","WI1":"assets/story/WI1.webp?v=0.4.0","WI2":"assets/story/WI2.webp?v=0.4.0","WI3":"assets/story/WI3.webp?v=0.4.0","WI4":"assets/story/WI4.webp?v=0.4.0","WI5":"assets/story/WI5.webp?v=0.4.0","WI6":"assets/story/WI6.webp?v=0.4.0","woods":"assets/story/woods.webp?v=0.4.0"}</script>
-<script src="src/content.js?v=0.4.0"></script>
-<script src="src/engine.js?v=0.4.0"></script>
-<script src="src/icons.js?v=0.4.0"></script>
-<script src="src/ui.js?v=0.4.0"></script>
+<script>const PAINTINGS={"ascend":"assets/story/ascend.webp?v=0.5.0","BR1":"assets/story/BR1.webp?v=0.5.0","BR2":"assets/story/BR2.webp?v=0.5.0","BR3":"assets/story/BR3.webp?v=0.5.0","BR4":"assets/story/BR4.webp?v=0.5.0","BR5":"assets/story/BR5.webp?v=0.5.0","BR6":"assets/story/BR6.webp?v=0.5.0","BR7":"assets/story/BR7.webp?v=0.5.0","BR8":"assets/story/BR8.webp?v=0.5.0","BR9":"assets/story/BR9.webp?v=0.5.0","CU1":"assets/story/CU1.webp?v=0.5.0","CU2":"assets/story/CU2.webp?v=0.5.0","CU3":"assets/story/CU3.webp?v=0.5.0","debt":"assets/story/debt.webp?v=0.5.0","DU1":"assets/story/DU1.webp?v=0.5.0","DU2":"assets/story/DU2.webp?v=0.5.0","DU3":"assets/story/DU3.webp?v=0.5.0","DU4":"assets/story/DU4.webp?v=0.5.0","DU5":"assets/story/DU5.webp?v=0.5.0","DU6":"assets/story/DU6.webp?v=0.5.0","DU7":"assets/story/DU7.webp?v=0.5.0","DU8":"assets/story/DU8.webp?v=0.5.0","DU9":"assets/story/DU9.webp?v=0.5.0","duel":"assets/story/duel.webp?v=0.5.0","echo":"assets/story/echo.webp?v=0.5.0","exam30":"assets/story/exam30.webp?v=0.5.0","examLater":"assets/story/examLater.webp?v=0.5.0","farewell":"assets/story/farewell.webp?v=0.5.0","final":"assets/story/final.webp?v=0.5.0","FR1":"assets/story/FR1.webp?v=0.5.0","FR2":"assets/story/FR2.webp?v=0.5.0","FR3":"assets/story/FR3.webp?v=0.5.0","FR4":"assets/story/FR4.webp?v=0.5.0","FR5":"assets/story/FR5.webp?v=0.5.0","FR6":"assets/story/FR6.webp?v=0.5.0","harbor":"assets/story/harbor.webp?v=0.5.0","lantern":"assets/story/lantern.webp?v=0.5.0","learn":"assets/story/learn.webp?v=0.5.0","letter":"assets/story/letter.webp?v=0.5.0","lineage":"assets/story/lineage.webp?v=0.5.0","LY1":"assets/story/LY1.webp?v=0.5.0","LY2":"assets/story/LY2.webp?v=0.5.0","LY3":"assets/story/LY3.webp?v=0.5.0","LY4":"assets/story/LY4.webp?v=0.5.0","LY5":"assets/story/LY5.webp?v=0.5.0","LY6":"assets/story/LY6.webp?v=0.5.0","market":"assets/story/market.webp?v=0.5.0","master":"assets/story/master.webp?v=0.5.0","ME1":"assets/story/ME1.webp?v=0.5.0","ME2":"assets/story/ME2.webp?v=0.5.0","ME3":"assets/story/ME3.webp?v=0.5.0","ME4":"assets/story/ME4.webp?v=0.5.0","ME5":"assets/story/ME5.webp?v=0.5.0","ME6":"assets/story/ME6.webp?v=0.5.0","returnA":"assets/story/returnA.webp?v=0.5.0","returnB":"assets/story/returnB.webp?v=0.5.0","shop":"assets/story/shop.webp?v=0.5.0","snow":"assets/story/snow.webp?v=0.5.0","TE1":"assets/story/TE1.webp?v=0.5.0","TE2":"assets/story/TE2.webp?v=0.5.0","TE3":"assets/story/TE3.webp?v=0.5.0","TE4":"assets/story/TE4.webp?v=0.5.0","TE5":"assets/story/TE5.webp?v=0.5.0","TE6":"assets/story/TE6.webp?v=0.5.0","TR1":"assets/story/TR1.webp?v=0.5.0","TR10":"assets/story/TR10.webp?v=0.5.0","TR11":"assets/story/TR11.webp?v=0.5.0","TR12":"assets/story/TR12.webp?v=0.5.0","TR2":"assets/story/TR2.webp?v=0.5.0","TR3":"assets/story/TR3.webp?v=0.5.0","TR4":"assets/story/TR4.webp?v=0.5.0","TR5":"assets/story/TR5.webp?v=0.5.0","TR6":"assets/story/TR6.webp?v=0.5.0","TR7":"assets/story/TR7.webp?v=0.5.0","TR8":"assets/story/TR8.webp?v=0.5.0","TR9":"assets/story/TR9.webp?v=0.5.0","village":"assets/story/village.webp?v=0.5.0","VO1":"assets/story/VO1.webp?v=0.5.0","VO2":"assets/story/VO2.webp?v=0.5.0","VO3":"assets/story/VO3.webp?v=0.5.0","VO4":"assets/story/VO4.webp?v=0.5.0","VO5":"assets/story/VO5.webp?v=0.5.0","VO6":"assets/story/VO6.webp?v=0.5.0","WI1":"assets/story/WI1.webp?v=0.5.0","WI2":"assets/story/WI2.webp?v=0.5.0","WI3":"assets/story/WI3.webp?v=0.5.0","WI4":"assets/story/WI4.webp?v=0.5.0","WI5":"assets/story/WI5.webp?v=0.5.0","WI6":"assets/story/WI6.webp?v=0.5.0","woods":"assets/story/woods.webp?v=0.5.0"}</script>
+<script src="src/content.js?v=0.5.0"></script>
+<script src="src/engine.js?v=0.5.0"></script>
+<script src="src/icons.js?v=0.5.0"></script>
+<script src="src/ui.js?v=0.5.0"></script>
 </body>
 </html>

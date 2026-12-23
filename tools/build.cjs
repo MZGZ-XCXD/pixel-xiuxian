@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync('src/'+f,'utf8').replace(/\r/g,''),page=read('shel
 const scripts=['content.js','engine.js','icons.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
 fs.mkdirSync('dist',{recursive:true});
 for(const offline of [false,true]){
- const variables=['map','cg','faces','scenes'].map(k=>{
+ const variables=['map','cg','faces','scenes','pupils'].map(k=>{
   const path='assets/'+k+'.webp';
   return '--'+k+':url("'+(offline?'data:image/webp;base64,'+fs.readFileSync(path).toString('base64'):path+'?v='+version)+'");';
  }).join('');
