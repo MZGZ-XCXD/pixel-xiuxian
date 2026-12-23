@@ -1,24 +1,26 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.5.0
+原创像素修仙人生游戏 · v0.5.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.5.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.5.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.5.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.5.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
-## 一脉相承
+## 在手机上游玩
 
-山门右侧新增传道院。每一世的生平都会写入宗谱。修好藏经阁后，可以从每位祖师的遗稿中挑一门功法传给后人。
+建议直接用手机浏览器打开在线版。滑动山门地图或点两侧箭头查看各处建筑。竖屏时可在底部直接进入「传道」，在择命页点下方的「天赋」或「传承」跳到对应位置。修行中一边看生平，一边在下方选择年数并执行行程。打开弹窗后可以上下滑动查看全部内容。
 
-六位弟子各有所长。派他们照看林场、采石场或祖师殿，可以增加宗门收入。你还可以亲自授课，请学有所成的弟子为功法续写心得。
+## 掌中山门
 
-传世功法与学馆传承共用栏位。宗门年表记录营造、师承与飞升。旧存档中无法查明出处的功法会列入旧藏。
+手机竖屏下，选择天赋和安排行程时，常用按钮会留在屏幕下方。你可以直接跳到天赋或传承，也能随时调整行程年数。
 
-前尘录新增首通和全收集进度。新增「祖师堂」与「山中授业」两幅画，行旅图鉴现有九十幅画卷。
+宗门底部增加了传道院入口。手机端放大了按钮，弹窗会避开屏幕边缘。选择丹药、静心或切换破境奖励时，页面会保留阅读位置。
 
-开放混元灵根后，若连续七世没有掷出，第八世第一次掷骰时必定出现。静悟的效果会保留到下次尝试突破大境界，期间无需重复静悟。
+携带「行囊篇」时，择命页会按实际数量显示下山的银两和灵草。修行规则和存档格式保持不变。
+
+修复了回看首次飞升记录时，关闭按钮可能移出屏幕的问题。
 
 ## 第一次下山
 
@@ -50,6 +52,8 @@
 node --test tests/*.test.cjs
 node tools/build.cjs
 ```
+
+另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。
 
 源文件位于 `src/`，画面文件位于 `assets/`。构建生成网站入口 `index.html` 和独立文件 `dist/pixel-xiuxian.html`。前者配合源码和素材目录部署，后者内嵌全部样式、脚本和 WebP 图片。
 

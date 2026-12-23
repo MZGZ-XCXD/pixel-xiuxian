@@ -44,8 +44,8 @@ function mapPage(){
  }).join('')}</div></div>
  <div class="pan-arrows">${btn("pan:0","‹","",true,"查看西山")}${btn("pan:1","›","",true,"查看东山")}</div>
  <div class="petals" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${i*17%100}%;animation-delay:-${i*1.19}s;animation-duration:${8+i%9}s"></i>`).join('')}</div>
- <footer><nav>${links.map(([a,k,l])=>btn(a,'<span>'+icon(k)+'</span>'+l,'navbtn')).join('')}</nav>
- ${init?btn('site:7',icon('gate')+'修复三坊 <b>›</b>','first'):''}
+ <footer><nav>${btn('academy','<span>'+icon('book')+'</span>传道','navbtn pocket')}${links.map(([a,k,l])=>btn(a,'<span>'+icon(k)+'</span>'+l,'navbtn')).join('')}</nav>
+ ${init?btn('site:7',icon('gate')+'修复三坊 <b>›</b>','restoreSites'):''}
  <div class="journey"><small>${p?esc(p.name)+' · '+p.age+' 岁 · '+rankName(p.rank):'第 '+(S.count+1)+' 世　·　'+(S.draft?'命格未定':'山下春正好')}</small>
  ${btn('depart',icon('sword')+(p?'续写此生':S.draft?'继续择命':'下山入世')+'<b>›</b>','go')}</div></footer>`;
 }
@@ -80,12 +80,13 @@ function draftPage(){
  <div class="row rolls">${d.rolls.map((_,i)=>btn('choice:'+i,i?'第 '+i+' 掷':'初始',d.choice===i?'active':'')).join('')}</div>
  <p>资质影响修炼速度，悟性有助于破境，气运影响你与他人相遇的机会。重掷后也能选回原来的结果。</p>${openItem('roots',11)?'<p>混元灵根已开放。若连续七世未曾掷出，下一世初掷必定出现。当前已连续 '+(S.unusual||0)+' 世未出现。</p>':''}
  </aside><article>
- ${heading('天赋九选三',d.traits.length+' / 3')}
+ <div class="talentTitle">${heading('天赋九选三',d.traits.length+' / 3')}</div>
  <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
- <div class="line"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
+ <div class="line legacyTitle"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
  ${S.learned.length?'<div class="row wrap manuals">'+S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join('')+'</div>':lineage().books.length?'':'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
  ${lineage().books.length?'<p>传世功法限带一卷，和学馆传承共用栏位。点选已带的传承即可卸下。</p><div class="folio">'+lineage().books.map(legacyCard).join('')+'</div>':''}
- <div class="line"><span>你十六岁下山，带着六两银子和一株灵草。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
+ <p class="pocket">你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</p>
+ <div class="line draftDock"><div class="pocket">${btn('jump:0','天赋 '+d.traits.length+'/3')}${btn('jump:1','传承 '+(d.legacy.length+Number(d.manual!=null))+'/'+S.level[0])}</div><span>你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
  </article></div></section></main>`;
 }
 function log(entries){return entries.map(([a,t])=>`<div class="log"><b>${a} 岁</b><span>${esc(t)}</span></div>`).join('')}
@@ -120,8 +121,8 @@ function lifePage(){
  ${noteBox(lifeGoal())}
  ${p.age>=30?'<div class="ties">白芦渡 · '+['旧桥已毁','长桥仍在','有船往来'][ties().river]+(ties().school?'　师门护法':'')+(ties().gifts.length?'　故人信物 × '+ties().gifts.length:'')+'</div>':''}
  <div class="actions">${[0,1,2,6,p.hurt?4:3,5].map(a=>btn('act:'+a,actions[a]+'<small>'+yields[a]+'</small>',p.act===a?'active':'',(!p.hurt||a===4)&&(a!==5||p.rank>=9),a===5?'金丹起可云游':actions[a])).join('')}</div>
- <div class="line"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'',p.act!==3||y===1)).join('')}</div>
- ${btn('run',actions[p.act]+' ›','primary')}</div>
+ <div class="line planDock"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'',p.act!==3||y===1)).join('')}</div>
+ ${btn('run',actions[p.act]+'<span class="pocket">'+p.years+' 年</span> ›','primary')}</div>
  <div class="ledger">${log(p.notes.slice(0,5))}</div>
  </article></div></section></main>`;
 }
@@ -310,12 +311,23 @@ function render(reset=false){
   modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`;
  }
  const prev=root.querySelector('.land'),pan=prev&&prev.scrollWidth>prev.clientWidth?prev.scrollLeft:null;
+ const samePanel=panel&&root.querySelector('.modal')?.classList.contains(panel);
+ const innerY=samePanel&&panel!=='event'&&panel!=='book'?root.querySelector('.inside')?.scrollTop:0;
  let offset=reset?0:root.querySelector('main.scroll')?.scrollTop||0;
- root.innerHTML=`<div class="game ${page==='map'?'':'inner'}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():lifePage()}</div>`+modal;
+ root.innerHTML=`<div class="game ${page==='map'?'':'inner'} screen-${page}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():lifePage()}</div>`+modal;
  const land=root.querySelector('.land');
  if(land)land.scrollLeft=pan??(land.scrollWidth-land.clientWidth)/2;
  const main=root.querySelector('main.scroll');if(main)main.scrollTop=offset;
+ if(innerY)root.querySelector('.inside').scrollTop=innerY;
 }
+// 设备转向时重新居中。仅改变可视高度时保留玩家在山上的位置。
+let mapWidth=innerWidth;
+window.addEventListener('resize',()=>{
+ if(mapWidth===innerWidth)return;
+ mapWidth=innerWidth;
+ const land=root.querySelector('.land');
+ if(land)land.scrollLeft=(land.scrollWidth-land.clientWidth)/2;
+});
 function gotoMap(){page='map';panel=''}
 function afterStep(){
  panel='';
@@ -334,6 +346,11 @@ function command(code){
  case 'pan':root.querySelector('.land').scrollBy({left:(i?1:-1)*innerWidth*.5,behavior:'smooth'});return;
  case 'reload':location.reload();return;
  case 'home':gotoMap();break;
+ case 'academy':command('hall:1');return;
+ case 'jump':{
+  const anchor=root.querySelector(i?'.legacyTitle':'.talentTitle');
+  anchor?.scrollIntoView({block:'start'});return;
+ }
  case 'hall':panel='';page='hall';hallTab=i;reset=true;seeArt('lineage');break;
  case 'enroll':if(enroll(i))toast(D.pupils[i][0]+'拜入山门。可以安排差事了。');break;
  case 'pupil':idx=i;panel='pupil';break;
