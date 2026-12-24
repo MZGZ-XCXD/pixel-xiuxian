@@ -141,6 +141,8 @@ function lesson(ids){
 }
 function teach(i){lesson([i*3,i*3+1,i*3+2])}
 function finish(reason){
+ const outstanding=S.rivers?.job;
+ if(outstanding?.i===6&&outstanding.board)outstanding.board.pending=-1;
  const climbed=reason==='渡尽天劫';
  const achieved=!!p.trade, kind=climbed?4:achieved?(p.bridge?1:2):p.rank?3:0;
  medal(1);if(!p.rank&&achieved&&reason==='寿元耗尽')medal(14);
@@ -155,7 +157,7 @@ function finish(reason){
  S.end=row;S.life=p=null;
 }
 function checkLife(){
- if(!p||p.events.length)return;
+ if(!p||p.events.length||p.duel)return;
  if(p.rank===36){
   if(p.storm?.retired)finish('留在人间');
   else if(p.storm?.through)finish('渡尽天劫');
@@ -221,7 +223,7 @@ function attempt(use,focus,path){
 }
 const jobPlace=[2,0,1,1,4,5],jobAct=[0,2,1,2,1,2];
 function taskDone(){
- const i=p.school;medal(3);
+ const i=p.school;medal(3);Arts.reputation(i,2);
  if(has(17))p.exp+=5;
  if(i===0)gain('gear',1);
  if(i===3)gain('gear',3);
@@ -234,6 +236,7 @@ function birthday(encounter){
  if(a===18&&S.count&&S.history.length)queue('echo');
  const testAt=[23,38,57,84,138,215,330,500,720].indexOf(a);
  if(testAt>=0&&a<p.limit)queue('trial',testAt);
+ if(p.arts?.feud&&a%11===0&&a<p.limit)queue('pursuit',p.arts.enemy);
  if(a===20){if(has(9))p.money+=2;lesson([18,19,20])}
  if(a>=24&&a<=28&&!p.done.includes('lantern')&&p.where===0){once('lantern');queue('lantern')}
  if([30,40,50].includes(a)&&p.school<0){
@@ -289,7 +292,7 @@ function actOne(act,friend=-1){
   if(n%3===0&&spell(7))p.money+=2;
   if(rt===9&&once('lightning')){p.exp+=5;p.hurt=1;note('雷灵根迸发，静养一年。')}
   if(spell(12)&&p.limit-p.age>=4&&once('borrow')){
-   p.cut=has(21)?1:2;p.limit-=p.cut;p.exp+=9;note('你施展借命诀，修为增加了 9 点，寿命缩短了 '+p.cut+' 年。');
+   const loss=has(21)?1:2;p.cut+=loss;p.limit-=loss;p.exp+=9;note('你施展借命诀，修为增加了 9 点，寿命缩短了 '+p.cut+' 年。');
   }
  }else if(act===1){
   p.money+=3+2*Number(p.gift===5)+Number(gear(5))+Number(spell(1))+(spell(13)?4:0)+(skill(1)?2:0)+(spell(19)?2:0);
@@ -341,7 +344,7 @@ function actOne(act,friend=-1){
 }
 // 整段行动在等待抉择、受伤、修满、寿尽时中断，未执行的年份不扣资源。
 function run(act,years,friend=-1){
- if(!p||p.events.length)return 0;
+ if(!p||p.events.length||p.duel)return 0;
  if(act===3){if(p.calm)return 0;years=1;}
  let n=0,x=p.exp,m=p.money,h=p.herb;
  while(n<years&&p.age<p.limit){
@@ -371,7 +374,7 @@ function marry(i){
  note('你和'+D.friends[i][0]+'结为了道侣。');
 }
 function join(i){
- p.school=i;p.due=p.age+(has(14)?8:6);
+ p.school=i;Arts.reputation(i,1);p.due=p.age+(has(14)?8:6);
  discover('schools',i);
  if(p.age===30){p.bridge=false;medal(4);discover('ways',1);if(has(4))p.exp+=3}
  if(S.book.schools.length>=4)medal(15);
@@ -392,14 +395,20 @@ function bridge(){
 }
 function seeArt(id){if(id&&D.art.some(a=>a[0]===id))add(S.pictures??=[],id)}
 function eventArt(type,i){
- return ({trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
+ return ({pursuit:'duel',trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
   echo:'echo',debt:'debt',lantern:'lantern',learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
   student:'master',ancestor:'lineage',passage:D.passages[i]?.[1],storm:'final',stay:'final',heaven:'ascend',duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
 }
 function situation(){
  const {type,ids}=p.events[0],i=ids[0],f=D.friends[i],opt=[],choice=(label,hint,fn,enable=true)=>opt.push({label,hint,fn,enable});
  let title,body,scene=0,face=-1,cg=-1;
- if(type==='student'){
+ if(type==='pursuit'){
+  const a=Arts.sheet();
+  title=D.schools[i][0]+'的战帖';body='弟子带来一支断箭，信上只写了一行字。“旧账未了，今夜在山门前等你。”';
+  choice('守住山门','亲自迎敌，门下弟子会来增援。守住山门可得三点道痕。',()=>Arts.start(11));
+  choice('当面和解','交还四两银子，对方会撤下追杀令。',()=>{p.money-=4;a.feud=0;a.rep[i]=0},p.money>=4);
+  choice('撤出争地','损失至多三点修为，保住弟子，追兵不再来。',()=>{p.exp=Math.max(0,p.exp-3);a.feud=0;a.rep[i]=0});
+ }else if(type==='student'){
   const disciple=D.pupils[i],m=member(i);title=disciple[0]+'下山';body=disciple[0]+'从包袱里取出一卷手抄本。山里新收的孩子总练不好开头那几式，托人来请你指点。';
   choice('亲自示范','弟子的学业最多增加 2 点，你也能得到 4 点修为。'+(S.level[3]?'祖师殿还会留下 1 点道痕。':''),()=>{
    m.xp=Math.min(6,m.xp+2);p.exp+=4;
@@ -467,14 +476,8 @@ function situation(){
   choice('带药赶路','你会保留全部灵草。',()=>{});
  }else if(type==='trial'){
   const [name,text,fight,safe,school,relic]=D.trials[i];title=name;body=text;scene=i%2?2:1;
-  const total=cap(44+Math.floor(p.apt/6)+p.spells.length*4+p.skills.length*3+(p.school===school?18:0)+p.spouse.filter(alive).length*5,95);
   const v=6+i*3;
-  choice(fight,'胜算为 '+total+'%。获胜可得 '+v+' 点修为和'+(gear(relic)?' 6 两银子':'「'+D.gear[relic][0]+'」')+'。失手后须养伤一年。',()=>{
-   if(chance(total)){
-    p.exp+=v;if(gear(relic))p.money+=6;else gain('gear',relic);
-    queue('result',true,'斗法得胜，心有所悟，修为增加 '+v+'。');
-   }else{p.hurt++;queue('result',false,'斗法落败，经脉受创，须多休养一年。')}
-  });
+  choice(fight,'亲自出招。胜利可得 '+v+' 点修为和'+(gear(relic)?' 6 两银子':'「'+D.gear[relic][0]+'」')+'。落败需养伤一年，可中途撤离。',()=>Arts.start(i));
   choice(safe,i%2?'村民会送你 2 株灵草。':'你会收到 '+(3+i)+' 两银子的谢礼。',()=>{if(i%2)p.herb+=2;else p.money+=3+i});
  }else if(type==='echo'){
   title='隔世来信';scene=3;body=D.echo[0]+String(S.history[0].name).replace(/[<>&]/g,'')+D.echo[1];
@@ -528,6 +531,7 @@ function situation(){
  return {type,title,body,scene,face,cg,opt,art:eventArt(type,i)};
 }
 function decide(i){
+ if(p?.duel)return;
  const a=situation(),c=a.opt[i];if(!c||!c.enable)return;
  if(a.type!=='result'){p.lastPicture=a.art||null;seeArt(a.art)}
  p.events.shift();
@@ -732,6 +736,10 @@ function chapterText(q){
 }
 function roundCount(q){return q.j===17?1:business(q.j)?3:4}
 function startRound(q){
+ legacyRound(q);World.setup(q);
+}
+function legacyRound(q){
+ delete q.board;
  const z=area(q.i),special=q.j>=12&&q.j<17;
  q.turn=0;
  const warm=q.i===0&&doneAt(z)<2;
@@ -829,7 +837,7 @@ function movePlan(q,lane,style,aid=false,way=0){
  return {cost,heat,link,task,next,danger,step:progress,ok:valid&&canTarget(q,lane)&&(!aid||q.ally>0)};
 }
 function landMove(q,lane,style,aid=false,way=0){
- if(!q||q.phase!==0||!canPlay(q)||![lane,style,way].every(k=>[0,1,2].includes(k)))return false;
+ if(!q||q.board||q.phase!==0||!canPlay(q)||![lane,style,way].every(k=>[0,1,2].includes(k)))return false;
  const a=movePlan(q,lane,style,aid,way);if(!a.ok)return false;
  const m=D.maps[q.i],s=m.play,delta=a.next-q.power;
  q.power=a.next;q.goals[lane]-=a.step;
@@ -848,18 +856,41 @@ function landMove(q,lane,style,aid=false,way=0){
 const gradeNames=['险胜','稳胜','大捷'];
 const earlyTurns=q=>Math.ceil(q.rounds*.22);
 function roundGrade(q){
+ if(q.board)return q.board.grade;
  if(q.need==null)return 1;
  const spare=q.rounds-q.turn;
  return spare>=earlyTurns(q)&&q.danger<=1?2:spare>0&&q.danger<=3?1:0;
 }
 function roundReward(q,choice,g=roundGrade(q)){
- if(q.j<6)return {raw:[5,7,10][g]+choice*2,exp:choice?0:[1,2,3][g]};
- if(q.j===17)return {raw:q.need==null?24:[12,20,28][g],exp:0};
- return {raw:[1,3,5][g],exp:0};
+ const bonus=q.i===4?q.board?.pearls||0:0;
+ if(q.j<6)return {raw:[5,7,10][g]+choice*2+bonus,exp:choice?0:[1,2,3][g]};
+ if(q.j===17)return {raw:q.need==null&&!q.board?24:[12,20,28][g]+bonus,exp:0};
+ return {raw:[1,3,5][g]+bonus,exp:0};
 }
+function localPatron(i,k){return [[1,0],[2,4],[0,5],[3,2],[1,5],[2,4],[0,4],[3,5],[0,4],[2,1],[3,1],[0,5]][i][k]}
 function landResolve(q,choice){
  if(!q||!canPlay(q)||q.phase!==1||![0,1].includes(choice)||lands()[business(q.j)?'camp':'job']!==q)return false;
  const c=lands(),z=area(q.i),j=q.j,local=D.maps[q.i];
+ if(q.board){
+  if(q.i===0&&q.board.prepaid)S.res[0]+=2;
+  if(p&&!business(j)){
+   Arts.improve();
+   const a=Arts.sheet();
+   if(q.i===0&&q.board.box===2){
+    if(a.owned.includes(1)){a.iron+=2;Arts.record('多出来的分潮珠换得两份精铁。')}
+    else{add(a.owned,1);Arts.remember(a);Arts.record('船工从沉箱里取出一枚分潮珠送给你。可在百宝阁佩戴。')}
+   }
+   if(q.stage===3){
+    a.iron+=1+Number(q.board.grade===2);
+    if(p.school>=0)Arts.reputation(p.school,1);
+    if(q.i===2)a.lessons=1;
+    if(j<6){
+     Arts.reputation(localPatron(q.i,choice),1);
+     if(choice&&q.i===6&&p.school!==0)Arts.reputation(0,-1);
+    }
+   }
+  }
+ }
  const prize=roundReward(q,choice);z.raw+=prize.raw;if(p)p.exp+=prize.exp;
  q.vote=choice;q.score+=choice?1:-1;q.stage++;
  if(q.stage<roundCount(q)){startRound(q);return true}
@@ -888,10 +919,11 @@ function verifyLands(s){
  const int=(x,n=1e12,t=0)=>Number.isSafeInteger(x)&&x<=n&&x>=t;
  if(!c)return c==null;
  if(!arr(c.maps,12)||!int(c.works,4)||!int(c.last,s.count+1)||!int(c.end,2,-1)||!int(c.region,11))return false;
- if(!c.maps.every(z=>arr(z.n,6)&&z.n.every((x,j)=>int(x,lengths[j]))&&arr(z.votes,6)&&z.votes.every(x=>int(x,24,-24))&&Array.isArray(z.keep)&&z.keep.length===new Set(z.keep).size&&z.keep.every(x=>int(x,5))&&int(z.lv,10)&&int(z.shop,3,1)&&int(z.raw)&&int(z.parts)&&int(z.bought,12)&&int(z.clock,599999)&&int(z.win,3)))return false;
+ if(!c.maps.every(z=>(z.jetty==null||typeof z.jetty==='boolean')&&arr(z.n,6)&&z.n.every((x,j)=>int(x,lengths[j]))&&arr(z.votes,6)&&z.votes.every(x=>int(x,24,-24))&&Array.isArray(z.keep)&&z.keep.length===new Set(z.keep).size&&z.keep.every(x=>int(x,5))&&int(z.lv,10)&&int(z.shop,3,1)&&int(z.raw)&&int(z.parts)&&int(z.bought,12)&&int(z.clock,599999)&&int(z.win,3)))return false;
  if(!Array.isArray(c.ledger)||c.ledger.length>140||!c.ledger.every(v=>arr(v,2)&&int(v[0])&&typeof v[1]==='string')||!Array.isArray(c.photos)||!c.photos.every(k=>typeof k==='string'&&/^(land(1[01]|[0-9])_[0-7]|final(Gate|[012])|works[0-3]|atlas)$/.test(k)))return false;
  for(let name of ['job','camp']){
   const q=c[name];if(q==null)continue;
+  if(!World.valid(q)||q.board?.fighting&&s.life?.duel?.origin!==name)return false;
   if(q.need!=null||q.marks!=null){
    if(!int(q.need,4,1)||!int(q.marks,q.need)||!arr(q.goals,3))return false;
    if(q.phase===1&&(sumBy(q.goals)>0||needsTask(q)))return false;

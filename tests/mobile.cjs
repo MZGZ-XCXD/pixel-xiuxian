@@ -45,7 +45,7 @@ for(let [w,h] of sizes){
  await evaluate("command('rRegion:0')");await scan('region');
  for(let j of [1,2,3,0]){await evaluate("command('rTab:"+j+"')");await scan("tab"+j)}
  await evaluate("command('rTake:0')");await scan('tactic');
- await evaluate("command('rMove');");await scan('status');
+ await evaluate("command('zrow:6');");await scan('status');
  await evaluate("Object.assign(lands().job,{phase:3,turn:lands().job.rounds});render()");await scan('retry');
  await evaluate("command('rRetry');Object.assign(lands().job,{phase:1,goals:[0,0,0],marks:lands().job.need});render()");await scan('reward');
  await evaluate("command('rLife')");

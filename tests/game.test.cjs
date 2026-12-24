@@ -2,7 +2,8 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),vm=requir
 function game(){
  const ctx=vm.createContext({assert});
  const call=s=>vm.runInContext(s,ctx);
- for(let k of ['content','engine'])call(fs.readFileSync('src/'+k+'.js','utf8'));
+ for(let k of ['content','engine','arts','realms'])call(fs.readFileSync('src/'+k+'.js','utf8'));
+ call(require('../tools/expedition.cjs').toString());
  call(require('../tools/tactics.cjs').toString());
  call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=15;p.root=0;');
  return call;
@@ -46,7 +47,8 @@ test('完整经历三十六阶段、过关与归山',()=>game()(`
  let ranks=new Set(),n=0;
  while(p&&n++<3000){
   ranks.add(p.rank);
-  if(p.events.length){const c=situation().opt;decide(c.findIndex(t=>t.enable));continue}
+  if(p.duel){while(!p.duel.result)Arts.act(p.duel,Arts.auto(p.duel));Arts.settle();continue}
+   if(p.events.length){const c=situation().opt;decide(c.findIndex(t=>t.enable));continue}
   if(ready())attempt(false,false,1);
   else if(p.hurt)run(4,p.hurt);
   else if(p.rank>=9)run(5,1);
@@ -59,6 +61,7 @@ test('随机策略，保存恢复每一项待选事件',()=>game()(`
   let n=0;
   while(p&&n++<1500){
    S=JSON.parse(JSON.stringify(S));p=S.life;
+   if(p.duel){while(!p.duel.result)Arts.act(p.duel,Arts.auto(p.duel));Arts.settle();continue}
    if(p.events.length){const choices=situation().opt;decide(pick(indices(choices).filter(i=>choices[i].enable)))}
    else if(p.hurt)run(4,p.hurt);
    else if(ready()&&p.age+risk().years<=p.limit){const j=p.rank>>2;brew(j);attempt(!!p.pills[j],false,0)}
@@ -93,7 +96,8 @@ test('跨世自动解锁与凡人守桥立业',()=>game()(`
  Math.random=()=>.99;
  let turns=0;
  while(p&&turns++<100){
-  if(p.events.length){const e=situation();decide(e.type==='trial'||e.type==='trip'?1:e.opt.findIndex(a=>a.enable))}
+  if(p.duel){while(!p.duel.result)Arts.act(p.duel,Arts.auto(p.duel));Arts.settle();continue}
+   if(p.events.length){const e=situation();decide(e.type==='trial'||e.type==='trip'?1:e.opt.findIndex(a=>a.enable))}
   else run(1,6);
  }
  assert.equal(S.end.rank,0);assert(S.medals.includes(14));assert(S.medals.includes(18));
@@ -202,15 +206,15 @@ test('开山旧档过渡、两级工坊与原料上限',()=>game()(`
 test('一世一回，提前离世可续办，采运与驻地不占名额',()=>game()(`
  assert(takeQuest(0,0));const q=lands().job;
  assert(!takeQuest(0,1));assert(!landResolve(q,0));assert(takeQuest(0,17));
- let a=lands().camp;while(!a.phase)assert(landMove(a,...chooseTactic(a)));
+ let a=lands().camp;expedition(a);
  let expected=roundReward(a,0).raw;
  assert(landResolve(a,0));assert.equal(area(0).raw,expected);assert.equal(lands().job,q);
- while(!q.phase)assert(landMove(q,...chooseTactic(q)));
+ expedition(q);
  expected+=roundReward(q,1).raw;
  assert(landResolve(q,1));assert.equal(q.stage,1);assert(!canPlay(q));
  finish('归隐山林');S.end=null;draft();S.draft.traits=S.draft.offers.slice(0,3);begin();
  assert(canPlay(q));assert(verifyLands(S));p.age=60;
- while(lands().job){if(q.phase){expected+=roundReward(q,1).raw;assert(landResolve(q,1))}else assert(landMove(q,...chooseTactic(q)))}
+ while(lands().job){if(q.phase){expected+=roundReward(q,1).raw;assert(landResolve(q,1))}else expedition(q)}
  assert.equal(area(0).n[0],1);assert.equal(area(0).raw,expected);assert(!takeQuest(0,1));
 `));
 test('天门需要人间篇与工程，三种写法各自保留且不能重复结算',()=>game()(`
@@ -220,7 +224,7 @@ test('天门需要人间篇与工程，三种写法各自保留且不能重复�
  for(const k in S.book)if(D[k])S.book[k]=indices(D[k]);S.book.cg=[0,1,2,3,4,5,6];
  assert(firstPrize());p.age=1000;assert(takeQuest(11,16));const q=c.job;
  q.seed=812;startRound(q);
- while(q.phase!==2)if(q.phase)assert(landResolve(q,1));else assert(landMove(q,...chooseTactic(q)));
+ while(q.phase!==2)if(q.phase)assert(landResolve(q,1));else expedition(q);
  for(let j=0;j<3;j++){c.job=q;c.end=-1;c.last=0;assert(writeFate(j));assert(!writeFate((j+1)%3));assert(c.photos.includes('final'+j))}
 `));
 
@@ -239,12 +243,12 @@ test('十二域的 72 条故事、地图、工程及结局共 105 张独立画�
  assert.equal(new Set(titles).size,72);
 });
 
-test('三十六种连招按地域轮换，换目标才能接招，前两回和采运不加难度',()=>game()(`
+test('旧存档的三十六种连招按地域轮换，换目标才能接招，前两回和采运不加难度',()=>game()(`
  assert(takeQuest(0,0));const q=lands().job;assert.equal(combo(q),null);
  area(0).n[2]=2;
  const names=new Set;
  for(let i=0;i<12;i++){
-  q.i=i;startRound(q);q.power=q.max;
+  q.i=i;legacyRound(q);q.power=q.max;
   for(let k=0;k<3;k++){
    q.turn=1+4*k;
    const [name,lead,follow]=combo(q);names.add(name);q.prev=lead;q.prevLane=0;
@@ -254,7 +258,7 @@ test('三十六种连招按地域轮换，换目标才能接招，前两回和�
   }
  }
  assert.equal(names.size,36);
-  q.j=17;startRound(q);assert.equal(q.rounds,5);assert.equal(combo(q),null);
+  q.j=17;legacyRound(q);assert.equal(q.rounds,5);assert.equal(combo(q),null);
 `));
 test('六地均有独立的实景，白芦渡和临川城的谋生所得不同',()=>{
  const files=Array.from({length:6},(_,i)=>fs.readFileSync('assets/story/region'+i+'.webp').toString('base64'));

@@ -27,6 +27,18 @@ const guide=(()=>{
     default:return;
    }
   }
+  if((page==='life'||page==='river')&&p?.duel){
+   const d=p.duel;
+   if(d.result)return;
+   if(!seen('fight'))return ['fight','.foretell','先看他要干嘛','瞧，他的架势变啦！点一下招式，下面就能看到谁先动、要挨几下。想好了再点金色的按钮。'];
+   if([1,7].includes(Arts.intent(d).k))return ['parry','.hotkeys','这一下可重啦','试试固守，挡住还能反击！要是破甲一剑能抢先出手，也能截断他的重击。'];
+   return;
+  }
+  if(page==='life'&&Adventure.view){
+   const v=Adventure.view;
+   return ['menu'+v,'.barTabs .active',{study:'功法招式',forge:'百宝阁',clans:'江湖',train:'演武场'}[v],
+    {study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',forge:'先拿两份精铁打一把剑吧！有了趁手的兵器，还能温养、换词缀呢。',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
+  }
   if(page==='map'){
    if(a==='boot'&&!review&&(p||S.count||S.draft||S.level.slice(1,4).some(Boolean)))return;
    if(root.querySelector('.restoreSites'))return ['welcome',target('site:7'),'修复三坊','山路绕晕了吧？我是小师妹阿铃，钥匙在我这儿！先修好三坊，你下山后也有人砍柴、采石、攒道痕。','site:7','看看三坊'];
@@ -88,7 +100,9 @@ const guide=(()=>{
   if(!canPlay(q))return p?['wait','.river [data-a="rLife"].primary','先回去修行','约在 '+deadline(q)+' 岁见面，你现在 '+p.age+' 岁。回去安排行程，等到了年岁，再点修行页上那条差事。','rLife','回去修行']:['newLife',target('rDepart'),'后人接手','上一世留下的差事还在。先下山，再回来接着办，已经做完的部分不会丢。','rDepart','下山'];
   if(q.phase===2)return ['ending','.river h2','落笔前想一想','三个结局只能写一个。拿不定主意的话，先在设置里导出一份存档吧。'];
   if(q.phase===3)return ['retry',target('rRetry'),'再试一次吧','我把前几场的东西都收好啦！这回只重试眼前这一场。'+(q.danger>=5?'险情快到五了，记得用掩护。':'先看清当地的要求，可别只顾着赶路呀。')];
-  if(q.phase===1)return q.j<6?['reward',target('rResolve:0'),'这一场过啦','来，看看这一趟能带回些什么！早点办完，路上少遇点险，咱们就能多带几份回去。']:['wrap',target('rResolve:0'),'这一场过啦','奖励都在这儿了，快收好吧！'];
+  if(q.phase===1)return q.j<6?['reward',target('rResolve:0'),'这一场过啦','来，看看这一趟能带回些什么！想多拿些修为，还是多带些材料？你拿主意吧！']:['wrap',target('rResolve:0'),'这一场过啦','奖励都在这儿了，快收好吧！'];
+  if(q.i===0&&q.board&&root.querySelector('.salvage')&&!seen('cargo'))return ['cargo','.salvage','等一下，先数数空位','这箱子要占两个位置。小船上放了箱子，船工可就坐不下啦！先救人也能交差，等下回改好船再来打捞吧。'];
+  if(q.board)return ['field'+q.i,'.river .objective',World.mode[q.i],World.tips[q.i]];
   const s=D.maps[q.i].play;
   if(a==='rTake'&&seen('goals')&&!seen('local'+q.i))return ['local'+q.i,'.trialBox','先看看这里的规矩',s[3]+'记得赶在最后一轮做满 '+q.need+' 次'+D.maps[q.i].task+'哦！'];
   if(q.danger>=3&&!seen('risk'))return ['risk',target('rWay:2'),'当心险情','慢点儿！险情一到五，这场就得从头来。试试掩护，出手前瞧瞧险情会变成多少。'];

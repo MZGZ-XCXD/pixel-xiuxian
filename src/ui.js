@@ -113,6 +113,7 @@ function lifePage(){
  ${[['年岁',p.age+' / '+p.limit],['银两',p.money+' 两'],['灵草',p.herb+' 株']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  ${btn('home','返回宗门')}</div>
  ${roadEntry()}
+ ${Adventure.dock()}
  <div class="columns"><article>
  <div class="panorama"><img src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}"><div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
  ${btn('place','','viewPlace',true,'放大查看'+D.regions[p.where]+'的风景')}</div>
@@ -171,14 +172,22 @@ function illustration(id,kind=''){
  return '<img class="painting '+kind+'" alt="'+esc(entry[1])+'" '+(kind==='thumb'?'loading="lazy" ':'')+'src="'+PAINTINGS[id]+'">';
 }
 function codex(){
+ if(tab==='armory'){
+  const a=S.armory||{charm:[],gear:[]};
+  return ['兵器与灵宝 · '+(a.gear.length+a.charm.length)+' / 16',
+   '<div class="row tabs wrap">'+[...Object.keys(labels),'armory'].map(k=>btn('tab:'+k,labels[k]||'兵谱',k===tab?'active':'')).join('')+'</div>'+
+   noteBox('这里只记你用过的兵器、防具和灵宝。没收齐也能完成百世圆满。')+
+   '<h3>灵宝</h3><div class="grid">'+Arts.treasures.map(([t,b],i)=>a.charm.includes(i)?'<div class="entry"><b>'+t+'</b><p>'+b+'</p></div>':noteBox('尚未取得 · 可在百宝阁炼制')).join('')+
+   '</div><h3>兵器与防具</h3><div class="grid">'+Arts.forgeNames.map((t,i)=>noteBox(a.gear.includes(i)?t:i<4?'未收录的兵器':'未收录的防具')).join('')+'</div>'];
+ }
  if(tab==='pictures'){
   const seen=D.art.filter(([k])=>S.pictures.includes(k));
   return ['行旅画卷 · '+seen.length+' / '+D.art.length,
-  '<div class="row tabs wrap">'+Object.keys(labels).map(k=>btn('tab:'+k,labels[k],k===tab?'active':'')).join('')+'</div>'+
+  '<div class="row tabs wrap">'+[...Object.keys(labels),'armory'].map(k=>btn('tab:'+k,labels[k]||'兵谱',k===tab?'active':'')).join('')+'</div>'+
   (seen.length?'<div class="grid">'+seen.map(([k,t])=>btn('see:'+k,illustration(k,'thumb')+t,'art')).join('')+'</div>':noteBox('完成一段旅途或尝试突破后，相应画面才会在这里出现。'))];
  }
  const list=tab==='cg'?[...indices(D.friends),6]:indices(D[tab]);
- return ['万象图鉴',`<div class="row tabs wrap">${Object.keys(labels).map(k=>btn('tab:'+k,labels[k],k===tab?'active':'')).join('')}</div>
+ return ['万象图鉴',`<div class="row tabs wrap">${[...Object.keys(labels),'armory'].map(k=>btn('tab:'+k,labels[k]||'兵谱',k===tab?'active':'')).join('')}</div>
  <p>已收录 ${S.book[tab].length} / ${list.length}　·　品质从低到高 ${rr.map((t,i)=>'<b class="q'+i+'">'+t+'</b>').join('　')}</p>
  <div class="grid">${list.map(i=>{
  const seen=S.book[tab].includes(i);
@@ -246,10 +255,11 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
- <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。先选目标、招式和步法，点击金色按钮行动。轮次用完前要办好三件事并满足当地要求。险情满五就会失手，掩护能降险。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
+ <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。在河道上点相邻的地方，先到渔村，再去沉船遗址接人。回到白芦渡记得点「上岸交付」。每座地图都有自己的规矩。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开「尘缘」，可以查看你几岁时有机会遇见故人。相识后，多去拜访就能加深情分。24～28 岁可以回白芦渡放灯。三十岁时，你要决定守桥还是拜师。若还没入门，四十岁、五十岁仍有机会。三十一岁起可以归隐。</p>
- <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才能飞升。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
+ <h3>学招与斗法</h3><p>修行时点「功法招式」挑选主修和辅修，再配上六招。没有师承也能去演武场练手。对方蓄力时，固守能反击，抢先施展破甲一剑也能打断。去百宝阁换装备或炼制灵宝。点「江湖」可请道侣同行，也能和仇家讲和。</p>
+ <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才能飞升。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
  case 'options':return ['设置与存档',`<section class="playerGroup">
  <div class="groupHead"><div>玩家 QQ 群<strong id="groupNumber">1126911018</strong></div>${btn('copyGroup','复制群号')}</div>
@@ -303,6 +313,9 @@ function validate(s){
  assert(distinct(tree.members,'id')&&tree.members.every(m=>num(m.id,5)&&num(m.post,2,-1)&&num(m.teacher,s.count)&&num(m.xp,6))&&distinct(tree.members.filter(m=>m.post>=0),'post'));
  assert(distinct(tree.books,'id')&&tree.books.every(b=>num(b.id,20)&&num(b.no,s.count)&&num(b.chapter,2,-1)&&num(b.author,5,-1)&&(b.chapter<0||b.author>=0)));
  const d=s.draft,l=s.life;
+ if(s.activity!=null)assert(arr(s.activity,15)&&valid(s.activity,1e10));
+ if(s.armory!=null)assert(valid(s.armory.gear,7)&&valid(s.armory.charm,7));
+ if(s.inscriptions!=null)assert(valid(s.inscriptions,20));
  assert(Number(!!d)+Number(!!l)+Number(!!s.end)<=1);
  if(d){
   assert(typeof d.name==='string'&&num(d.face,1)&&num(d.blood,3)&&arr(d.offers,9)&&valid(d.offers,23)&&valid(d.traits,23)&&valid(d.legacy,5));
@@ -320,8 +333,10 @@ function validate(s){
   if(l.storm)assert(Array.isArray(l.storm.ways)&&l.storm.ways.length<=3&&l.storm.ways.every(w=>typeof w==='string'));
   if(l.ties)assert(num(l.ties.river,2)&&valid(l.ties.extended,5)&&valid(l.ties.gifts,5));
   if(l.lastPicture!=null)assert(typeof l.lastPicture==='string');
+  assert(Arts.valid(l));
+  if(l.duel?.origin)assert(s.rivers?.[l.duel.origin]?.board?.fighting);
   for(let e of l.events){
-   const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,pursuit:5,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
    if(['storm','heaven','stay'].includes(e.type))assert(l.rank===36&&l.storm&&(e.type==='heaven'?l.storm.ways.length===3:l.storm.ways.length<3));
@@ -360,7 +375,7 @@ function block(){blocked=true;root.innerHTML='<main class="scroll"><section clas
 function render(reset=false){
  if(blocked)return;
  if(S.end)panel='end';
- if((page==='life'||page==='river')&&p?.events.length)panel='event';
+ if((page==='life'||page==='river')&&p?.events.length&&!p.duel)panel='event';
  let forced=['end','event'].includes(panel),modal='';
  if(panel){
   const [title,body]=overlay();
@@ -370,7 +385,7 @@ function render(reset=false){
  const samePanel=panel&&root.querySelector('.modal')?.classList.contains(panel);
  const innerY=samePanel&&panel!=='event'&&panel!=='book'?root.querySelector('.inside')?.scrollTop:0;
  let offset=reset?0:root.querySelector('main.scroll')?.scrollTop||0;
- root.innerHTML=`<div class="game ${page==='map'?'':'inner'} screen-${page}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():page==='river'?riverPage():lifePage()}</div>`+modal;
+ root.innerHTML=`<div class="game ${page==='map'?'':'inner'} screen-${page}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():p?.duel?Adventure.duel():page==='river'?riverPage():Adventure.view?Adventure.menu():lifePage()}</div>`+modal;
  const land=root.querySelector('.land');
  if(land)land.scrollLeft=pan??(land.scrollWidth-land.clientWidth)/2;
  const main=root.querySelector('main.scroll');if(main)main.scrollTop=offset;
@@ -398,6 +413,9 @@ function command(code){
  $('toast').classList.remove('up');
  let [a,v]=code.split(':'),i=Number(v),reset=false;
  collect();
+ if(/^[xz]/.test(a)){Adventure.command(a,i);return}
+ if(['home','accept','depart','erase','return','hall'].includes(a)||/^r[A-Z]/.test(a))Adventure.reset();
+ if(p?.duel&&/^r[A-Z]/.test(a)){panel='';page='life';render(true);guide.draw(a);return}
  if(/^r[A-Z]/.test(a)){riverCommand(a,i,v);return}
  switch(a){
  case 'pan':root.querySelector('.land').scrollBy({left:(i?1:-1)*innerWidth*.5,behavior:'smooth'});return;
@@ -440,7 +458,7 @@ function command(code){
  case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
  case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}if(!run(p.act,p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
- case 'choose':decide(i);afterStep();break;
+ case 'choose':decide(i);afterStep();if(p?.duel)reset=true;break;
  case 'craft':if(brew(p.rank>>2))toast('你炼成了一枚'+D.pills[p.rank>>2][0]+'，破境时可以服用。');break;
  case 'break':startBreak();break;
  case 'pill':usePill=!usePill;break;
@@ -486,9 +504,22 @@ if(gained.some(Boolean))toast('离山所得　木材 +'+gained[0]+'　青石 +'+
 save();render();
 // 只累计前台相邻操作的时间，每段上限 30 秒。未保留任何输入内容。
 let lastInput=0;
+function activity(){
+ if(p?.duel&&page!=='map')return 0;
+ if(page==='river'&&!panel&&['job','camp'].includes(roadView)){
+  const q=activeRoad();
+  if(q&&q.phase===0&&canPlay(q))return 1+q.i;
+ }
+ return page==='life'||page==='draft'?13:14;
+}
 function countPlay(){
  const now=performance.now();
- if(!document.hidden&&lastInput&&!blocked)S.playSeconds=Math.min(1e10,(S.playSeconds||0)+Math.min(30,Math.max(0,Math.round((now-lastInput)/1000))));
+ if(!document.hidden&&lastInput&&!blocked){
+  const delta=Math.min(30,Math.max(0,Math.round((now-lastInput)/1000)));
+  S.playSeconds=Math.min(1e10,(S.playSeconds||0)+delta);
+  const times=S.activity??=Array(15).fill(0);
+  const key=activity();times[key]=Math.min(1e10,times[key]+delta);
+ }
  lastInput=now;
 }
 function timePlayed(){
@@ -584,7 +615,7 @@ function hallPage(){
  ${noteBox(intro[hallTab])}${body}</section></main>`;
 }
 function legacyCard(b){
- return btn('manual:'+b.id,item('spells',b.id)+'<p>'+D.spells[b.id][2]+(b.chapter>=0?D.guides[b.chapter][1]:'')+'</p>','card '+(S.draft.manual===b.id?'active':''));
+ return btn('manual:'+b.id,item('spells',b.id)+'<p>'+D.spells[b.id][2]+(S.inscriptions?.includes(b.id)?'祖师已留下心得，带上它可从小成开始。':'')+(b.chapter>=0?D.guides[b.chapter][1]:'')+'</p>','card '+(S.draft.manual===b.id?'active':''));
 }
 
 function journeyProgress(){
@@ -619,10 +650,10 @@ function roadOverview(){
  <p>${!p?'可以先看地图、经营驻地。下山后，在修行页进入山河，认领本世的一件事。':c.last===S.count+1?'这一世的差事已办完。你可以继续修行、经营驻地，也可以在三十一岁后归隐。':'一世可以亲历一回。中途离世，进度会传给后来人。驻地和采运不占这一世的名额。'}</p>
  <div class="roadgrid">${D.maps.map((m,i)=>{
  const z=area(i),ok=openZone(i);
- return btn('rRegion:'+i,roadImg(roadPic(i))+'<b>'+m.name+'</b><span>'+(ok?m.skill+' '+z.lv+' 级 · '+doneAt(z)+' / 30 回':i%3?'上一地办完 12 回，技艺四级、工坊二级':'先建成'+D.wonders[i/3-1][0])+'</span>','regionCard',ok)
+ return btn('rRegion:'+i,roadImg(roadPic(i))+'<b>'+m.name+'</b><span>'+(ok?World.mode[i]+' · '+doneAt(z)+' / 30 回':i%3?'上一地办完 12 回，技艺四级、工坊二级':'先建成'+D.wonders[i/3-1][0])+'</span>','regionCard',ok)
  }).join('')}</div>
  <h2>四境工程</h2>${D.wonders.map(([t,,end],i)=>'<div class="entry"><b>'+t+'</b><p>'+(i<c.works?end:'通过'+D.maps.slice(i*3,i*3+3).map(m=>m.name).join('、')+'的绝境，再去第三地交付物资。')+'</p></div>').join('')}
- <h2>人间篇</h2>${journeyProgress()}<p>本机已记录有效游玩 ${timePlayed()}。</p><p>先完成上面五项目标并飞升一次，再建成四境工程，就能去无名天都为天下人落笔。结局只需选一次。新画卷可在山河志回看。</p>
+ <h2>人间篇</h2>${journeyProgress()}<p>本机已记录有效游玩 ${timePlayed()}。</p><details class="roadDetails"><summary>查看各地用时</summary><p>只记录前台操作之间的时间，每段最多三十秒。旧存档的总时长保留，从现在起分项统计。</p>${['斗法',...World.mode,'修行与择命','宗门与其他'].map((name,k)=>'<div class="line"><span>'+name+'</span><b>'+Math.floor((S.activity?.[k]||0)/60)+' 分钟</b></div>').join('')}</details><p>先完成上面五项目标并飞升一次，再建成四境工程，就能去无名天都为天下人落笔。结局只需选一次。新画卷可在山河志回看。</p>
  ${c.end>=0?btn('rEnding','重看结局 · '+D.ends[c.end][0],'wide primary'):''}`;
 }
 function roadZone(i){
@@ -631,7 +662,7 @@ function roadZone(i){
  const place=m.places[k<12?0:k<23?1:2];
  let body='';
  if(routeTab===0){
-  body='<p>'+m.play[3]+'每回有四场。按时办好三件事，还得满足当地要求。险情满五就要重试本场。提前办妥、少遇险情能多拿物资。办完一条故事，便可以在驻地安置沿途相识的人。</p><div class="roadgrid">'+m.stories.map((s,n)=>{
+  body='<p><b>'+World.mode[i]+'</b>　'+World.tips[i]+'每回分为四场，表现越好，带回的材料越多。办完一条故事，便可以在驻地安置沿途相识的人。</p><div class="roadgrid">'+m.stories.map((s,n)=>{
    const end=z.n[n]===s.n;
    return '<div class="sectionPic">'+roadImg(roadPic(i,n+1))+(end?'<section class="entry"><h3>'+s.title+' · 已完结</h3><p>你选择了「'+s.paths[z.votes[n]>0?1:0]+'」。</p>'+btn('rTab:2',z.keep.includes(n)?'驻地已经安顿':'安排驻地','wide')+'</section>':roadCard(i,n,s.title,s.story,'第 '+(z.n[n]+1)+' / '+s.n+' 回'))+'</div>';
   }).join('')+'</div>';
@@ -644,9 +675,10 @@ function roadZone(i){
   ${btn('rCraft:1','用 6 份'+m.raw+'、2 份木材和 1 份青石','wide',z.raw>=6&&S.res[0]>=2&&S.res[1]>0)}
   ${i?btn('rCraft:2','用 16 份'+D.maps[i-1].raw+'、2 份'+m.raw+'换制（'+z.bought+'/12）','wide',area(i-1).win>0&&area(i-1).raw>=16&&z.raw>=2&&z.bought<12):''}
   ${btn('rBulk','只用当地原料，最多做 5 件','wide',z.raw>=8)}</div>
-  ${product(0,m.skill+' · '+z.lv+' 级','每级提高一点历练时的'+m.play[7]+'上限。'+(z.lv===10?'已达满级。':'下一次提升需要办完 '+levels[z.lv]+' 回。'))}
+  ${i===0?'<div class="entry"><h3>改造渡船</h3><p>把船底改浅，今后新开的救援能多带一个人，退潮时也能过浅滩。与浅底舟共用一处船舱。</p>'+btn('rBoat',z.jetty||z.relic?'渡船已改好':'用 8 份木材改船','wide',!z.jetty&&!z.relic&&S.res[0]>=8)+'</div>':''}
+  ${product(0,m.skill+' · '+z.lv+' 级','技艺每升三级，'+World.perks[i]+'。'+(z.lv===10?'已达满级。':'下一次提升需要办完 '+levels[z.lv]+' 回。'))}
   ${product(1,m.site+' · '+z.shop+' 级',z.shop===3?'工坊已经满级。':'办完 '+(z.shop===1?3:10)+' 回可扩建，每十分钟多产两份原料。')}
-  ${product(2,'当地法宝 · '+z.relic+' / 3',('随行效果 · '+m.relic[0]+'。'+D.gifts[i]+' ')+m.relic.map((a,j)=>(j<z.relic?'已得':('第 '+[6,19,30][j]+' 回'))+'「'+a+'」'+['增加一点上限','每场多一次协助',([1,5].includes(i)?'顺势时多走一步':'顺势时少耗一点')][j]).join('。')+'。')}
+  ${product(2,'当地法宝 · '+z.relic+' / 3',('随行效果 · '+m.relic[0]+'。'+D.gifts[i]+' ')+m.relic.map((a,j)=>(j<z.relic?'已得':('第 '+[6,19,30][j]+' 回'))+'「'+a+'」'+'，'+World.perks[i]).join('。')+'。')}
   ${roadCard(i,17,'采运','派一队门人走一趟，按表现带回 12 到 28 份'+m.raw+'。','不消耗本世名额。')}`;
  }else if(routeTab===2){
   body='<p>办完一条故事后，派弟子接管一处驻地。三季经营完成后，争夺本地的首领才会现身。</p><div class="roadgrid">'+m.stories.map((s,j)=>z.keep.includes(j)?'<section class="entry"><h3>'+s.title+'</h3><p>门人已在这里安家。</p></section>':roadCard(i,j+6,s.title,s.story,z.n[j]===s.n?'可经营三季。':'请先办完这条故事。')).join('')+'</div>';
@@ -682,6 +714,8 @@ function roadStory(q){
  const title=questName(q),when=deadline(q);
  let banner=`<div class="roundTitle"><img src="${PAINTINGS[questPicture(q)]}" alt=""><div><b>${title}</b><div>${m.name}　${business(q.j)?'第 '+(n+1)+' 季':s[8+n]}　${n+1}/${roundCount(q)}</div></div></div>`;
  if(!canPlay(q))return banner+roadImg(questPicture(q))+noteBox(!p?'先下山开启新的人生。原先的差事已由弟子照看。':'下一场在 '+when+' 岁开始。你现在 '+p.age+' 岁，先去安排行程。若不幸离世，后来人接手时可以更早赴约。')+btn(p?'rLife':'rDepart',p?'回去修行':'下山入世','primary wide');
+ if(q.board&&q.phase===0)return Adventure.field(q);
+ if(q.board&&q.phase===3)return banner+noteBox(esc(q.board.log))+'<p>重试只重开这一场，前面拿到的东西都在。</p>'+btn('rRetry','重试这一场','primary wide')+btn('rAtlas','先回地图','wide');
  const rule=m.play[3],left=q.rounds-q.turn,task=m.task;
  const failure=q.danger>=5?'险情到了五点，大家只好先撤回来。':'最后一轮用完了，差事还没办完。';
  if(q.phase===3){
@@ -695,10 +729,10 @@ function roadStory(q){
   const paths=scene?scene.slice(1):q.j<6?m.stories[q.j].paths:[];
   const final=n+1===roundCount(q);
   const grade=roundGrade(q);
-  const report='<div class="trialBox grade'+grade+'"><b>'+gradeNames[grade]+'　·　剩余 '+left+' 轮　·　险情 '+q.danger+'/5</b><div>'+(q.need==null?'本场按原有进度结算。':grade===2?'提前办妥，路上又少有波折。你拿到了最高一档奖励。':'至少剩 '+earlyTurns(q)+' 轮，险情不超过一点，就能拿到大捷。')+'</div></div>';
+  const report=q.board?'<div class="trialBox grade'+grade+'"><b>'+gradeNames[grade]+' · '+World.mode[q.i]+'</b><p>'+esc(q.board.log)+'</p></div>':'<div class="trialBox grade'+grade+'"><b>'+gradeNames[grade]+'　·　剩余 '+left+' 轮　·　险情 '+q.danger+'/5</b><div>'+(q.need==null?'本场按原有进度结算。':grade===2?'提前办妥，路上又少有波折。你拿到了最高一档奖励。':'至少剩 '+earlyTurns(q)+' 轮，险情不超过一点，就能拿到大捷。')+'</div></div>';
   const prize=k=>{const r=roundReward(q,k);return '带回 '+r.raw+' 份'+m.raw+(r.exp?'，修为增加 '+r.exp+' 点':'')+'。'};
   return roadImg(questPicture(q))+'<h2>'+s[8+n]+' · 事成</h2>'+report+'<p>'+(scene?scene[0]:chapterText(q))+'</p>'+
-   (q.j<6?paths.map((label,k)=>btn('rResolve:'+k,'<b>'+label+'</b><span>'+prize(k)+(!final?(k?'下一场用「'+s[2]+'」时多走一步。':'下一场首轮多走一步。'):'这次的选择会记入故事。')+'</span>','option')).join(''):noteBox(prize(0))+btn('rResolve:0',final?'领赏并办妥此事':'领赏并前往下一场','primary wide'));
+   (q.j<6?paths.map((label,k)=>btn('rResolve:'+k,'<b>'+label+'</b><span>'+prize(k)+(q.board?(final?(openItem('schools',localPatron(q.i,k),p.ach)?D.schools[localPatron(q.i,k)][0]+'声望增加一点。':'这个决定会记入山河志。')+(q.i===6&&k&&p.school!==0?'剑宗声望降低一点。':''):''):!final?(k?'下一场用「'+s[2]+'」时多走一步。':'下一场首轮多走一步。'):'这次的选择会记入故事。')+'</span>','option')).join(''):noteBox(prize(0))+btn('rResolve:0',final?'领赏并办妥此事':'领赏并前往下一场','primary wide'));
  }
  const pair=combo(q),nextPair=combo(q,1);
  const forecast=pair?(q.prev===pair[1]?'换个目标用「'+s[pair[2]]+'」即可连招。':'先用「'+s[nextPair[1]]+'」，下轮换个目标用「'+s[nextPair[2]]+'」。'):'';
@@ -780,6 +814,7 @@ function riverCommand(a,i,v){
  case 'rCamp':select('camp');break;
  case 'rJob':select('job');break;
  case 'rTake':if(takeQuest(r,i))select(business(i)?'camp':'job');else toast('请先满足本次出行的条件。');break;
+ case 'rBoat':if(r===0&&!z.jetty&&!z.relic&&S.res[0]>=8){S.res[0]-=8;z.jetty=true;landNote('白芦渡的船底改浅了。退潮时也能从浅滩过河。')}reset=false;break;
  case 'rBuy':reset=false;if(localBuy(r,i))toast('宗门已经办妥。');break;
  case 'rCraft':case 'rBulk':{
   let n=0;while(n<(a==='rBulk'?5:1)&&craftLocal(r,a==='rBulk'?0:i))n++;

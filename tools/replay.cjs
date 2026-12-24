@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
-const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
+const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.7\.\d+$/.test(D.version))throw Error('Requires v0.7.x');
+ if(!/^0\.15\.\d+$/.test(D.version))throw Error('Requires v0.15.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -18,6 +18,7 @@ function driver(N,flags){
    d.traits=d.offers.slice().sort((a,b)=>hist?Number(miss('traits',b))-Number(miss('traits',a))||prefer(a,b):prefer(a,b)).slice(0,3);
   }else d.traits=d.offers.slice(0,3);
   if(area(4).relic)d.gift=4;else if(area(1).relic)d.gift=1;
+  const startMap=metrics.turns,startScenes=metrics.scenes;
   begin();lifeNo++;
   if(!lands().job&&todo&&!takeQuest(todo[0],todo[1]))throw Error("cannot start "+todo+" $"+S.res+" #"+S.count);
 
@@ -36,6 +37,7 @@ function driver(N,flags){
    let {ids,type}=p.events[0],info=situation(),j=0;
    if(p.age===30&&type==="exam"){stats.herb30=p.herb;stats.money30=p.money;stats.exp30=p.exp}
    if(type==="return"){stats.herb60=p.herb;stats.money60=p.money;stats.exp60=p.exp}
+   if(type==='pursuit')j=2;
    if(type==='result')stats.confirms++;else stats.events++;
    if(hist&&type==='return'){let z=info.opt.findIndex(o=>o.label==='下河寻印'&&o.enable);if(miss('gear',0)&&z>=0)j=z;else if(!S.pictures.includes("CU3"))j=info.opt.findIndex(o=>o.label==='回首旧时月')}
    if(type==='meet')j=hist?0:1;
@@ -85,6 +87,7 @@ function driver(N,flags){
    }
   }
   function nextAction(){
+   if(p.duel){while(!p.duel.result){Arts.act(p.duel,Arts.auto(p.duel));stats.acts++}Arts.settle();return}
    if(p.events.length){chooseEvent();return}
    if(p.hurt){play(4,6);return}
    stats.peakHerb=Math.max(stats.peakHerb,p.herb);
@@ -147,7 +150,7 @@ function driver(N,flags){
    play(0,6);
   }
   while(p&&n++<3000){
-   if(p.events.length){nextAction();continue}
+   if(p.duel||p.events.length){nextAction();continue}
    while(lands().job&&canPlay(lands().job))solve(lands().job);
    if(!lands().job&&p.age>=31&&firstPrize()){finish('归隐山林');break}
    nextAction();
@@ -155,6 +158,8 @@ function driver(N,flags){
   for(let t of ['events','attempts','acts','confirms','pills'])metrics[t]+=stats[t];
   if(p||!S.end)throw Error('stall '+[p?.age,p?.rank,p?.exp]);
   const e=S.end;S.end=null;stats.hasGather=Number(stats.herbYears>0);stats.hasPill=Number(stats.pills>0);
+  const subtotal=45+stats.acts*2+stats.attempts*5+stats.events*3+stats.confirms*2+stats.pills*3+(metrics.turns-startMap)*8+(metrics.scenes-startScenes)*30;
+  metrics.times[e.reason==='渡尽天劫'?'ascend':e.reason==='归隐山林'?'retire':'other'].push(subtotal);
   if(e.reason==='渡尽天劫')ages[9]=e.age;
   return {...stats,ages,steps,rank:e.rank,end:e.reason,dao:e.dao,age:e.age};
  }
@@ -165,6 +170,12 @@ function driver(N,flags){
   if(q.phase===3){
    if(++retry>2||!retryRound(q))throw Error("retry "+JSON.stringify(q));
    metrics.retries++;return;
+  }
+  if(q.board){
+   expedition(q,()=>{
+    metrics[business(q.j)?q.j===17?'delivery':'posts':'turns']++;
+    metrics.byArea[q.i]++;if(p?.duel)metrics.battle++;
+   });return
   }
   const [b,k,a,w]=chooseTactic(q,retry);
   if(movePlan(q,b,k,a,w).link)metrics.combos++;
@@ -203,7 +214,7 @@ function driver(N,flags){
   todo=null;
  }
  seed(N);enroll(0);assign(0,0);
- metrics={retries:0,grades:[0,0,0],combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
+ metrics={times:{ascend:[],retire:[],other:[]},byArea:Array(12).fill(0),battle:0,retries:0,grades:[0,0,0],combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
  const gates=[];
  for(let i=0;i<12;i++){
   if(!openZone(i))throw Error('gate '+i);
@@ -226,13 +237,16 @@ function driver(N,flags){
  const classic=lifeNo*45+acts*2+attempts*5+events*3+confirms*2+pills*3;
  const story=scenes*15+401*4*15;
  const active=classic+story+180*supplies;
- return {lifeNo,gates,...metrics,classic,story,breakEven:(360000-active)/(turns+posts),seconds:active+12*(turns+posts),fast:active+8*(turns+posts),slow:active+16*(turns+posts),ending:lands().end,dao:S.res[2],photos:lands().photos.length};
+ for(const [k,v] of Object.entries(metrics.times)){
+  const t=v.sort((a,b)=>a-b);metrics.times[k]=[t.length,t[Math.floor(t.length/2)]||0];
+ }
+ return {lifeNo,gates,...metrics,classic,story,breakEven:(360000-active)/(turns+posts),quick:active+4*(turns+posts),seconds:active+12*(turns+posts),fast:active+8*(turns+posts),slow:active+16*(turns+posts),ending:lands().end,dao:S.res[2],photos:lands().photos.length};
 }
 let result=[];
 const n=Number(process.argv[2]||1);
 for(let seed=1;seed<=n;seed++)result.push(simulate(Object.create(Math),seed,{minutes:+(process.argv[3]??15)}));
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify(result,null,2));
 console.log(JSON.stringify(result[0]));
-for(let k of ['lifeNo','classic','turns','posts','combos','supplies','seconds','fast','slow','breakEven']){
+for(let k of ['lifeNo','classic','turns','posts','combos','supplies','quick','seconds','fast','slow','breakEven']){
  const a=result.map(r=>r[k]).sort((a,b)=>a-b);console.log(k,[.1,.5,.9].map(q=>a[Math.ceil(n*q)-1]));
 }

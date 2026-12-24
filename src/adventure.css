@@ -1,0 +1,97 @@
+.xp,.scenic,.xgrid{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.frame.xp{width:min(95vw,930px);padding:clamp(12px,2.1vw,26px);display:grid;gap:.7em}
+.xp h3{margin:.6em 0 0;color:#f6d594;font-size:1.14em;letter-spacing:.07em}
+.xrow,.xline{display:flex;align-items:center;flex-wrap:wrap;gap:.5em}
+.xrow{margin:.44em 0}
+.xline{justify-content:space-between;line-height:1.5}
+.xline>span{text-align:right;color:#efe0ba}
+.xgrid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:.5em}
+.xcard{background:linear-gradient(125deg,#14363be8,#10252fe6);border:1px solid #466565;border-radius:5px;padding:.75em .9em;min-width:0}
+.xcard.active,.objective{border-color:#78bea7;background:#184541;color:#ddffe7}
+.xcard p,.xp p{line-height:1.55;margin:.46em 0}
+.xp button,.practice button{padding:.58em .78em;white-space:normal;min-height:42px;min-width:0}
+.xp .xgrid>button,.practice button{flex-direction:column;gap:.18em;padding:.52em .32em;line-height:1.35}
+.xgrid small{display:block;font-size:.84em;opacity:.85;font-weight:400;line-height:1.45}
+.xp .q0 small,.xp .q1 small,.xp .q2 small,.xp .q3 small,.xp .q4 small,.xp .q5 small{display:inline}
+.xp .xtip,.xtip{font-size:.92em;color:#c1d6ca}
+.xp .token,.scenic .token{display:inline-block;background:#092128ce;border:1px solid #57716a;padding:.17em .6em;color:#e3dbac;font-size:.9em;border-radius:3px;margin:.12em .16em .12em 0}
+.practice{margin:.6em 0}
+.practice b{color:#f0d99d}
+.attributes{text-align:center;background:#0f252d;padding:.56em;border:1px solid #356063;border-radius:5px;line-height:1.44}
+.attributes b{color:#f4d496}
+.scenic{border:1px solid #8c7757;border-radius:5px;overflow:hidden;background:var(--land) center 41%/cover #1a3844;image-rendering:pixelated}
+.scenic>div{padding:1em 1.2em;min-height:clamp(130px,19vh,194px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;background:linear-gradient(90deg,#05191ec2,transparent 88%),linear-gradient(0deg,#05171af5,transparent 66%);color:#fff6d5;text-shadow:1px 2px 2px #021319}
+.scenic h2,.river .scenic h2{font-size:1.64em;color:#ffe4a7;letter-spacing:.08em;margin:.24em 0}
+.scenic .xline,.scenic .xbar{width:100%}
+.xp details,.roadDetails{background:#0c22298a;padding:.6em .8em;border:1px solid #39595a;border-radius:4px}
+.roadDetails{margin:.5em 0}
+.xp summary,.roadDetails summary{color:#edd29d;cursor:pointer}
+.frame.xp.fight{max-width:760px;gap:.45em}
+.fight .scenic>div{padding:.7em 1em;min-height:138px}
+.fight .xrow:empty{display:none}
+.xbar{height:10px;background:#07171f;border:1px solid #102229;box-shadow:0 0 0 1px #77867766;border-radius:1px;overflow:hidden;margin:.3em 0}
+.xbar i{display:block;height:100%;background:linear-gradient(#a6f7b4,#449874)}
+.enemyBar i{background:linear-gradient(#faa07c,#ac4941)}
+.manaBar i{background:linear-gradient(#8ee4ed,#4384b4)}
+.foretell,.riskBox{background:#402e28;border-color:#976c4a}
+.foretell b{color:#ffc090}
+.duelLog{font-size:.94em;color:#cbdacc;line-height:1.5;min-height:1.5em}
+.hotkeys button.dormant{background:#182b33;color:#b9b7a9;border-color:#4e5a57}
+.hotkeys button.active{border-color:#ffdf8a;background:#5a462a;color:#fff0bd}
+.preview{border-color:#958456}
+.preview>.xrow{margin-bottom:.1em}
+.preview button:first-child{flex:1}
+.field{display:grid;gap:.6em;margin:.6em auto 0;max-width:720px}
+.boardBody{display:grid;gap:.63em;min-width:0}
+.boardBody>.xrow{justify-content:center}
+.field .xtip{margin:.14em 0}
+.boardBody .xgrid>button{min-height:48px}
+.mapNet,.garden,.wheels{padding:7px;background:repeating-linear-gradient(175deg,#12434c,#12434c 8px,#133c46 9px,#133c46 16px);border-radius:6px;border:1px solid #517572}
+.mapNet button.water{background:linear-gradient(#24636d,#154150);border-color:#689a97;min-height:64px}
+.mapNet .water.goal{background:#664729;color:#ffe8a4;border-color:#ffc872}
+.mapNet button.water:disabled{opacity:.74}
+.mapNet button.water.active{background:#286556;box-shadow:inset 0 0 0 2px #b0f3be;color:white;opacity:1}
+.garden{background:#252f28}
+.garden .soil{background:#403529}
+.garden .s0{background:#746021}
+.garden .s1{background:#365435}
+.garden .s3{background:#205566}
+.garden .bugs{border-color:#ff9173;box-shadow:inset 0 0 0 2px #732b20}
+.wheels{max-width:370px;width:100%;margin:auto;background:#221e1c;gap:3px}
+.xp .wheels>button{background:radial-gradient(ellipse,#463727,#262624);height:clamp(64px,9vh,90px);padding:0;position:relative;--pipe:#b5855b}
+.wheels .pipe{position:absolute;inset:0;display:grid;place-items:center}
+.pipe b{background:#3e3022;border:2px solid var(--pipe);border-radius:50%;z-index:1;color:var(--pipe);font-size:1.35em;width:1.65em;line-height:1.46}
+.pipe .arm{position:absolute;background:var(--pipe);box-shadow:inset 0 0 0 2px #341c204a}
+.arm0,.arm2{height:51%;width:12px;left:calc(50% - 6px)}
+.arm1,.arm3{width:51%;height:12px;top:calc(50% - 6px)}
+.arm0{top:0}.arm1{right:0}.arm2{bottom:0}.arm3{left:0}
+.wheels small{position:absolute;left:.16em;top:.15em;background:#102f36;padding:0 .3em}
+.xp .wheels button.lit{--pipe:#94eccd;background:#194a47;border-color:#8ee5d7}
+.floor,.deep>div{padding:.48em;text-align:center;background:#10232e;border:1px solid #465253;border-radius:3px}
+.floor.lit,.deep>div.active{color:#ffdda3;border-color:#ecb96c}
+.deep{background:linear-gradient(#2a626d,#102c40,#020f24)}
+.deep>div{display:flex;gap:.5em;background:transparent;align-items:center}
+.deep i{flex:1;border-top:1px dashed #6490a2}
+.orbits .xcard{text-align:center;background:radial-gradient(ellipse,#273352,#101d32)}
+.orbits .xrow{justify-content:center}
+.orbit{position:relative;width:60px;height:60px;border:1px dashed #768eb0;border-radius:50%;line-height:58px;margin:.65em auto}
+.orbit:before{content:"";display:block;position:absolute;top:24px;left:24px;width:10px;height:10px;transform:rotate(var(--turn)) translateY(-29px);background:#ffe4a1;box-shadow:0 0 13px #ffdd75;border-radius:50%}
+@media(max-width:640px){
+ .frame.xp{padding:10px;gap:.6em}
+ .tiles{grid-template-columns:1fr}
+ .xp .xcard{padding:.64em}
+ .xp button,.practice button{min-height:44px;padding:.5em;font-size:1em}
+ .xp .xgrid,.practice{gap:5px}
+ .practice small,.hotkeys small{font-size:.79em}
+ .xp .hotkeys>button,.practice button{font-size:.95em;padding:.48em .15em}
+ .fight .scenic>div{min-height:115px;padding:.62em}
+ .river .landScene>div{min-height:108px;padding:.72em}
+ .river .landScene h2{font-size:1.36em}
+ .boardBody{gap:.44em}
+ .boardBody .xline{font-size:.94em}
+ .inventory .barTabs>button{padding:.5em .15em}
+ .xp .xrow,.xline{gap:.34em}
+ .field{gap:.5em}
+ .field .mapNet .water{min-height:58px}
+}
+@media(max-width:365px){.xp .hotkeys{grid-template-columns:repeat(3,minmax(0,1fr))}.practice small{display:none}}

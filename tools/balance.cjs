@@ -1,7 +1,8 @@
 'use strict';
+// 专测仍在进行中的 v0.7 存档。新十二域见 adventure.test.cjs。
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const choose=require('./tactics.cjs');
-const code=['content','engine'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const code=['content','engine','arts','realms'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 const ui=fs.readFileSync('src/ui.js','utf8');
 const hand=ui.slice(ui.indexOf('function resetHand(q)'),ui.indexOf('const picName=id'));
 function batch(n){
@@ -17,7 +18,7 @@ function batch(n){
    z.relic=Number(z.lv>=3)+Number(z.lv>=8);
    const stage=j===17?0:r%roundCount({j});
    const initial={i,j,stage,seed:(r*7919+13+i*2741)%1000000,part:0,tier:0,started:0,vote:stage?r%2:-1,score:0};
-   startRound(initial);res.场数++;
+   legacyRound(initial);res.场数++;
    const play=mode=>{
     let roll=initial.seed+1;
     const rand=()=>{roll=(Math.imul(1664525,roll)+1013904223)>>>0;return roll%3};
