@@ -23,6 +23,29 @@
 .scenic>div{padding:1em 1.2em;min-height:clamp(130px,19vh,194px);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;background:linear-gradient(90deg,#05191ec2,transparent 88%),linear-gradient(0deg,#05171af5,transparent 66%);color:#fff6d5;text-shadow:1px 2px 2px #021319}
 .scenic h2,.river .scenic h2{font-size:1.64em;color:#ffe4a7;letter-spacing:.08em;margin:.24em 0}
 .scenic .xline,.scenic .xbar{width:100%}
+/* 演武场的两位剑客分列两侧，画面与战况分开排，始终保留整张图。 */
+.arenaArt{display:grid;grid-template-columns:54% minmax(0,1fr);align-items:center;min-width:0;border:1px solid #8c7757;border-radius:5px;background:linear-gradient(115deg,#091d25,#1a3d3c)}
+.arenaArt>div{min-width:0;padding:.85em 1.1em;line-height:1.5;color:#eee5c9}
+.arenaArt h2{margin:.2em 0;font-size:1.55em;letter-spacing:.07em;color:#ffe4a7}
+.xp .arenaZoom{display:block;width:100%;padding:0;min-height:0;border:0;background:none;cursor:zoom-in}
+.arenaZoom:focus-visible{outline-offset:-3px}
+.arenaArt img,.arenaView img{display:block;width:100%;height:auto;object-fit:contain;border-radius:4px;image-rendering:pixelated}
+.modal.arenaView{width:min(96vw,1040px)}
+.arenaView .inside{padding:.5em}
+.arenaView img{max-height:calc(90dvh - 8em - var(--cut-t,0px) - var(--cut-b,0px))}
+@media(min-width:511px) and (max-height:520px) and (orientation:landscape){
+ .inventory .arenaArt{grid-template-columns:min(54%,max(180px,calc((100dvh - 215px)*1.8))) minmax(0,1fr)}
+ .arenaArt>div{padding:.4em .85em;line-height:1.4}
+ .arenaArt h2{font-size:1.3em}
+}
+@media(max-width:640px) and (orientation:portrait),(max-width:510px){
+ .arenaArt{grid-template-columns:minmax(0,1fr)}
+ .arenaArt>div{padding:.55em .75em}
+ .arenaArt h2{font-size:1.3em}
+ .arenaArt.enemy>div{display:grid;grid-template-columns:auto 1fr;gap:.14em .5em;align-items:center}
+ .arenaArt.enemy .xline:first-child,.arenaArt.enemy .xbar{grid-column:1/-1}
+ .arenaArt.enemy h2{margin:0}
+}
 .xp details,.roadDetails{background:#0c22298a;padding:.6em .8em;border:1px solid #39595a;border-radius:4px}
 .roadDetails{margin:.5em 0}
 .xp summary,.roadDetails summary{color:#edd29d;cursor:pointer}

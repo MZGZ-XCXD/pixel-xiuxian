@@ -4,10 +4,36 @@ module.exports=async page=>{
  const click=code=>page.locator('[data-a="'+code+'"]').last().click({timeout:9000}),run=s=>page.evaluate(s);
  const reload=async()=>{await page.reload({waitUntil:'load',timeout:115000});await click('depart');assert(await run("storageOK&&!!p"))};
  await run("guide.skip();S=fresh();p=null;S.tips=['*'];panel='';page='map';build(7);command('depart');S.draft.traits=S.draft.offers.slice(0,3);command('begin')");
- await click('xstudy');await click('xforge');await click('xmake:0');await click('xtrain');await click('xpractice');
+ await click('xstudy');await click('xforge');await click('xmake:0');await click('xtrain');
+ const arena=async()=>{
+  const picture=page.locator('.arenaArt img');
+  await picture.evaluate(img=>img.decode());
+  assert(await picture.evaluate(img=>{
+   const r=img.getBoundingClientRect(),text=img.closest('.arenaArt').querySelector('div').getBoundingClientRect();
+   const view=img.closest('main').getBoundingClientRect();
+   return r.width>0&&r.top>=view.top-1&&r.bottom<=view.bottom+1&&Math.abs(r.height-r.width*img.naturalHeight/img.naturalWidth)<1&&
+    (r.right<=text.left+1||r.bottom<=text.top+1)&&r.left>=0&&r.right<=innerWidth+1;
+  }),'整张演武场画卷应按原比例显示，文字和血条在画外');
+ };
+ const viewport=page.viewportSize();
+ for(const [width,height] of [[1440,900],[320,568],[568,320],[844,390],[390,844]]){
+  await page.setViewportSize({width,height});await arena();await click('arenaView');
+  const enlarged=page.locator('.arenaView img');
+  await enlarged.evaluate(img=>img.decode());
+  assert(await enlarged.evaluate(img=>{
+   const r=img.getBoundingClientRect(),box=img.closest('.inside');
+   return getComputedStyle(img).objectFit==='contain'&&r.height>0&&r.top>=0&&r.bottom<=innerHeight+1&&box.scrollHeight<=box.clientHeight+1;
+  }),'放大后也应完整显示');
+  await click('close');
+ }
+ await page.setViewportSize(viewport);await click('xpractice');await arena();
+ const beforeZoom=await run("JSON.stringify(p.duel)");
+ await click('arenaView');await page.keyboard.press('Escape');
+ assert.equal(await run("JSON.stringify(p.duel)"),beforeZoom);
  await click('xselect:2');await click('xstrike');
  const state=await run("JSON.stringify(p.duel)");await reload();assert.equal(await run("JSON.stringify(p.duel)"),state);
- await click('xauto');await page.waitForFunction(()=>!!p.duel.result,null,{timeout:16000});await click('xsettle');
+ await click('xauto');await page.waitForFunction(()=>!!p.duel.result,null,{timeout:16000});await arena();await click('xsettle');
+ console.log('Arena OK. Full art in lobby, duel, result and preview.');
  assert.equal(await run("p.arts.wins"),0);
  await run("queue('trial',0);render(true)");await click('choose:0');await click('xtreasure');await reload();
  assert.equal(await run("p.duel.treasure"),true);

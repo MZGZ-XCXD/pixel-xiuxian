@@ -273,6 +273,7 @@ function overlay(){
  case 'updates':return ['更新日志',`${D.news.map(([version,date,title,body,compat])=>`<section class="releaseNote">
  <h3>v${version} · ${title}</h3><time datetime="${date}">${date}</time><p>${body}</p><p class="saveNote">${compat}</p></section>`).join('')}
  ${btn('options','返回设置','wide')}`];
+ case 'arenaView':return ['演武场',Adventure.arenaImage()];
  case 'place':return [D.regions[p.where],`<img class="landscape" src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}">`];
  case 'erase':return ['清空存档',`<div class="warning"><b>清空后无法撤销。</b>
  <p>本浏览器里《一山百世》的当前存档将被清空，包括本世修行、宗门、传承、山河、图鉴、成就和历世记录。</p></div>

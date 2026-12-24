@@ -2,6 +2,16 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0151"></a>
+
+## 2026-12-24 · 一山百世 v0.15.1 · 演武场画卷
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.1/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.1)
+
+- 修复演武场入口、切磋和结算页面裁掉画面上下部分的问题。电脑与手机按原比例显示整张画卷，文字和气血条移到画面外。
+- 新增点图放大，关掉画卷后继续原回合。战斗数值、奖励与存档均保持不变。
+- 关联 [PX-019](问题日志.md#px019)。
+
 <a id="v0150"></a>
 
 ## 2026-12-24 · 一山百世 v0.15.0 · 正邪争锋

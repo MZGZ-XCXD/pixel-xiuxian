@@ -10,7 +10,11 @@ const Adventure=(()=>{
  const tip=s=>'<p class="xtip">'+s+'</p>';
  const small=(t,s)=>'<b>'+t+'</b><small>'+s+'</small>';
  const bar=(n,m,c)=>'<div class="xbar '+c+'"><i style="width:'+Math.max(0,Math.min(100,n/m*100))+'%"></i></div>';
- const picture=(id,body,c='')=>'<section class="scenic '+c+'" style="--land:url(\''+PAINTINGS[id]+'\')"><div>'+body+'</div></section>';
+ const arenaImage=()=>'<img width="547" height="303" src="'+PAINTINGS.duel+'" alt="两名剑客在山巅交锋">';
+ function picture(id,body,c=''){
+  if(id==='duel')return '<section class="arenaArt '+c+'">'+btn('arenaView',arenaImage(),'arenaZoom',true,'放大查看演武场画卷')+'<div>'+body+'</div></section>';
+  return '<section class="scenic '+c+'" style="--land:url(\''+PAINTINGS[id]+'\')"><div>'+body+'</div></section>';
+ }
  const wrap=(body,c='')=>'<main class="scroll"><section class="frame xp '+c+'">'+body+'</section></main>';
  const action=(code,title,ok=true,c='')=>btn('x'+code,title,c,ok);
  const main=(code,title,ok=true)=>action(code,title,ok,'primary');
@@ -311,5 +315,5 @@ const Adventure=(()=>{
   }
   lastTick=Date.now();save();render(d?!!d.result:!!activeRoad()?.phase);guide.draw('tick');
  },220);
- return {dock,menu,duel,field,command,reset,get view(){return view}};
+ return {dock,menu,duel,field,command,reset,arenaImage,get view(){return view}};
 })();

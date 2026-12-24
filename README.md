@@ -1,14 +1,16 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.15.0
+原创像素修仙人生游戏 · v0.15.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
 ## 正邪争锋
+
+演武场的画卷会按原比例完整显示。点画面即可放大查看，关闭画卷后可以接着出招。
 
 在修行页打开「演武场」，先拿石偶练手。对方举起拳头时，点「固守」看能挡掉多少伤害。若能抢先出手，也可以用「破甲一剑」截断重击。正式试炼从二十三岁的青石巷开始。石狮扑向孩子时，可以留下迎战，也能背起孩子撤离。
 
