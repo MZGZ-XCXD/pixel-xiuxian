@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.6.2
+原创像素修仙人生游戏 · v0.6.3
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.3/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.3)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 小师妹引路
+
+阿铃会在你第一次接触新功能时点亮相应的位置。开局只说眼前的事，轮到破境、云游、经营驻地或探索新地方时，她再出现。点右上角的叉或按 Esc 能关掉这一条提示。「暂停引导」会让阿铃先休息，在设置里可以重新开启。选「重看引导」会清除已读提示，从当前界面开始重新讲解，不动其他进度。
+
+「修行」用来安排行程、积累修为和突破境界。「山河历练」里的「十二域」可以选地方、接故事。每一回有四场，每一场都要办完三个目标。场次之间可以回去修行。到约定的年龄，再从修行页接着办。「山河志」可以翻看已经经历的事和收下的画卷。
 
 ## 设置与存档
 
@@ -86,6 +92,8 @@ node tools/build.cjs
 用 `node tools/replay.cjs 60 15 result.json` 复测从新档到结局的过程。第二个数字是每世结算多少分钟的放置产出，不计入操作时间，改成 0 可以测试全程主动采运。脚本使用固定种子直接调用游戏规则，统计动作次数。按每轮 8 秒、12 秒和 16 秒分别估算，其他操作时间见脚本末尾。这个模型没有计入停留、后台或离线等待，也无法替代真人实测。
 
 另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。执行 `node tests/clear-save.cjs` 可在独立的临时浏览器中验证清空、取消、恢复备份、写入失败和多窗口冲突。
+
+执行 `node tests/guide.cjs` 可在独立存档中从迎新走到第一场结算，验证暂停、重看和刷新。移动端脚本还会单独检查 9 种视口下的引导位置以及新地图、云游、到达约定年龄时的提示。
 
 源文件位于 `src/`，画面文件位于 `assets/`。构建生成网站入口 `index.html` 和独立文件 `dist/pixel-xiuxian.html`。前者配合源码和素材目录部署，后者内嵌全部样式、脚本和 WebP 图片。
 

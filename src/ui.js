@@ -255,7 +255,8 @@ function overlay(){
  <div class="groupHead"><div>玩家 QQ 群<strong id="groupNumber">1126911018</strong></div>${btn('copyGroup','复制群号')}</div>
  <p>群里有游戏攻略，也有玩家分享的存档。我是《一山百世》的作者，会在群里答疑，也负责更新游戏。</p></section>
  <div class="line versionRow"><span>当前版本 <b>v${D.version}</b></span>${btn('updates','更新日志')}</div>
- <div class="row wide">${btn('help','修行指引','wide')}</div>
+ <h3>小师妹引路</h3>${guide.settings()}
+ ${btn('help','修行指引','wide')}
  <h3>我的存档</h3><p>${storageOK?'进度会自动保存在当前浏览器里。换设备或切换到其他版本前，请先导出存档。':'浏览器无法自动保存。请在离开前导出备份，下次打开游戏时再导入。'}</p>
  <div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
  <div class="eraseArea">${btn('erase','清空存档','wide eraseBtn')}</div>`];
@@ -282,6 +283,7 @@ function validate(s){
  const record=e=>(!e.route||Array.isArray(e.route)&&e.route.every(w=>typeof w==='string'))&&num(e.age,1500)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
  for(const x of [s.life,s.draft])if(x?.gift!=null)assert(num(x.gift,11)&&s.rivers?.maps?.[x.gift]?.relic>0);
  assert((s.playSeconds==null||num(s.playSeconds,1e10))&&verifyLands(s)&&(!s.life||s.life.curve==null||[8,16,24].includes(s.life.curve)));
+ assert(s.tips==null||Array.isArray(s.tips)&&s.tips.length<=100&&s.tips.every(k=>typeof k==='string'&&/^(?:[A-Za-z0-9]{1,32}|[*])$/.test(k)));
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
@@ -421,6 +423,8 @@ function command(code){
  case 'gift':if(S.draft&&area(i)?.relic)S.draft.gift=S.draft.gift===i?null:i;break;
  case 'manual':if(!carryArt(i))toast('传承位已满，先点选一项已带的传承把它卸下。');break;
  case 'close':if(panel==='event'||panel==='end')return;panel=panel==='updates'?'options':'';break;
+ case 'review':S.tips=[];panel='';a='review';break;
+ case 'quiet':guide.toggle();break;
  case 'copyGroup':copyGroup();return;
  case 'sound':S.sound=!S.sound;toast(S.sound?'音效已开启':'音效已关闭');break;
  case 'site':case 'paint':case 'record':panel=a;idx=i;break;
@@ -457,7 +461,7 @@ function command(code){
  case 'accept':S=staged;p=S.life;staged=null;collect();gotoMap();storageOK=true;toast('已载入存档');break;
  default:panel=a;
  }
- sound();save();render(reset);
+ sound();save();render(reset);guide.draw(a);
 }
 root.addEventListener('click',e=>{
  const b=e.target.closest('button[data-a]');if(b&&!b.disabled)command(b.dataset.a);
@@ -468,7 +472,7 @@ root.addEventListener('change',e=>{
  if(e.target.id==='eraseCheck')root.querySelector('[data-a="eraseNow"]').disabled=!e.target.checked;
  if(e.target.id==='region'){p.where=Number(e.target.value);save();render()}
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)command('close')});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(guide.active())guide.skip();else if(panel)command('close')}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&localStorage.getItem(KEY)!==stamp)block()});
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -498,7 +502,7 @@ function tick(){
  const prior=check();
  if(collect().some(Boolean)||check()!==prior){
   save();S.res.forEach((v,i)=>{if($('rs'+i))$('rs'+i).textContent=v});
-  if(page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel)render();
+  if(!guide.active()&&(page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel))render();
  }
 }
 setInterval(tick,5000);
@@ -595,7 +599,7 @@ function journeyProgress(){
 function roadEntry(){
  const q=lands().job;
  if(q)return btn('rJob','<b>'+questName(q)+'</b><span>'+(canPlay(q)?'继续历练 ›':'下一步 · '+deadline(q)+' 岁')+'</span>','routeMini');
- return btn('rAtlas','<b>天门借名</b><span>'+(lands().last===S.count+1?'此生已办妥 · 查看山河':'去山河选一段经历')+' ›</span>','routeMini');
+ return btn('rAtlas','<b>山河历练</b><span>'+(lands().last===S.count+1?'此生已办妥 · 查看山河':'去十二域选一回故事')+' ›</span>','routeMini');
 }
 function roadImg(id){return '<img class="painting" loading="lazy" alt="" src="'+PAINTINGS[id]+'">'}
 function roadPic(z,j=0){return 'land'+z+'_'+j}
@@ -711,7 +715,7 @@ function riverPage(){
  let body='';
  if(roadView==='detail')body=roadZone(i);
  else if(roadView==='ending'&&c.end>=0)body=roadImg('final'+c.end)+'<h1>'+D.ends[c.end][0]+'</h1><p class="story">'+D.ends[c.end][1]+'</p><p>十二域的灯火亮了起来。你仍可以下山，看看故人，过下一世。</p>'+btn('rLog','翻看山河志','primary wide');
- else if(roadView==='ledger')body=`<h2>山河志</h2>
+ else if(roadView==='ledger')body=`<h2>山河志</h2><p>这里可以回看画卷和历练记录。想接新故事，先去「十二域」选个地方。</p>
  ${c.end>=0?btn('rEnding','重看终章 · '+D.ends[c.end][0],'primary wide'):''}
  <p>已办完 ${journeyTotal()} 回，安顿 ${sumBy(c.maps.map(z=>z.keep.length))} 处驻地。每处绝境都记录了一项功业。</p>
  <div class="roadgrid">${D.maps.map((m,j)=>'<div class="entry"><b>'+m.trial.split('。')[0]+'　'+(area(j).win===3?'已达成':area(j).win+' / 3')+'</b><p>'+m.boon+'</p></div>').join('')}</div>
@@ -763,5 +767,6 @@ function riverCommand(a,i,v){
  case 'rPick':routeMark=i;reset=false;break;
  case 'rFate':if(routeMark!==''&&writeFate(routeMark))roadView='ending';break;
  }
- sound();save();render(reset);
+ sound();save();render(reset);guide.draw(a);
 }
+if(storageOK)guide.draw('boot');

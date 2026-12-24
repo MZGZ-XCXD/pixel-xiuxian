@@ -6,6 +6,7 @@ module.exports=async function settings(page){
  const modal=page.locator('.modal');
  const internal=/PX[-－]\d+|关联问题|问题编号|存档格式|调试信息|提交哈希|回归测试|模拟存档/i;
  const version=await page.evaluate('D.version');
+ if(await page.locator('#tour').count())await page.locator('[data-guide="stop"]').click();
  await click('options');
  const text=await modal.innerText();
  assert(!internal.test(text));assert(text.includes('当前版本 v'+version));

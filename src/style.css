@@ -542,3 +542,54 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 }
 .omens{display:flex;justify-content:space-between;gap:.6em;color:#d5e4d6;font-size:.92em}.omens span:last-child{color:#ffda90;white-space:nowrap}.paceRow button{padding:.42em .15em}.river .roadDetails{margin:.4em 0}.river .hint,.river .roadchoices,.river .line{margin:.56em 0}.river .roadDetails p{margin:.4em 0 0}
 .linkHint{border-left:3px solid #e3b868;padding:.46em .76em;background:#203c40;color:#f0ebd8;font-size:.94em}.linkHint b{color:#ffdf92}
+
+/* 小师妹引路 */
+#tour{position:fixed;inset:0;z-index:50;isolation:isolate;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+.guideLimits{position:absolute;inset:calc(var(--cut-t) + 10px) calc(var(--cut-r) + 10px) calc(var(--cut-b) + 10px) calc(var(--cut-l) + 10px);pointer-events:none}
+#tour .spot{display:block;position:absolute;min-height:0;min-width:0;padding:0;background:transparent;box-shadow:0 0 0 200vmax #020e18be,0 0 18px 3px #ffcd6e;outline:1px solid #805125;border:2px solid #ffe49d;border-radius:8px;filter:none;transform:none}
+#tour .spot:after{content:'';position:absolute;inset:-6px;border:1px solid #ffdd7ba8;border-radius:10px;pointer-events:none}
+.tourCard{position:absolute;width:min(530px,100vw - 26px - var(--cut-l) - var(--cut-r));display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto auto;align-items:end;isolation:isolate;filter:drop-shadow(0 9px 16px #0008);color:#ffefcf}
+.tourCard:before{content:'';position:absolute;inset:0 0 0 24%;background:linear-gradient(125deg,#204541,#102832 65%);border:1px solid #f3c47f;box-shadow:0 0 0 3px #102532,inset 0 0 0 3px #102532,inset 0 0 0 4px #9f8c5d;border-radius:8px;z-index:-1}
+.guideArt{grid-area:1/1/3/2;background:var(--guide) center bottom/contain no-repeat;width:136%;aspect-ratio:1;justify-self:end;pointer-events:none;filter:drop-shadow(-2px 1px 0 #13303d)}
+.guideDialogue{align-self:start;padding:9px 16px 0 8px;grid-column:2}
+.guideCap{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.guideCap b{color:#9ceacf;font-size:.93em;font-weight:600;letter-spacing:.06em}
+.guideCap button{margin:-4px -6px -4px 0;min-height:38px;min-width:38px;border:0;font-size:22px;padding:0;color:#eee1c5;background:none}
+.guideDialogue h3{font-size:1.32em;margin:.08em 0 .36em;color:#ffda8f}
+.guideDialogue p{line-height:1.6;margin:0;font-size:1em;color:#fff2d9}
+.guideActions{grid-column:2;display:flex;align-items:center;justify-content:space-between;padding:12px 16px 15px 8px;gap:8px}
+.guideActions button{min-height:42px;padding:.45em .86em}
+.guideActions [data-guide="stop"]{font-size:.92em;color:#bfcec9;background:none;border:0;padding-inline:0}
+.coachSettings{margin:.3em 0 .9em}
+@media(max-width:720px),(max-height:540px){
+ .tourCard{width:min(445px,100vw - 26px - var(--cut-l) - var(--cut-r));grid-template-columns:27% 1fr;font-size:14px;align-items:center}
+ .tourCard:before{inset:0}
+ .guideArt{grid-area:1/1;width:111%;align-self:end;justify-self:start;margin-bottom:-6px}
+ .guideDialogue{padding:7px 11px 0 10px}
+ .guideDialogue p{line-height:1.46}
+ .guideCap b{font-size:13px}
+ .guideCap button{min-height:44px;min-width:44px;margin:-7px -8px -7px 0}
+ .guideActions{grid-column:1/-1;padding:8px 13px 12px 16px}
+ .guideActions button{min-height:44px}
+ .guideDialogue h3{font-size:17px}
+}
+@media(max-height:540px){
+ .tourCard{overflow:auto;font-size:13px}
+ .guideDialogue h3{font-size:16px;margin-bottom:2px}
+ .guideActions{padding:5px 13px 9px 16px}
+ .guideCap button{margin-block:-10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tourCard{animation:meetGuide .2s ease-out}
+ @keyframes meetGuide{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+}
+@media(max-height:430px) and (orientation:landscape){
+ .tourCard{grid-template-columns:76px 1fr;width:min(480px,100vw - 34px - var(--cut-l) - var(--cut-r))}
+ .guideArt{grid-row:1/3;margin:0 0 8px 0}
+ .guideActions{grid-column:2;padding:3px 13px 8px 9px}
+ .guideDialogue{padding:8px 12px 0 9px}
+ .guideCap{display:inline-flex}
+ .guideCap button{position:absolute;right:3px;top:0;margin:0;min-width:38px;min-height:38px}
+ .guideDialogue h3{display:inline;margin-left:8px;font-size:14px}
+ .guideDialogue p{line-height:1.4;margin:.2em 0}
+}

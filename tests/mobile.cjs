@@ -37,7 +37,7 @@ async function scan(v){
 for(let [w,h] of sizes){
  await page.setViewportSize({width:w,height:h});
  await page.evaluate(([w,h])=>{document.documentElement.style.cssText=w===390?'--cut-b:34px;--cut-t:47px':w===844?'--cut-l:48px;--cut-r:48px;--cut-b:20px':'';},[w,h]);
- await evaluate('S=fresh();p=null;gotoMap();render(true)');await scan('map');
+ await evaluate('S=fresh();S.tips=["*"];p=null;gotoMap();render(true)');await scan('map');
  await evaluate('build(7);enroll(0);command("hall:1")');await scan('hall');
  await evaluate('command("depart")');await scan('draft');
  await evaluate('S.draft.traits=S.draft.offers.slice(0,3);command("begin");');await scan('life');
@@ -59,6 +59,7 @@ for(let [w,h] of sizes){
  assert.equal(await evaluate("panel"),'');
 }
 console.log('layout',sizes.length,'viewports',failures.length,'errors',JSON.stringify(failures.slice(0,30)));assert.equal(failures.length,0);
+await require('./guide-layout.cjs')(page);
 assert.deepEqual(errors,[]);console.log("OK")
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message,e.stack?.slice(0,350));process.exit(1)})
