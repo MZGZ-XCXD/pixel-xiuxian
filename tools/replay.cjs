@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
-const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+driver.toString()+'\nreturn driver(N,flags)');
+const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.6\.\d+$/.test(D.version))throw Error('Requires v0.6.x');
+ if(!/^0\.7\.\d+$/.test(D.version))throw Error('Requires v0.7.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -158,16 +158,15 @@ function driver(N,flags){
   if(e.reason==='渡尽天劫')ages[9]=e.age;
   return {...stats,ages,steps,rank:e.rank,end:e.reason,dao:e.dao,age:e.age};
  }
- let lifeNo=0,todo,metrics;
+ let lifeNo=0,todo,metrics,retry=0;
  function solve(q){
   if(q.phase===2){if(!writeFate(N%3))throw Error("ending");return}
-  if(q.phase===1){metrics.scenes++;if(!landResolve(q,q.j<6?1:0))throw Error('decision');return}
-  const score=[];
-  for(let b=0;b<3;b++)for(let k=0;k<3;k++)for(let a of [false,true]){
-   for(let w of [0,1,2]){const m=movePlan(q,b,k,a,w);
-   if(m.ok)score.push({b,k,a,w,value:3*Number(k===combo(q,1)?.[1])+Math.min(q.goals[b],m.step)*10+q.goals[b]*.25-m.cost-Number(a)*2-Number(m.heat+q.danger>=5)*31-m.heat*1.8});}
+  if(q.phase===1){metrics.scenes++;retry=0;metrics.grades[roundGrade(q)]++;if(!landResolve(q,q.j<6?1:0))throw Error('decision');return}
+  if(q.phase===3){
+   if(++retry>2||!retryRound(q))throw Error("retry "+JSON.stringify(q));
+   metrics.retries++;return;
   }
-  const {a,b,k,w}=score.sort((x,y)=>y.value-x.value)[0];
+  const [b,k,a,w]=chooseTactic(q,retry);
   if(movePlan(q,b,k,a,w).link)metrics.combos++;
   if(!landMove(q,b,k,a,w))throw Error('move');
   metrics[business(q.j)?q.j===17?'delivery':'posts':'turns']++;
@@ -204,7 +203,7 @@ function driver(N,flags){
   todo=null;
  }
  seed(N);enroll(0);assign(0,0);
- metrics={combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
+ metrics={retries:0,grades:[0,0,0],combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
  const gates=[];
  for(let i=0;i<12;i++){
   if(!openZone(i))throw Error('gate '+i);

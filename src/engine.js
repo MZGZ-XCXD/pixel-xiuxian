@@ -728,27 +728,35 @@ function chapterText(q){
  const m=D.maps[q.i],j=q.j;
  if(j<6)return m.stories[j].story;
  if(j<12)return '这次由弟子接手「'+m.stories[j-6].title+'」的善后。请给三处驻地分配人手，连续办好三季的差事。';
- return [m.boss+'挡住了去路。带着六处驻地送来的消息，找出破局的办法。',m.school,m.trial,D.wonders[Math.floor(q.i/3)][1],'天门下有一本簿子。每当一名修士飞升，山下便有人忘了自己的姓名。阿禾把第一张船票塞给你。“这回，该你写了。”','选好装货、押运和返程的人手。这趟能带回 24 份'+m.raw+'。'][j-12];
+ return [m.boss+'挡住了去路。带着六处驻地送来的消息，找出破局的办法。',m.school,m.trial,D.wonders[Math.floor(q.i/3)][1],'天门下有一本簿子。每当一名修士飞升，山下便有人忘了自己的姓名。阿禾把第一张船票塞给你。“这回，该你写了。”','选好装货、押运和返程的人手。这趟能带回 12 到 28 份'+m.raw+'。'][j-12];
 }
 function roundCount(q){return q.j===17?1:business(q.j)?3:4}
 function startRound(q){
  const z=area(q.i),special=q.j>=12&&q.j<17;
  q.turn=0;
  const warm=q.i===0&&doneAt(z)<2;
- q.rounds=q.j===17?3:business(q.j)?8:warm?6+q.stage:10+((q.seed+q.stage)%4)+Number(special);
+ const extra=linkOpen(q)?Math.floor(q.i/3):0;
+ q.rounds=q.j===17?5:business(q.j)?12+extra:warm?7+q.stage:16+(q.seed+q.stage)%4+extra+Number(special);
  q.danger=0;q.token=0;q.lastWay=0;q.focus=(q.seed+q.stage+q.i)%3;
-
  q.max=4+z.lv+2*Number(p?.gift===1)+Number(z.relic>=1)+Number(q.i===3&&z.win>=3);
- q.power=q.max;q.prev=-1;q.prevLane=-1;q.before=-1;q.log='';q.stumble=0;
+ q.power=[1,5].includes(q.i)?0:q.max;
+ q.prev=-1;q.prevLane=-1;q.before=-1;q.log='';q.stumble=0;
+ q.marks=0;q.need=q.j===17?1:business(q.j)||warm?2:special?4:3;
  q.goals=[0,0,0];
- const extra=linkOpen(q)?4+Math.floor(q.i/3):0;
- q.rounds+=extra;
- const points=q.rounds*(q.j===17?2:warm?3:4)+Number(special)*6+(extra?13:0);
+ // 地力轮作和换岛常要回访旧目标，按各地实际推进速度分配总步数。
+ const pace=[5.2,5.55,5.4,4.8,5.15,5.95,5.45,5.2,5.05,5.1,5.4,5.25][q.i];
+ const points=Math.round(q.rounds*(q.j===17?3.2:warm&&!business(q.j)?3.1:pace)+Number(special)*4);
  const bias=(q.seed+q.i+q.part+q.stage)%3;
- q.goals[bias]=Math.floor(points/6);
  for(let u=0;u<points;u++)q.goals[(u+q.seed+q.stage)%3]++;
+ const shift=Math.floor(points/11);
+ q.goals[bias]+=shift;q.goals[(bias+1)%3]-=shift;
  q.ally=Number(p?.gift===4)+Number(z.relic>=2)+Number(!!p?.spouse?.length||!!lineage().members.length)+Number(!!p&&p.school===[1,2,0,3,1,4,4,5,0,2,3,5][q.i]);
  q.phase=0;
+}
+function retryRound(q){
+ if(!q||q.phase!==3||!canPlay(q)||lands()[business(q.j)?'camp':'job']!==q)return false;
+ startRound(q);
+ return true;
 }
 function weather(q,x=0){
  const t=q.turn+x;
@@ -763,74 +771,96 @@ function combo(q,ahead=0){
  const order=(q.seed+q.part+q.stage+q.j+Math.floor(Math.max(0,q.turn+ahead-1)/4))%3;
  return D.maps[q.i].links[order];
 }
+// 旧档中开始过的场次只需完成原来的三项目标。未完成当地要求时可以回到已完成的目标借势，不重复算步数。
+const needsTask=q=>q.need!=null&&q.marks<q.need;
+const canTarget=(q,k)=>q.goals[k]>0||needsTask(q);
 function movePlan(q,lane,style,aid=false,way=0){
  const z=area(q.i),i=q.i,w=weather(q),high=z.win>=3;
  const [fast,wait,rest]=[style===0,style===1,style===2];
- let cost=fast?3:wait?1:-2;
- let step=fast?4:wait?3:1;
+ const workshop=i===1,market=i===5;
+ let cost=fast?3:wait?1:-3;
+ let step=fast?5:wait?3:1,heat=fast?1:rest?-1:0;
  const match=lane===w;
- if(match){step++;if(z.relic===3)cost--}
+ if(match)step++;
  if(aid)step+=2;
  const varied=q.prevLane>=0&&q.prevLane!==lane,low=q.turn%3===2;
+ let task=false;
  switch(i){
-  case 0:if(low&&lane===1)cost-=2;if(high&&q.turn===2)cost--;break;
-  case 1:if(fast&&q.prev===0)cost+=2;if(rest&&q.power<3)cost-=2;if(high&&wait&&q.turn===0)step++;break;
-  case 2:if(fast&&q.prev===1)step+=high?3:2;if(fast&&q.prev===0)cost++;break;
-  case 3:if(lane===q.prevLane)step--;if(varied&&q.before>=0&&q.before!==lane&&q.before!==q.prevLane)cost-=2;break;
-  case 4:if(fast&&q.prev===0)cost+=2;if(rest&&low)cost-=2;if(rest&&high)cost-=2;break;
-  case 5:if(wait&&q.prev===0)step+=high?4:3;if(rest)cost--;break;
-  case 6:if(fast){cost--;step+=2}if(q.prev===0&&!rest)step-=2;if(high&&rest)cost-=2;break;
-  case 7:if(varied&&fast)step++;if(rest&&q.prev===1)cost-=2;if(high&&rest)step++;break;
-  case 8:if(q.turn%2){if(rest)cost-=3;if(fast)cost++}if(high&&q.prev===2)step++;break;
-  case 9:if(match&&fast)step+=high?3:2;if(wait&&q.prev===2)cost--;break;
-  case 10:if(q.prev===1&&fast)step+=high?3:2;if(rest)cost--;break;
-  case 11:if(wait&&varied)step+=high?3:2;if(rest)cost--;break;
+  case 0:task=fast&&(match||low);if(fast&&low)cost-=2;if(fast&&high&&q.turn===2)cost--;break;
+  case 1:task=wait&&q.power>=3;cost=fast?-3:wait?2:3;
+   if(!q.turn&&high&&wait)step++;break;
+  case 2:task=fast&&q.prev===1;if(task){step+=high?3:2;cost--}if(fast&&q.prev===0)cost++;break;
+  case 3:task=varied&&fast&&q.before>=0&&q.before!==lane&&q.before!==q.prevLane;
+   if(lane===q.prevLane)step--;if(task)cost=-2;break;
+  case 4:task=fast&&(q.prev===2||low);if(fast&&q.prev===0)cost+=2;if(rest&&low)cost-=2;if(rest&&high)cost-=2;break;
+  case 5:task=wait&&q.power>=2;cost=fast?-3:wait?2:0;
+   if(wait&&q.prev===0)step+=high?4:3;if(rest)heat--;break;
+  case 6:task=rest&&q.prev===0;if(fast){cost--;step++}if(q.prev===0&&!rest)heat+=2;if(high&&rest)cost-=2;break;
+  case 7:task=wait&&q.prev===0&&varied;if(varied&&fast)step++;if(rest&&q.prev===1)cost-=2;if(high&&rest)step++;break;
+  case 8:task=fast&&q.turn%2===0;if(q.turn%2){if(rest)cost-=3;if(fast)cost++}if(high&&q.prev===2)step++;break;
+  case 9:task=match&&fast;if(task)step+=high?3:2;if(wait&&q.prev===2)cost--;break;
+  case 10:task=fast&&(q.prev===1||q.prev===2&&match);if(q.prev===1&&fast)step+=high?3:2;if(rest)cost--;break;
+  case 11:task=fast&&q.prev===1&&varied;if(wait&&varied)step+=high?3:2;if(rest)cost--;break;
  }
  if(q.vote===1&&rest)step++;
- if(q.j<6&&q.part>0&&q.turn===0){if(z.votes[q.j]<=0)step++;else cost--}
+ let discount=Number(match&&z.relic===3);
+ if(q.j<6&&q.part>0&&q.turn===0){if(z.votes[q.j]<=0)step++;else discount++}
  if(q.vote===0&&q.turn===0)step++;
  const hazard=landOmen(q);
- let heat=fast?1:rest?-1:0;
  if(hazard===0&&match)step+=2;
  if(hazard===1&&fast)heat+=2;
- if(hazard===2&&wait)cost--;
+ if(hazard===2&&wait)discount++;
  if(hazard===3&&rest)step+=2;
  if(hazard===4&&varied)step++;
  if(hazard===5&&lane===q.prevLane)heat+=2;
  if(way===1){step+=2;heat+=2}
- if(way===2){step--;heat-=2;cost--}
+ if(way===2){step--;heat-=2;discount++}
+ if(workshop||market)step+=discount;
+ else if(cost>0)cost=Math.max(0,cost-discount);
  if(q.token&&q.focus===lane)step+=2;
  const pair=combo(q),link=pair&&q.prev===pair[1]&&style===pair[2]&&varied?pair[0]:'';
  if(link){step+=3;heat--}
- return {cost,heat,link,step:Math.max(1,step),ok:cost<=q.power&&q.goals[lane]>0&&(!aid||q.ally>0)};
+ if(fast&&q.prev===0)heat+=2;
+ if(task)step++;
+ const valid=workshop?q.power-cost<=q.max:market&&fast?q.power<q.max:cost<=q.power;
+ const next=Math.max(0,Math.min(q.max,q.power-cost));
+ const danger=Math.min(5,Math.max(0,q.danger+heat));
+ const progress=Math.min(q.goals[lane],Math.max(0,step));
+ return {cost,heat,link,task,next,danger,step:progress,ok:valid&&canTarget(q,lane)&&(!aid||q.ally>0)};
 }
 function landMove(q,lane,style,aid=false,way=0){
- if(!q||q.phase!==0||!canPlay(q)||lane<0||lane>2||style<0||style>2)return false;
- if(![0,1,2].includes(way))return false;
+ if(!q||q.phase!==0||!canPlay(q)||![lane,style,way].every(k=>[0,1,2].includes(k)))return false;
  const a=movePlan(q,lane,style,aid,way);if(!a.ok)return false;
- q.power=Math.min(q.max,q.power-a.cost);
- const progress=Math.min(q.goals[lane],a.step);q.goals[lane]-=progress;
+ const m=D.maps[q.i],s=m.play,delta=a.next-q.power;
+ q.power=a.next;q.goals[lane]-=a.step;
  if(aid)q.ally--;
  q.before=q.prevLane;q.prevLane=lane;q.prev=style;q.turn++;
- q.log=(a.link?'使出「'+a.link+'」。':'')+D.maps[q.i].play[4+lane]+'推进了 '+progress+' 步。';
- q.lastWay=way;q.danger=Math.max(0,q.danger+a.heat);
- if(q.danger>=5&&sumBy(q.goals)>0){
-  q.danger=0;q.power=0;
-  const at=q.goals.indexOf(Math.max(...q.goals));
-  if(!q.stumble)q.goals[at]=Math.min(85,q.goals[at]+4);q.log+='冒进失手，需要重新蓄力。';
- }
+ const mark=a.task&&needsTask(q);
+ if(mark)q.marks++;
+ q.log=(a.link?'使出「'+a.link+'」。':'')+s[4+lane]+'推进了 '+a.step+' 步。'+(delta?s[7]+(delta>0?'增加':'减少')+Math.abs(delta)+'。':'')+(mark?m.task+'成功！':'');
+ q.lastWay=way;q.danger=a.danger;
  q.token=Number(lane===q.focus);q.focus=(q.focus+1+q.seed%2)%3;
- if(!sumBy(q.goals)){q.danger=0;q.phase=1;return true}
- if(q.turn>=q.rounds){
-  q.stumble++;q.rounds+=2;q.power=q.max;
-  q.log='天色已晚，弟子给你送来了补给。再用两轮收尾，保住已经完成的部分。';
- }
+ if(q.danger>=5)q.phase=3;
+ else if(!sumBy(q.goals)&&!needsTask(q))q.phase=1;
+ else if(q.turn>=q.rounds)q.phase=3;
  return true;
 }
+const gradeNames=['险胜','稳胜','大捷'];
+const earlyTurns=q=>Math.ceil(q.rounds*.22);
+function roundGrade(q){
+ if(q.need==null)return 1;
+ const spare=q.rounds-q.turn;
+ return spare>=earlyTurns(q)&&q.danger<=1?2:spare>0&&q.danger<=3?1:0;
+}
+function roundReward(q,choice,g=roundGrade(q)){
+ if(q.j<6)return {raw:[5,7,10][g]+choice*2,exp:choice?0:[1,2,3][g]};
+ if(q.j===17)return {raw:q.need==null?24:[12,20,28][g],exp:0};
+ return {raw:[1,3,5][g],exp:0};
+}
 function landResolve(q,choice){
- if(!q||!canPlay(q)||q.phase!==1||choice<0||choice>1)return false;
+ if(!q||!canPlay(q)||q.phase!==1||![0,1].includes(choice)||lands()[business(q.j)?'camp':'job']!==q)return false;
  const c=lands(),z=area(q.i),j=q.j,local=D.maps[q.i];
- if(j<6){z.raw+=choice?9:7;if(!choice&&p)p.exp+=2}
+ const prize=roundReward(q,choice);z.raw+=prize.raw;if(p)p.exp+=prize.exp;
  q.vote=choice;q.score+=choice?1:-1;q.stage++;
  if(q.stage<roundCount(q)){startRound(q);return true}
  if(j===16){q.phase=2;return true}
@@ -842,10 +872,9 @@ function landResolve(q,choice){
  }else if(j<12){add(z.keep,j-6)}
  else if(j<=14)z.win++;
  else if(j===15)c.works++;
- else z.raw+=24;
  if(!business(j))c.last=S.count+1;
  c[business(j)?'camp':'job']=null;
- landNote('办完了「'+questName(q)+'」。'+(j===15?D.wonders[c.works-1][2]:j===17?'带回了 24 份'+local.raw+'。':j===14?local.boon:''));
+ landNote('办完了「'+questName(q)+'」。'+(j===15?D.wonders[c.works-1][2]:j===17?'带回了 '+prize.raw+' 份'+local.raw+'。':j===14?local.boon:''));
  return true;
 }
 function writeFate(k){
@@ -863,7 +892,12 @@ function verifyLands(s){
  if(!Array.isArray(c.ledger)||c.ledger.length>140||!c.ledger.every(v=>arr(v,2)&&int(v[0])&&typeof v[1]==='string')||!Array.isArray(c.photos)||!c.photos.every(k=>typeof k==='string'&&/^(land(1[01]|[0-9])_[0-7]|final(Gate|[012])|works[0-3]|atlas)$/.test(k)))return false;
  for(let name of ['job','camp']){
   const q=c[name];if(q==null)continue;
-  if(!int(q.i,11)||!int(q.j,17)||business(q.j)!==(name==='camp')||!int(q.stage,4)||!int(q.tier,4)||!int(q.started,s.count)||!int(q.part,6)||!int(q.vote,1,-1)||!int(q.phase,2)||!int(q.seed,999999)||!int(q.score,4,-4)||!arr(q.goals,3)||!q.goals.every(x=>int(x,90))||!int(q.power,q.max)||!int(q.max,24,1)||!int(q.ally,4)||!int(q.prev,2,-1)||!int(q.before,2,-1)||!int(q.prevLane,2,-1)||!int(q.danger,4)||!int(q.token,1)||!int(q.focus,2)||!int(q.lastWay,2)||!int(q.rounds,160,1)||!int(q.turn,q.rounds)||!int(q.stumble,80)||typeof q.log!=='string'||q.phase===2&&q.j!==16)return false;
+  if(q.need!=null||q.marks!=null){
+   if(!int(q.need,4,1)||!int(q.marks,q.need)||!arr(q.goals,3))return false;
+   if(q.phase===1&&(sumBy(q.goals)>0||needsTask(q)))return false;
+   if(q.phase===0&&q.turn>=q.rounds)return false;
+  }
+  if(!int(q.i,11)||!int(q.j,17)||business(q.j)!==(name==='camp')||!int(q.stage,4)||!int(q.tier,4)||!int(q.started,s.count)||!int(q.part,6)||!int(q.vote,1,-1)||!int(q.phase,3)||!int(q.seed,999999)||!int(q.score,4,-4)||!arr(q.goals,3)||!q.goals.every(x=>int(x,90))||!int(q.power,q.max)||!int(q.max,24,1)||!int(q.ally,4)||!int(q.prev,2,-1)||!int(q.before,2,-1)||!int(q.prevLane,2,-1)||!int(q.danger,q.phase===3?5:4)||!int(q.token,1)||!int(q.focus,2)||!int(q.lastWay,2)||!int(q.rounds,160,1)||!int(q.turn,q.rounds)||!int(q.stumble,80)||typeof q.log!=='string'||q.phase===2&&q.j!==16)return false;
  }
  return true;
 }

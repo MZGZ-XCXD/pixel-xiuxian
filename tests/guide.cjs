@@ -34,12 +34,22 @@ await tap('rTake:0');await check('goals');await tip();
 await tap('rLane:0');await check('styles');await tip();
 await tap('rStyle:1');await check('move');await tip();
 assert.equal(await read('lands().job.turn'),0);
-for(let i=0;i<36&&!(await read('lands().job.phase'));i++){
- const id=await read('lands().job.power>=1?1:2');
- await tap('rStyle:'+id);await tap('rMove');
+for(let i=0;i<8&&!(await read('lands().job.phase'));i++)await tap('rMove');
+await check('retry');await tip();
+assert.equal(await read('area(0).raw'),0);
+await page.reload({timeout:90000});await tap('rAtlas');
+if(await read('guide.active()'))await tip('close');
+await tap('rJob');await tap('rRetry');
+assert.equal(await read('lands().job.turn'),0);
+for(let i=0;i<8&&!(await read('lands().job.phase'));i++){
+ const [lane,k,aid,w]=await read('('+require('../tools/tactics.cjs').toString()+')(lands().job)');
+ await tap('rLane:'+lane);await tap('rWay:'+w);await tap('rStyle:'+k);
+ if(aid)await tap('rAid');await tap('rMove');
+ if(await read('document.getElementById("tour")?.dataset.key==="risk"'))await tip();
 }
+const amount=await read('roundReward(lands().job,1).raw');
 await check('reward');await tip();await tap('rResolve:1');await check('wait');
-assert.equal(await read('area(0).raw'),9);
+assert.equal(await read('area(0).raw'),amount);
 await tip();await check('returnTrip');await tip();
 assert.equal(await read('p.age'),16);
 await page.reload({timeout:90000});assert.equal(await read('guide.active()'),false);

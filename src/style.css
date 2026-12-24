@@ -593,3 +593,25 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .guideDialogue h3{display:inline;margin-left:8px;font-size:14px}
  .guideDialogue p{line-height:1.4;margin:.2em 0}
 }
+
+.river .trialBox{margin:.66em 0;padding:.68em .88em;border:1px solid #916d42;border-radius:6px;background:linear-gradient(105deg,#413627,#1b2e2d);color:#f0e5cc;font-size:.96em;line-height:1.6}
+.trialHead{display:flex;justify-content:space-between;gap:.3em;align-items:center;flex-wrap:wrap}
+.trialHead b,.trialBox>b{color:#ffdc91}
+.trialHead span{color:#b8f0d4}
+.river .trialBox.met,.river .trialBox.grade2{border-color:#528f78;background:linear-gradient(110deg,#22483e,#112b2e)}
+.river .lost{border-color:#b76848;background:#392928}
+.river .movePreview{color:#b2f4d9;font-size:.96em;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}
+.river .movePreview.risky{color:#ffae88;font-weight:bold}
+.river .tailwind{min-height:1.45em;color:#ffdb83}
+.river details>summary{cursor:pointer}
+.river .helpRow{margin:.48em 0}
+.river .roadchoices button:disabled small{color:#cfcbba}
+@media(max-width:620px),(max-height:500px){
+ .river .roadchoices{margin:.42em 0;gap:.35em}
+ .river .roadchoices button{padding:.34em .08em;gap:0}
+ .river .trialBox{padding:.45em .62em;line-height:1.45}
+ .river .roundTitle{line-height:1.5}
+ .river .linkHint{padding:.3em .55em}
+ .river .helpRow button{padding:.52em .15em}
+ .river .omens{line-height:1.5}
+}

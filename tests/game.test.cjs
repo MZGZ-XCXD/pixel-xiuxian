@@ -3,6 +3,7 @@ function game(){
  const ctx=vm.createContext({assert});
  const call=s=>vm.runInContext(s,ctx);
  for(let k of ['content','engine'])call(fs.readFileSync('src/'+k+'.js','utf8'));
+ call(require('../tools/tactics.cjs').toString());
  call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=15;p.root=0;');
  return call;
 }
@@ -201,14 +202,16 @@ test('开山旧档过渡、两级工坊与原料上限',()=>game()(`
 test('一世一回，提前离世可续办，采运与驻地不占名额',()=>game()(`
  assert(takeQuest(0,0));const q=lands().job;
  assert(!takeQuest(0,1));assert(!landResolve(q,0));assert(takeQuest(0,17));
- let a=lands().camp;while(!a.phase)assert(landMove(a,a.goals.findIndex(x=>x>0),2));
- assert(landResolve(a,0));assert.equal(area(0).raw,24);assert.equal(lands().job,q);
- while(!q.phase)assert(landMove(q,q.goals.findIndex(x=>x>0),2));
+ let a=lands().camp;while(!a.phase)assert(landMove(a,...chooseTactic(a)));
+ let expected=roundReward(a,0).raw;
+ assert(landResolve(a,0));assert.equal(area(0).raw,expected);assert.equal(lands().job,q);
+ while(!q.phase)assert(landMove(q,...chooseTactic(q)));
+ expected+=roundReward(q,1).raw;
  assert(landResolve(q,1));assert.equal(q.stage,1);assert(!canPlay(q));
  finish('归隐山林');S.end=null;draft();S.draft.traits=S.draft.offers.slice(0,3);begin();
  assert(canPlay(q));assert(verifyLands(S));p.age=60;
- while(lands().job){if(q.phase)assert(landResolve(q,1));else assert(landMove(q,q.goals.findIndex(x=>x>0),2))}
- assert.equal(area(0).n[0],1);assert.equal(area(0).raw,60);assert(!takeQuest(0,1));
+ while(lands().job){if(q.phase){expected+=roundReward(q,1).raw;assert(landResolve(q,1))}else assert(landMove(q,...chooseTactic(q)))}
+ assert.equal(area(0).n[0],1);assert.equal(area(0).raw,expected);assert(!takeQuest(0,1));
 `));
 test('天门需要人间篇与工程，三种写法各自保留且不能重复结算',()=>game()(`
  const c=lands();c.works=4;area(10).n=[4,4,4,4,0,0];area(10).lv=4;area(10).shop=2;assert(!eligible(11,16));
@@ -216,7 +219,8 @@ test('天门需要人间篇与工程，三种写法各自保留且不能重复�
  S.pictures=D.art.map(a=>a[0]);lineage().members=indices(D.pupils).map(id=>({id}));
  for(const k in S.book)if(D[k])S.book[k]=indices(D[k]);S.book.cg=[0,1,2,3,4,5,6];
  assert(firstPrize());p.age=1000;assert(takeQuest(11,16));const q=c.job;
- while(q.phase!==2)if(q.phase)assert(landResolve(q,1));else assert(landMove(q,q.goals.findIndex(x=>x>0),2));
+ q.seed=812;startRound(q);
+ while(q.phase!==2)if(q.phase)assert(landResolve(q,1));else assert(landMove(q,...chooseTactic(q)));
  for(let j=0;j<3;j++){c.job=q;c.end=-1;c.last=0;assert(writeFate(j));assert(!writeFate((j+1)%3));assert(c.photos.includes('final'+j))}
 `));
 
@@ -250,7 +254,7 @@ test('三十六种连招按地域轮换，换目标才能接招，前两回和�
   }
  }
  assert.equal(names.size,36);
- q.j=17;startRound(q);assert.equal(q.rounds,3);assert.equal(combo(q),null);
+  q.j=17;startRound(q);assert.equal(q.rounds,5);assert.equal(combo(q),null);
 `));
 test('六地均有独立的实景，白芦渡和临川城的谋生所得不同',()=>{
  const files=Array.from({length:6},(_,i)=>fs.readFileSync('assets/story/region'+i+'.webp').toString('base64'));

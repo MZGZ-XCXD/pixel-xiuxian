@@ -45,7 +45,10 @@ for(let [w,h] of sizes){
  await evaluate("command('rRegion:0')");await scan('region');
  for(let j of [1,2,3,0]){await evaluate("command('rTab:"+j+"')");await scan("tab"+j)}
  await evaluate("command('rTake:0')");await scan('tactic');
- await evaluate("command('rMove');command('rLife')");
+ await evaluate("command('rMove');");await scan('status');
+ await evaluate("Object.assign(lands().job,{phase:3,turn:lands().job.rounds});render()");await scan('retry');
+ await evaluate("command('rRetry');Object.assign(lands().job,{phase:1,goals:[0,0,0],marks:lands().job.need});render()");await scan('reward');
+ await evaluate("command('rLife')");
  await evaluate('p.rank=12;p.age=60;p.wit=53;p.pills[3]=1;p.years=60;p.exp=216;p.money=1289;p.herb=100;p.limit=360;p.act=5;render()');await scan('late');
  for(let code of ['break','social','book','hero','brew','options','updates','erase','place','history','medals','all','help']){
   await evaluate('command("'+code+'")');await scan(code);

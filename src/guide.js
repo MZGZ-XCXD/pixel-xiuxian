@@ -87,14 +87,16 @@ const guide=(()=>{
   if(!q||!['job','camp'].includes(roadView))return;
   if(!canPlay(q))return p?['wait','.river [data-a="rLife"].primary','先回去修行','约在 '+deadline(q)+' 岁见面，你现在 '+p.age+' 岁。回去安排行程，等到了年岁，再点修行页上那条差事。','rLife','回去修行']:['newLife',target('rDepart'),'后人接手','上一世留下的差事还在。先下山，再回来接着办，已经做完的部分不会丢。','rDepart','下山'];
   if(q.phase===2)return ['ending','.river h2','落笔前想一想','三个结局只能写一个。拿不定主意的话，先在设置里导出一份存档吧。'];
-  if(q.phase===1)return q.j<6?['reward',target('rResolve:0'),'这一场过啦','两种办法挑一个就好。看看能带回多少材料、能帮到下一场什么忙。最后一场选完，这一回才算办妥。']:['wrap',target('rResolve:0'),'这一场过啦','点这里收尾，看看下一步要做什么。'];
+  if(q.phase===3)return ['retry',target('rRetry'),'再试一次吧','我把前几场的东西都收好啦！这回只重试眼前这一场。'+(q.danger>=5?'险情快到五了，记得用掩护。':'先看清当地的要求，可别只顾着赶路呀。')];
+  if(q.phase===1)return q.j<6?['reward',target('rResolve:0'),'这一场过啦','来，看看这一趟能带回些什么！早点办完，路上少遇点险，咱们就能多带几份回去。']:['wrap',target('rResolve:0'),'这一场过啦','奖励都在这儿了，快收好吧！'];
   const s=D.maps[q.i].play;
-  if(q.danger>=3&&!seen('risk'))return ['risk',target('rWay:2'),'当心险情','再冒险可就要吃苦头了！险情满五会耗尽余力。试试掩护，出手前先看一眼险情会变成多少。'];
+  if(a==='rTake'&&seen('goals')&&!seen('local'+q.i))return ['local'+q.i,'.trialBox','先看看这里的规矩',s[3]+'记得赶在最后一轮做满 '+q.need+' 次'+D.maps[q.i].task+'哦！'];
+  if(q.danger>=3&&!seen('risk'))return ['risk',target('rWay:2'),'当心险情','慢点儿！险情一到五，这场就得从头来。试试掩护，出手前瞧瞧险情会变成多少。'];
   if(combo(q)&&!seen('combo'))return ['combo','.linkHint','连招','看见这行招式了吗？按顺序出两招，第二招换个目标，就能多走三步、少一点险情。'];
-  if(a==='rLane'&&!seen('styles')&&!seen('power'))return ['styles',target('rStyle:2'),'再挑招式','招式下面写着能走几步、要花多少'+s[7]+'。力气不够就选「'+s[2]+'」，能缓口气。'];
+  if(a==='rLane'&&!seen('styles')&&!seen('power'))return ['styles',target('rStyle:2'),'再挑招式',q.i===0?'划累了就歇桨，能恢复三点体力。看见「顺势」了吗？在那里快划就能借流。退潮的时候，哪里都行！':s[3]];
   if((a==='rStyle'||a==='rWay')&&!seen('move'))return ['move',target('rMove'),'点这里才出手','稳步照常走，抢进多走两步但会添险情，掩护能降险。选好了，点这个金色按钮才算一轮。'];
-  if(q.turn>0&&!seen('styles')&&!seen('power'))return ['power',target('rStyle:2'),'留点力气','看见招式下面的加减号了吗？「'+s[2]+'」能补'+s[7]+'。三项目标都走完，这一场就过啦！'];
-  return ['goals','.river .roadchoices','先选一个目标','「'+s.slice(4,7).join('」「')+'」三件事都要办完。先挑一件，再选招式，最后点金色按钮。哪一项走完了，就换下一项。'];
+  if(q.turn>0&&!seen('styles')&&!seen('power'))return ['power',target('rStyle:2'),'看好余量',s[3]];
+  return ['goals','.river .roadchoices','先选一个目标','「'+s.slice(4,7).join('」「')+'」都得办完。'+(q.need?'还要'+D.maps[q.i].task+' '+q.need+' 次。':'')+'先挑一件，再选招式。咱们可得赶在最后一轮办完呀！'];
  }
  function finish(act){
   const el=current();if(!el)return;

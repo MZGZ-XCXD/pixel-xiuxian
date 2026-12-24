@@ -24,7 +24,8 @@ for(const [w,h] of sizes){
  S.draft.traits=S.draft.offers.slice(0,3);command('begin');check('life');
  command('brew');check('brew');command('close');
  command('rAtlas');check('atlas');command('rLog');check('ledger');command('rAtlas');command('rRegion:0');check('story');command('rTab:1');check('shop');command('rTab:2');check('station');command('rTab:3');check('trial');command('rTab:0');command('rTake:0');check('goals');command('rLane:0');check('styles');command('rStyle:1');check('move');
- const job=lands().job;job.phase=1;render();guide.draw('rMove');check('reward');command('rResolve:1');check('wait');command('rLife');check('returnTrip');
+ const job=lands().job;job.phase=3;job.turn=job.rounds;render();guide.draw('rMove');check('retry');command('rRetry');
+ job.phase=1;job.goals.fill(0);job.marks=job.need;render();guide.draw('rMove');check('reward');command('rResolve:1');check('wait');command('rLife');check('returnTrip');
  if(!guide.active()){
   p.age=deadline(lands().job);render();guide.draw('run');check('due');
   p.rank=9;render();guide.draw('choose');check('cloud');

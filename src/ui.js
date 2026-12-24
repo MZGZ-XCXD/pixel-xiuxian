@@ -246,7 +246,7 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
- <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。先选目标、招式和步法，点击金色按钮行动。险情达到五点会耗尽余力，注意用掩护降险。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
+ <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。先选目标、招式和步法，点击金色按钮行动。轮次用完前要办好三件事并满足当地要求。险情满五就会失手，掩护能降险。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开「尘缘」，可以查看你几岁时有机会遇见故人。相识后，多去拜访就能加深情分。24～28 岁可以回白芦渡放灯。三十岁时，你要决定守桥还是拜师。若还没入门，四十岁、五十岁仍有机会。三十一岁起可以归隐。</p>
  <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才能飞升。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
@@ -631,7 +631,7 @@ function roadZone(i){
  const place=m.places[k<12?0:k<23?1:2];
  let body='';
  if(routeTab===0){
-  body='<p>'+m.play[3]+'每回有四场，可以随时回到修行。每场结束时都能选择带回物资。办完一条故事，便可以在驻地安置沿途相识的人。</p><div class="roadgrid">'+m.stories.map((s,n)=>{
+  body='<p>'+m.play[3]+'每回有四场。按时办好三件事，还得满足当地要求。险情满五就要重试本场。提前办妥、少遇险情能多拿物资。办完一条故事，便可以在驻地安置沿途相识的人。</p><div class="roadgrid">'+m.stories.map((s,n)=>{
    const end=z.n[n]===s.n;
    return '<div class="sectionPic">'+roadImg(roadPic(i,n+1))+(end?'<section class="entry"><h3>'+s.title+' · 已完结</h3><p>你选择了「'+s.paths[z.votes[n]>0?1:0]+'」。</p>'+btn('rTab:2',z.keep.includes(n)?'驻地已经安顿':'安排驻地','wide')+'</section>':roadCard(i,n,s.title,s.story,'第 '+(z.n[n]+1)+' / '+s.n+' 回'))+'</div>';
   }).join('')+'</div>';
@@ -646,8 +646,8 @@ function roadZone(i){
   ${btn('rBulk','只用当地原料，最多做 5 件','wide',z.raw>=8)}</div>
   ${product(0,m.skill+' · '+z.lv+' 级','每级提高一点历练时的'+m.play[7]+'上限。'+(z.lv===10?'已达满级。':'下一次提升需要办完 '+levels[z.lv]+' 回。'))}
   ${product(1,m.site+' · '+z.shop+' 级',z.shop===3?'工坊已经满级。':'办完 '+(z.shop===1?3:10)+' 回可扩建，每十分钟多产两份原料。')}
-  ${product(2,'当地法宝 · '+z.relic+' / 3',('随行效果 · '+m.relic[0]+'。'+D.gifts[i]+' ')+m.relic.map((a,j)=>(j<z.relic?'已得':('第 '+[6,19,30][j]+' 回'))+'「'+a+'」'+['增加一点上限','每场多一次协助','顺势时少耗一点'][j]).join('。')+'。')}
-  ${roadCard(i,17,'采运','派一队门人走一趟，带回 24 份'+m.raw+'。','不消耗本世名额。')}`;
+  ${product(2,'当地法宝 · '+z.relic+' / 3',('随行效果 · '+m.relic[0]+'。'+D.gifts[i]+' ')+m.relic.map((a,j)=>(j<z.relic?'已得':('第 '+[6,19,30][j]+' 回'))+'「'+a+'」'+['增加一点上限','每场多一次协助',([1,5].includes(i)?'顺势时多走一步':'顺势时少耗一点')][j]).join('。')+'。')}
+  ${roadCard(i,17,'采运','派一队门人走一趟，按表现带回 12 到 28 份'+m.raw+'。','不消耗本世名额。')}`;
  }else if(routeTab===2){
   body='<p>办完一条故事后，派弟子接管一处驻地。三季经营完成后，争夺本地的首领才会现身。</p><div class="roadgrid">'+m.stories.map((s,j)=>z.keep.includes(j)?'<section class="entry"><h3>'+s.title+'</h3><p>门人已在这里安家。</p></section>':roadCard(i,j+6,s.title,s.story,z.n[j]===s.n?'可经营三季。':'请先办完这条故事。')).join('')+'</div>';
  }else{
@@ -665,7 +665,7 @@ function activeRoad(){
  const c=lands();return roadView==='camp'?c.camp:c.job;
 }
 function resetHand(q){
- roadAid=false;roadWay=0;routeStyle=q&&q.power<1?2:1;
+ roadAid=false;roadWay=0;routeStyle=q&&q.i!==1&&q.power<(q.i===5?2:1)?2:1;
  routeIndex=q?Math.max(0,q.goals.findIndex(x=>x>0)):0;
 }
 const picName=id=>{
@@ -682,33 +682,65 @@ function roadStory(q){
  const title=questName(q),when=deadline(q);
  let banner=`<div class="roundTitle"><img src="${PAINTINGS[questPicture(q)]}" alt=""><div><b>${title}</b><div>${m.name}　${business(q.j)?'第 '+(n+1)+' 季':s[8+n]}　${n+1}/${roundCount(q)}</div></div></div>`;
  if(!canPlay(q))return banner+roadImg(questPicture(q))+noteBox(!p?'先下山开启新的人生。原先的差事已由弟子照看。':'下一场在 '+when+' 岁开始。你现在 '+p.age+' 岁，先去安排行程。若不幸离世，后来人接手时可以更早赴约。')+btn(p?'rLife':'rDepart',p?'回去修行':'下山入世','primary wide');
+ const rule=m.play[3],left=q.rounds-q.turn,task=m.task;
+ const failure=q.danger>=5?'险情到了五点，大家只好先撤回来。':'最后一轮用完了，差事还没办完。';
+ if(q.phase===3){
+  const gap=q.goals.map((v,k)=>v?s[4+k]+'还差 '+v+' 步。':'').join('')+(needsTask(q)?task+'还差 '+(q.need-q.marks)+' 次。':'');
+  return banner+'<div class="trialBox lost"><h2>这一场失手了</h2><p>'+failure+'</p><p>'+gap+'</p><p>'+esc(q.log)+'</p></div>'+
+   '<p>'+(q.danger>=5?'连续用「'+s[0]+'」时，从第二次起每次多添两点险情。掩护能减少两点险情。':needsTask(q)?rule:'看准顺势的目标。险情不高时，可以用抢进多走两步。')+'</p>'+
+   '<p>本场没有奖励。重试会从这一场的第一轮开始，不再收费。之前办完的场次和拿到的东西都保留。</p>'+btn('rRetry','重试这一场','primary wide')+btn('rAtlas','先回地图','wide');
+ }
  if(q.phase===1){
   const scene=q.j<6&&n<3?m.scenes[(n+q.part+q.j)%3]:null;
-  const paths=scene?scene.slice(1):q.j<6?m.stories[q.j].paths:['为下一场抢先手','安排门人休整'];
+  const paths=scene?scene.slice(1):q.j<6?m.stories[q.j].paths:[];
   const final=n+1===roundCount(q);
-  return roadImg(questPicture(q))+'<h2>'+s[8+n]+' · 事成</h2><p>'+(scene?scene[0]:chapterText(q))+'</p>'+
-  (q.j<6?paths.map((label,k)=>btn('rResolve:'+k,'<b>'+label+'</b><span>'+(k?'带回 9 份'+m.raw:'带回 7 份'+m.raw+'，修为增加 2 点')+'。'+(!final?(k?'下一场休整多推进一步。':'下一场首轮多推进一步。'):'你的选择会记入这条故事。')+'</span>','option')).join(''):btn('rResolve:0',final?'办妥此事':'前往下一场','primary wide'));
+  const grade=roundGrade(q);
+  const report='<div class="trialBox grade'+grade+'"><b>'+gradeNames[grade]+'　·　剩余 '+left+' 轮　·　险情 '+q.danger+'/5</b><div>'+(q.need==null?'本场按原有进度结算。':grade===2?'提前办妥，路上又少有波折。你拿到了最高一档奖励。':'至少剩 '+earlyTurns(q)+' 轮，险情不超过一点，就能拿到大捷。')+'</div></div>';
+  const prize=k=>{const r=roundReward(q,k);return '带回 '+r.raw+' 份'+m.raw+(r.exp?'，修为增加 '+r.exp+' 点':'')+'。'};
+  return roadImg(questPicture(q))+'<h2>'+s[8+n]+' · 事成</h2>'+report+'<p>'+(scene?scene[0]:chapterText(q))+'</p>'+
+   (q.j<6?paths.map((label,k)=>btn('rResolve:'+k,'<b>'+label+'</b><span>'+prize(k)+(!final?(k?'下一场用「'+s[2]+'」时多走一步。':'下一场首轮多走一步。'):'这次的选择会记入故事。')+'</span>','option')).join(''):noteBox(prize(0))+btn('rResolve:0',final?'领赏并办妥此事':'领赏并前往下一场','primary wide'));
  }
  const pair=combo(q),nextPair=combo(q,1);
- const forecast=pair?(q.prev===pair[1]?'上轮用了「'+s[pair[1]]+'」，换个目标用「'+s[pair[2]]+'」即可连招。':'先用「'+s[pair[1]]+'」，下轮换个目标用「'+s[pair[2]]+'」。'):'';
+ const forecast=pair?(q.prev===pair[1]?'换个目标用「'+s[pair[2]]+'」即可连招。':'先用「'+s[nextPair[1]]+'」，下轮换个目标用「'+s[nextPair[2]]+'」。'):'';
  const wind=weather(q),move=movePlan(q,routeIndex,routeStyle,roadAid,roadWay);
-
- return banner+`<details class="roadDetails" ${q.turn===0?'open':''}><summary>${q.j<6?'此行缘由':'差事详情'}</summary><p>${chapterText(q)}${q.j<6&&q.part>0?' 前世的决定是「'+m.stories[q.j].paths[Number(z.votes[q.j]>0)]+'」，这让你首轮'+(z.votes[q.j]>0?'少耗一点。':'多推进一步。'):''}</p></details>
- <div class="line"><b>第 ${q.turn+1} 轮 · 还可行动 ${q.rounds-q.turn} 次</b><span>${s[7]} ${q.power}/${q.max}</span></div>
+ const factory=q.i===1||q.i===5;
+ const cycle=q.turn%3===2;
+ const detail=[
+  cycle?'退潮了，快划可以借流。':'再过 '+(2-q.turn%3)+' 轮退潮。',
+  q.power>=3?'炉温够了，可以换轴铸件。':'先开炉升温。',q.prev===1?'出刺可反击。':'先用架挡住来剑。',
+  q.before>=0&&q.prevLane!==q.before?'去「'+s[7-q.before-q.prevLane]+'」播种。':'先轮流照看两块田。',
+  cycle?'泉眼正涌水。':q.prev===2?'现在可以深潜。':'再过 '+(2-q.turn%3)+' 轮泉涌。',
+  q.power>=2?'存货够交货了。':'先备好两箱货。',q.prev===0?'该履约了！':'借寿后别忘了还愿。',
+  q.prev===0?'换个目标引路。':'先问魂。',q.turn%2?'暴雪来了，生火保暖。':'天晴了，可以夜行。',
+  '风正吹向「'+s[4+wind]+'」。',q.prev===1?'改轨的时机到了。':'可以先推演星轨。',
+  q.prev===1?'换一位证人定名。':'先找人互证。'
+ ][q.i];
+ const omen=['顺势再多走两步。','用「'+s[0]+'」多添两点险情。','用「'+s[1]+'」'+(factory?'多走一步。':'少耗一点。'),'用「'+s[2]+'」多走两步。','换目标多走一步。','沿用上轮目标多添两点险情。'][landOmen(q)];
+ const counts=needsTask(q);
+ const needLabel=q.need==null?'沿用旧进度':task+' '+q.marks+'/'+q.need;
+ const danger=move.danger===5;
+ const warn=q.i===1?'炉温太高，先制动。':q.i===5?(routeStyle===0?'仓满了，先交货。':'货不够，先去进货。'):s[7]+'不够，试试「'+s[2]+'」。';
+ const income=k=>roundReward(q,q.j<6?1:0,k).raw;
+ return banner+`<details class="roadDetails"><summary>${q.j<6?'此行缘由':'差事详情'}</summary><p>${chapterText(q)}${q.j<6&&q.part>0?' 上回选了「'+m.stories[q.j].paths[Number(z.votes[q.j]>0)]+'」，首轮'+(z.votes[q.j]>0&&!factory?'少耗一点。':'多走一步。'):''}</p></details>
+ <div class="line"><b>第 ${q.turn+1} 轮 · 还可行动 ${left} 次</b><span>${s[7]} ${q.power}/${q.max}</span></div>
  ${roadProgress(q.power,q.max)}
- <p class="hint">${q.log?esc(q.log)+' ':''}这轮选「${s[4+wind]}」能额外推进一步。${q.turn+1<q.rounds?'下一轮轮到「'+s[4+weather(q,1)]+'」。':''}</p>
- <div class="omens"><span>${['顺势时多走两步。','首招多添两点险情。','第二招少耗一点。','第三招多走两步。','换一个目标多走一步。','原地停留多添两点险情。'][landOmen(q)]}</span><span>险情 ${q.danger}/5</span></div>
- <div class="roadchoices">${q.goals.map((v,k)=>btn('rLane:'+k,'<b>'+s[4+k]+(k===q.focus?(q.token?'✦':'◇'):'')+'</b><small>'+(v?'还差 '+v+' 步':'已完成')+'</small>',routeIndex===k?'active':'',v>0)).join('')}</div>
- <p>${s[3]}</p>
- ${pair?'<div class="linkHint"><b>'+pair[0]+'　</b>'+(move.link?'已接上连招，额外前进三步，险情少一点。':nextPair!==pair&&q.prev!==pair[1]?'下轮换招，先用「'+s[nextPair[1]]+'」可以起手。':forecast)+'</div>':''}
+ <div class="trialBox ${counts?'':'met'}"><div class="trialHead"><b>${needLabel}</b><span>${counts?detail:'办完三项目标即可过关。'}</span></div><div>${rule}</div></div>
+ <div class="omens"><span>${omen}</span><span>险情 ${q.danger}/5</span></div>
+ <div class="roadchoices">${q.goals.map((v,k)=>btn('rLane:'+k,'<b>'+s[4+k]+(k===q.focus?(q.token?'✦':'◇'):'')+'</b><small>'+(v?'还差 '+v+' 步':'已完成')+'</small><small class="tailwind">'+(wind===k?'顺势 +1':weather(q,1)===k&&left>1?'下轮顺势':'')+'</small>',routeIndex===k?'active':'',canTarget(q,k))).join('')}</div>
+ ${pair?'<div class="linkHint"><b>'+pair[0]+'　</b>'+(move.link?'连招成功，额外走三步，险情少一点。':forecast)+'</div>':''}
  <div class="roadchoices">${[0,1,2].map(k=>{
- const a=movePlan(q,routeIndex,k,roadAid,roadWay);
- return btn('rStyle:'+k,'<b>'+s[k]+'</b><small>'+(a.link?'连招 ':'前进 ')+a.step+' 步</small><small>'+s[7]+(a.cost<=0?' +':' −')+Math.abs(a.cost)+'</small>',routeStyle===k?'active':'',a.ok)
+  const a=movePlan(q,routeIndex,k,roadAid,roadWay),d=a.next-q.power;
+  return btn('rStyle:'+k,'<b>'+s[k]+'</b><small>'+(a.ok?(a.task&&counts?task+' · ':'')+a.step+' 步':'暂不可用')+'</small><small>'+(a.ok?s[7]+(d>0?' +'+d:d<0?' −'+(-d):'不变'):q.i===1?'炉温太高':q.i===5?k===0?'仓库已满':'存货不足':s[7]+'不足')+'</small>',routeStyle===k?'active':'',a.ok)
  }).join('')}</div>
- <div class="roadchoices paceRow">${['稳步','抢进','掩护'].map((t,k)=>btn('rWay:'+k,t+'<small>'+['照常行动','多走两步','降险省力'][k]+'</small>',roadWay===k?'active':'')).join('')}</div>
- <div class="omens"><span>行动后险情 ${Math.max(0,q.danger+move.heat)} / 5</span><b>${q.danger+move.heat>=5?'小心！将耗尽余力。':q.token?'选 ✦ 多走两步。':'选 ◇ 能为下一轮蓄势。'}</b></div>
- <div class="row wide helpRow">${btn('rAid',(roadAid?'收回安排':'请人帮忙')+' · 余 '+q.ally+' 次',roadAid?'active':'',q.ally>0)}${btn('rMove',move.ok?s[routeStyle]+' · 推进 '+move.step+' 步':'请换个做法','primary',move.ok)}</div>
- <p class="muted">选一个目标，再选招式和步法，按金色按钮行动。三项目标都完成才算过关。险情满五会耗尽余力，且未补给时进度倒退四步。协助可以额外推进两步，耗尽轮次可以接受补给再试。${pair?'连招每四轮轮换，接上后多走三步，险情少一点。显示的步数已计入加成。':''}${z.relic?'本地已装备 '+z.relic+' 件法宝。':''}</p>`;
+ <div class="roadchoices paceRow">${['稳步','抢进','掩护'].map((t,k)=>btn('rWay:'+k,t+'<small>'+['照常行动','多走两步','少两点险情'][k]+'</small>',roadWay===k?'active':'')).join('')}</div>
+ <div class="movePreview ${!move.ok||danger?'risky':''}">${!move.ok?warn:danger?'险情将满五，这一场会失败！':s[7]+' '+q.power+' → '+move.next+'　险情 '+q.danger+' → '+move.danger+(counts&&move.task?'　'+task+' +1':'')}</div>
+ <div class="row wide helpRow">${btn('rAid',(roadAid?'收回安排':'请人帮忙')+' · 余 '+q.ally+' 次',roadAid?'active':'',q.ally>0)}${btn('rMove',move.ok?danger?'冒险出手':s[routeStyle]+' · 推进 '+move.step+' 步':'请换个做法','primary',move.ok)}</div>
+ ${q.log?'<p class="hint">'+esc(q.log)+'</p>':''}
+ <details class="roadDetails"><summary>过关条件与奖励</summary>
+ <p>在轮次用完前办完三件事${q.need?'，并完成 '+q.need+' 次'+task:''}。险情满五会立即失败。超时或失手后可重试本场，之前的奖励都保留。</p>
+ <p>${q.need==null?'本场沿用原来的奖励。下一场开始，越早办妥、险情越少，奖励就越多。':'至少剩 '+earlyTurns(q)+' 轮且险情不超过一点，算大捷。至少剩一轮且险情不超过三点，算稳胜。其余过关算险胜。按险胜、稳胜、大捷的顺序，最多能带回 '+[0,1,2].map(income).join('、')+' 份'+m.raw+'。'}</p>
+ <p>顺势多走一步。选 ◇ 蓄势，下一轮选 ✦ 多走两步。连续用「${s[0]}」会多添两点险情。抢进多走两步、添两点险情。掩护少两点险情${factory?'。':'，少走一步、少耗一点。'}请人帮忙多走两步。显示的步数已计入加成，不超过目标剩余的步数。</p>
+ ${counts?'<p>想凑齐'+task+'的次数，也可以回到已经办完的目标出招。这样会花掉一轮，已经办好的事不会再给步数。</p>':''}</details>`;
 }
 function riverPage(){
  const c=lands(),q=activeRoad(),i=c.region;
@@ -757,6 +789,7 @@ function riverCommand(a,i,v){
  case 'rLane':routeIndex=i;reset=false;break;
  case 'rStyle':routeStyle=i;reset=false;break;
  case 'rAid':roadAid=!roadAid;reset=false;break;
+ case 'rRetry':if(retryRound(q))resetHand(q);break;
  case 'rMove':if(q&&landMove(q,routeIndex,routeStyle,roadAid,roadWay)){resetHand(q);reset=q.phase!==0}break;
  case 'rResolve':
   if(q&&landResolve(q,i)){
