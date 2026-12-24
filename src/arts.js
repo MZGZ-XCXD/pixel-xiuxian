@@ -35,7 +35,7 @@ const Arts=(()=>{
  const forgeNames=['松纹剑','伏波刀','奔雷剑','乌鳞枪','夜行衣','鱼鳞甲','云纹袍','赤铜铠'];
  const mods=['锐气','固本','凝神','轻盈','贯甲','回春'];
  const titles=['云门旧友','海堤护法','偃师学徒','观星使','执契者','掌灯人'];
- const fresh=()=>({main:-1,sub:[],exp:Array(21).fill(0),bar:[2,3,4,5,17,18],bag:[],slots:[-1,-1],owned:[0],charm:0,iron:2,mirror:false,wins:0,ally:-1,rep:[0,0,0,0,0,0],enemy:-1,feud:0,merit:0,defence:0,lessons:0,polish:Array(8).fill(0),page:0,feed:[]});
+ const fresh=()=>({main:-1,sub:[],exp:Array(21).fill(0),bar:[2,3,4,5,17,18],bag:[],slots:[-1,-1],owned:[0],charm:0,iron:2+Growth.boon('iron'),mirror:false,wins:0,ally:-1,rep:[0,0,0,0,0,0],enemy:-1,feud:0,merit:0,defence:0,lessons:0,polish:Array(8).fill(0),page:0,feed:[]});
  function remember(a=p?.arts){
   if(!a)return;
   const shelf=S.armory??={charm:[],gear:[]};
@@ -101,7 +101,7 @@ const Arts=(()=>{
   }
  }
  function equipment(a,kind,seed){
-  const r=Math.min(5,Math.floor(p.rank/8)+Number(seed%4===0));
+  const r=Math.min(5,Math.floor(p.rank/8)+Number(seed%4===0)+Number((Math.floor(seed/4)%100)<Math.floor(Growth.level(5)/2)));
   const obj={kind:kind*4+seed%4,quality:r,mod:(seed+3*kind)%6,lv:0};
   if(a.bag.length>=18){a.iron+=3;return '行囊已满，新装备拆成了三份精铁。'}
   a.bag.push(obj);remember(a);if(a.slots[kind]<0)a.slots[kind]=a.bag.length-1;
@@ -109,15 +109,16 @@ const Arts=(()=>{
  }
  function stats(){
   const a=sheet(),main=family(a.main),inv=a.slots.map(t=>a.bag[t]).filter(Boolean);
-  const wear=k=>inv.filter(x=>x.mod===k).length,boost=i=>{const o=a.bag[a.slots[i]];return o?9+o.quality*5+o.lv*4:0};
+  const wear=k=>inv.filter(x=>x.mod===k).length,boost=i=>Growth.value(a.bag[a.slots[i]]);
+  const {pair,weapon,coat}=Growth.equipInfo(a),b=Growth.boon;
   const r=p.rank,body=boost(1),s=selected().reduce((v,i)=>v+level(i),0);
-  return {hp:600+r*46+p.apt+body*3+wear(1)*80,mp:170+Math.floor(p.wit*.5)+wear(2)*30,
-   atk:91+r*10+Math.floor(p.apt*.2)+boost(0)+wear(0)*12+s*3,
-   magic:96+r*10+Math.floor(p.wit*.25)+boost(0)+15*hasBook(10)+s*3,
-   def:24+r*3+body+12*(main===2),res:20+r*3+body+12*(main===1),
+  return {hp:b('hp')+(pair===0?100:0)+600+r*46+p.apt+body*3+wear(1)*80,mp:b('mp')+170+Math.floor(p.wit*.5)+wear(2)*30,
+   atk:b('atk')+(pair===2?18:0)+91+r*10+Math.floor(p.apt*.2)+boost(0)+wear(0)*12+s*3,
+   magic:b('magic')+(pair===1?18:0)+96+r*10+Math.floor(p.wit*.25)+boost(0)+15*hasBook(10)+s*3,
+   def:b('def')+(pair===3?16:0)+24+r*3+body+12*(main===2),res:b('def')+(pair===3?16:0)+20+r*3+body+12*(main===1),
    speed:26+r*2+12*hasBook(1)+8*hasBook(19)+wear(3)*9,
-   mind:Math.floor(p.wit*.6)+18*hasBook(11)+s*2,crit:8+12*hasBook(13)+Math.floor(p.luck/10)+wear(4)*7,
-   force:150+10*(main===0),regen:wear(5)*8,dodge:5*hasBook(19)+wear(3)*3};
+   mind:Math.floor(p.wit*.6)+18*hasBook(11)+s*2,crit:(pair===2?6:0)+8+12*hasBook(13)+Math.floor(p.luck/10)+wear(4)*7,
+   force:150+10*(main===0),regen:wear(5)*8+(pair===0?8:0)+(coat===5?12:0),dodge:5*hasBook(19)+wear(3)*3};
  }
  function record(text){
   const a=sheet();a.feed.unshift(text);a.feed.length=Math.min(a.feed.length,8);note(text);
@@ -148,7 +149,7 @@ const Arts=(()=>{
   if(code==='smelt'&&p.money>=3){p.money-=3;a.iron++}
   if(code==='wear'&&g)a.slots[Math.floor(g.kind/4)]=k;
   if(code==='salvage'&&g&&!a.slots.includes(k)){
-   a.iron+=1+g.lv;a.bag.splice(k,1);a.slots=a.slots.map(n=>n>k?n-1:n);
+   if(!g.heir)a.iron+=1+g.lv;a.bag.splice(k,1);a.slots=a.slots.map(n=>n>k?n-1:n);
   }
   if(code==='temper'&&g&&g.lv<3&&a.iron>=2){g.lv++;a.iron-=2}
   if(code==='refine'&&g&&a.iron>=1){g.mod=(g.mod+1)%6;a.iron--}
@@ -167,7 +168,8 @@ const Arts=(()=>{
  }
  function waitTime(k){
   const t=training();
-  return Math.max(0,moves[k][2]-Number(k===t.starter&&t.n>=1));
+  const cd=[7,8,10,11,12,14,15,16].includes(k)?Number(Growth.level(4)>=5)+Number(Growth.level(4)>=25):0;
+  return Math.max(0,moves[k][2]-Number(k===t.starter&&t.n>=1)-cd);
  }
  function start(id,origin='',power=0,wound=0){
   if(!p||p.duel||!foeNames[id])return false;
@@ -181,7 +183,9 @@ const Arts=(()=>{
    locked:0,guard:0,last:-1,pet:0,potion:0,friend:0,treasure:false,fast:false,bonus:power,history:[],
    charm:borrowed?2:a.charm,loan:borrowed,ward:0,extra:(hasBook(5)?60:0)+(hasBook(8)?45:0)+a.polish[borrowed?2:a.charm]*25,
    objective:id===0||id===2?2:id===11?3:0,rescued:false,forms:[],ghost:id===3?1:0,text:'先看清对手的动作，再决定怎么出手。'};
-  const t=training();
+  const t=training(),o=Growth.equipInfo(a);
+  p.duel.sword+=Growth.boon('blade');p.duel.extra+=Growth.boon('ward')+(o.coat>=4?60:0)+(o.pair===3?80:0);
+  if(o.pair===1)p.duel.water++;
   if(t.charge)p.duel[['sword','water','puppet','star','debt','soul','wind'][family(a.main)]]++;
   return true;
  }
@@ -190,8 +194,8 @@ const Arts=(()=>{
   const pattern=[
    [1,4,3,0,4],[2,0,1,3],[2,5,0,5],[6,0,6,1],[2,1,2,3],[7,2,0,1],[0,1,6,3],[2,2,1,3],[7,1,2,0],
    [0,1,3],[1,0,2],[8,2,8,1],[1,3,0,2],[2,1,3],[7,0,1,3]
-  ][d.id],k=pattern[n%pattern.length],magic=[2,6,7].includes(k);
-  const h=stats(),raw=(93+d.rank*10)*[1,2.3,1.7,.25,1.35,1.45,1.45,2.2,1.8][k];
+  ][d.id],k=d.tower&&Growth.enemy(d).type===2&&n%3===2?7:pattern[n%pattern.length],magic=[2,6,7].includes(k);
+  const h=stats(),raw=(d.tower?Growth.rankFactor(d):1)*(93+d.rank*10)*[1,2.3,1.7,.25,1.35,1.45,1.45,2.2,1.8][k];
   const defence=magic?h.res:h.def;
   const dmg=Math.floor(raw*100/(100+defence));
   const name=d.id===3&&k===6&&d.last>=0?'摹写「'+moves[d.last][0]+'」':attackNames[k];
@@ -215,8 +219,10 @@ const Arts=(()=>{
   const mastery=level(a.main);
   const factor=(1+(hasBook(2)&&d.round%3===0?.5:0)+(weak?.42:0)+(d.id===12||d.id===14?d.bonus*.07:0)+(a.main>=0?.04*mastery:0))*
    (crit?h.force/100:1)*(magic&&hasBook(10)?1.15:1)*(magic&&[3,6,8].includes(p.root)?1.12:1);
-  const raw=(magic?h.magic:h.atk)*ratio*factor*100/(100+def)*(t.n>=3&&t.finisher===k?1.2:1)*([7,8].includes(k)&&d.charm===1?1.2:1);
+  const {weapon}=Growth.equipInfo(a),boost=(weapon>=4&&d.round===1?1.18:1)*(weapon===5&&d.armor?1.2:1)*(magic&&d.round===1?1+.04*Math.floor(Growth.level(4)/5):1);
+  const raw=boost*(d.tower?Growth.damageFactor(d,magic,k,weak):1)*(magic?h.magic:h.atk)*ratio*factor*100/(100+def)*(t.n>=3&&t.finisher===k?1.2:1)*([7,8].includes(k)&&d.charm===1?1.2:1);
   const hits=k===5?[0,1,2].map(n=>Math.floor(raw/3*(n&&roll(d,n+1)<h.crit?h.force/100:1)/(n&&crit?h.force/100:1))):[Math.floor(raw)];
+  if(Growth.level(3)>=10&&d.round%3===0&&[0,2,4,5,6].includes(k))hits.push(Math.floor(raw*(.18+Growth.level(3)*.004)));
   const dmg=hits.reduce((v,n)=>v+n,0);
   const shield=k===1?Math.round(125+7*p.rank+35*hasBook(20)):k===3?240+p.rank*12:0;
   const stop=k===8||k===12||k===17||k===5&&p.root===9&&[2,7].includes(e.k)||k===4&&[1,7].includes(e.k);
@@ -237,7 +243,7 @@ const Arts=(()=>{
   d.treasure=true;
   switch(d.charm){
    case 1:d.ward=1;break;
-   case 2:if(fire)d.enemy=Math.max(0,d.enemy-stats().atk);else d.sword=Math.min(5,d.sword+2);break;
+   case 2:if(fire){Growth.damage(d,stats().atk);d.enemy=Math.max(0,d.enemy-stats().atk)}else d.sword=Math.min(5,d.sword+2);break;
    case 3:d.ghost=0;d.armor=3;d.stun=1;break;
    case 4:d.soul=Math.min(5,d.soul+3);break;
    case 5:d.ward=2;d.mp=Math.min(d.mana,d.mp+55);break;
@@ -283,6 +289,7 @@ const Arts=(()=>{
   if(k===17)d.wind=1;
   if(k===18)d.wind=0;
   if(d.charm===0&&!d.treasure)d.treasure=true;
+  Growth.damage(d,damage,u.crit,u.hits.length);
   d.enemy=Math.max(0,d.enemy-damage);
   d.hp=Math.max(0,Math.min(d.hero,d.hp-u.hit+heal));
   if(u.failAim&&d.enemy>0)d.objective-=1;
@@ -297,7 +304,7 @@ const Arts=(()=>{
   if(d.result||d.support===d.round)return false;
   const a=sheet();
   if(type==='partner'&&!d.friend&&a.ally>=0&&alive(a.ally)&&p.spouse.includes(a.ally)){
-   d.friend=1;d.extra+=160+p.rank*12;d.enemy=Math.max(0,d.enemy-55-p.rank*6);d.text=D.friends[a.ally][0]+'与你并肩出手，还替你护住了身后。'
+   d.friend=1;Growth.damage(d,55+p.rank*6);d.extra+=160+p.rank*12;d.enemy=Math.max(0,d.enemy-55-p.rank*6);d.text=D.friends[a.ally][0]+'与你并肩出手，还替你护住了身后。'
   }else if(type==='pet'&&p.pet&&!d.pet){d.pet=1;d.stun=1;d.text='灵狐扑到对手眼前，截住了这次攻击。'}
   else if(type==='pill'&&(d.id===9||p.herb>0)&&!d.potion){d.potion=1;if(d.id!==9)p.herb--;d.hp=Math.min(d.hero,d.hp+Math.ceil(d.hero*.35));d.text='用了一株灵草止血。'}
   else return false;
@@ -314,13 +321,19 @@ const Arts=(()=>{
    const u=plan(d,k);if(!u||u.reason||k===13)continue;
    let score=u.dmg-u.hit*.8+(u.parry?50:0)+(k===4&&!d.armor?45:0)+(k===1&&d.mp<22?60:0)+(k===9&&!d.puppet?60:0);
    if(e.aim&&u.hit===0)score+=150;
+   // 开场有护盾时优先为连击破甲，避免少量攻击成长使高防战的首招退化。
+   if(k===4&&d.round===1&&!d.armor&&!u.hit&&d.enemy>3*stats().atk)score+=90;
+   if(u.dmg>=d.enemy&&(u.fast||u.hit<d.hp))score+=800;
    if(d.id===14&&d.forms.length<3&&[0,2,4,5,6].includes(k)&&!d.forms.includes(k))score+=1500;
+   if(u.hit>=d.hp)score-=10000;
    if(score>best){best=score;action=k}
   }
   return action;
  }
  function settle(){
   const d=p?.duel;if(!d?.result)return false;
+  Growth.record(d);
+  if(d.tower)return Growth.settle(d);
   const a=sheet(),id=d.id,win=d.result==='won',withdraw=d.result==='left';
   if(d.origin){
    const q=lands()[d.origin];if(!q?.board||!q.board.fighting)return false;

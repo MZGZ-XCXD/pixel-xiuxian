@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const modules=['content','engine','arts','realms'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const modules=['content','engine','arts','realms','growth'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 function game(title,fn){
  test(title,()=>Function('assert',modules+'\n'+require('../tools/expedition.cjs').toString()+'\n'+require('../tools/tactics.cjs').toString()+'\n'+fixture.toString()+'\n('+fn.toString()+')(fixture())')(assert));
 }

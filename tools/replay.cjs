@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
-const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
+const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.15\.\d+$/.test(D.version))throw Error('Requires v0.15.x');
+ if(!/^0\.19\.\d+$/.test(D.version))throw Error('Requires v0.19.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -20,6 +20,7 @@ function driver(N,flags){
   if(area(4).relic)d.gift=4;else if(area(1).relic)d.gift=1;
   const startMap=metrics.turns,startScenes=metrics.scenes;
   begin();lifeNo++;
+  const previous=Growth.get().xp.map(n=>Math.floor(n/8));
   if(!lands().job&&todo&&!takeQuest(todo[0],todo[1]))throw Error("cannot start "+todo+" $"+S.res+" #"+S.count);
 
   const stats={acts:0,events:0,confirms:0,attempts:0,pills:0,herbYears:0,work:0,training:0,wander:0,herbGain:0,tripMoney:0,trialMoney:0,examExp:0,storyExp:0,successMoney:0,herbSpent:0,gathers:0,actionExp:0,firstHerb:0,firstMoney:0,firstExp:0,married:0,peakHerb:0,herb30:0,money30:0,exp30:0,exp60:0,herb60:0,money60:0,hasGather:0,hasPill:0,schoolDone:0};
@@ -158,6 +159,13 @@ function driver(N,flags){
   for(let t of ['events','attempts','acts','confirms','pills'])metrics[t]+=stats[t];
   if(p||!S.end)throw Error('stall '+[p?.age,p?.rank,p?.exp]);
   const e=S.end;S.end=null;stats.hasGather=Number(stats.herbYears>0);stats.hasPill=Number(stats.pills>0);
+  if(!e.growth.hp)throw Error('missing growth');
+  metrics.invested+=e.growth.spent;
+  if(lifeNo>100){
+   const levels=Growth.get().xp.map(n=>Math.floor(n/8));
+   metrics.gained+=Number(levels.some((n,i)=>n>previous[i]));
+   metrics.keySteps+=levels.reduce((sum,n,i)=>sum+Math.floor(n/5)-Math.floor(previous[i]/5),0);
+  }
   const subtotal=45+stats.acts*2+stats.attempts*5+stats.events*3+stats.confirms*2+stats.pills*3+(metrics.turns-startMap)*8+(metrics.scenes-startScenes)*30;
   metrics.times[e.reason==='渡尽天劫'?'ascend':e.reason==='归隐山林'?'retire':'other'].push(subtotal);
   if(e.reason==='渡尽天劫')ages[9]=e.age;
@@ -216,6 +224,8 @@ function driver(N,flags){
  seed(N);enroll(0);assign(0,0);
  metrics={times:{ascend:[],retire:[],other:[]},byArea:Array(12).fill(0),battle:0,retries:0,grades:[0,0,0],combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
  const gates=[];
+ Object.assign(metrics,{invested:0,gained:0,keySteps:0});
+ Growth.get().auto=flags.auto;
  for(let i=0;i<12;i++){
   if(!openZone(i))throw Error('gate '+i);
   gates.push(S.count);
@@ -234,6 +244,9 @@ function driver(N,flags){
  trip(11,16);
  if(journeyTotal()!==401||lands().end!==N%3)throw Error('missing end');
  const {turns,posts,delivery,scenes,acts,attempts,events,confirms,pills,supplies}=metrics;
+ metrics.levels=Growth.get().xp.map(n=>Math.floor(n/8));
+ metrics.lateGain=+(metrics.gained*100/(lifeNo-100)).toFixed(2);
+ metrics.every=+((lifeNo-100)/Math.max(1,metrics.keySteps)).toFixed(2);
  const classic=lifeNo*45+acts*2+attempts*5+events*3+confirms*2+pills*3;
  const story=scenes*15+401*4*15;
  const active=classic+story+180*supplies;
@@ -244,9 +257,9 @@ function driver(N,flags){
 }
 let result=[];
 const n=Number(process.argv[2]||1);
-for(let seed=1;seed<=n;seed++)result.push(simulate(Object.create(Math),seed,{minutes:+(process.argv[3]??15)}));
+for(let seed=1;seed<=n;seed++)result.push(simulate(Object.create(Math),seed,{minutes:+(process.argv[3]??15),auto:process.argv[5]==='auto'}));
 if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify(result,null,2));
 console.log(JSON.stringify(result[0]));
-for(let k of ['lifeNo','classic','turns','posts','combos','supplies','quick','seconds','fast','slow','breakEven']){
+for(let k of ['lifeNo','classic','turns','posts','combos','supplies','quick','seconds','fast','slow','breakEven','invested','lateGain','every','dao']){
  const a=result.map(r=>r[k]).sort((a,b)=>a-b);console.log(k,[.1,.5,.9].map(q=>a[Math.ceil(n*q)-1]));
 }

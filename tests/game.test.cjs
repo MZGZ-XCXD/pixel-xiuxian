@@ -2,7 +2,7 @@ const {test}=require("node:test"),assert=require("node:assert/strict"),vm=requir
 function game(){
  const ctx=vm.createContext({assert});
  const call=s=>vm.runInContext(s,ctx);
- for(let k of ['content','engine','arts','realms'])call(fs.readFileSync('src/'+k+'.js','utf8'));
+ for(let k of ['content','engine','arts','realms','growth'])call(fs.readFileSync('src/'+k+'.js','utf8'));
  call(require('../tools/expedition.cjs').toString());
  call(require('../tools/tactics.cjs').toString());
  call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=15;p.root=0;');

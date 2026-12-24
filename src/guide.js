@@ -12,6 +12,7 @@ const guide=(()=>{
   const review=a==='review';
   if(panel){
    switch(panel){
+    case 'growth':return ['hill','.growthSwitch .active','宗门修习','道痕可别全花光啦！选好主修，往后飞升、比试赢来的心得就记在这门功课上。下回下山，你试试第一剑有多重！'];
     case 'all':return ['buildings','.modal [data-a="site:0"]','营造','山门每升一级，下山就能多带一项传承。先看看要花多少木材、青石和道痕，别把家底全掏空啦！'];
     case 'supply':return ['income','.supply .line','宗门产出','三坊修好后，木材、青石和道痕自己就会进库。你下线也能攒，山门升到二级最多能攒十二小时。'];
     case 'book':return ['book','.book .tabs .active','图鉴','我把你见过的东西分门别类记下啦。换一栏翻翻，就知道还有哪些没见过了。'];
@@ -36,12 +37,12 @@ const guide=(()=>{
   }
   if(page==='life'&&Adventure.view){
    const v=Adventure.view;
-   return ['menu'+v,'.barTabs .active',{study:'功法招式',forge:'百宝阁',clans:'江湖',train:'演武场'}[v],
-    {study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',forge:'先拿两份精铁打一把剑吧！有了趁手的兵器，还能温养、换词缀呢。',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
+   return ['menu'+v,'.barTabs .active',{tower:'通天塔',study:'功法招式',forge:'百宝阁',clans:'江湖',train:'演武场'}[v],
+    {tower:'打到哪一层，我都会帮你记着！星髓先拿去强化镇妖印。碰上首领可得自己出招哦。',study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',forge:'先拿两份精铁打一把剑吧！有了趁手的兵器，还能温养、换词缀呢。',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
   }
   if(page==='map'){
    if(a==='boot'&&!review&&(p||S.count||S.draft||S.level.slice(1,4).some(Boolean)))return;
-   if(root.querySelector('.restoreSites'))return ['welcome',target('site:7'),'修复三坊','山路绕晕了吧？我是小师妹阿铃，钥匙在我这儿！先修好三坊，你下山后也有人砍柴、采石、攒道痕。','site:7','看看三坊'];
+   if(root.querySelector(target('site:7')))return ['welcome',target('site:7'),'修复三坊','山路绕晕了吧？我是小师妹阿铃，钥匙在我这儿！先修好三坊，你下山后也有人砍柴、采石、攒道痕。','site:7','看看三坊'];
    if(a==='build'||review||a==='home'||a==='return')return ['depart',target('depart'),p?'续写此生':'下山入世',p?'回来歇歇脚也好！想接着修行，就点这里。这一世还没结束呢。':'行囊收好啦！从这儿下山，每一世都从十六岁开始。先去挑个喜欢的命格吧。','depart',p?'继续修行':'去择命'];
    return;
   }

@@ -47,7 +47,7 @@ function mapPage(){
  <div class="pan-arrows">${btn("pan:0","‹","",true,"查看西山")}${btn("pan:1","›","",true,"查看东山")}</div>
  <div class="petals" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${i*17%100}%;animation-delay:-${i*1.19}s;animation-duration:${8+i%9}s"></i>`).join('')}</div>
  <footer><nav>${btn('rAtlas','<span>'+icon('peak')+'</span>山河','navbtn riverLink')}${btn('academy','<span>'+icon('book')+'</span>传道','navbtn pocket')}${links.map(([a,k,l])=>btn(a,'<span>'+icon(k)+'</span>'+l,'navbtn')).join('')}</nav>
- ${init?btn('site:7',icon('gate')+'修复三坊 <b>›</b>','restoreSites'):''}
+ ${init?btn('site:7',icon('gate')+'修复三坊 <b>›</b>','restoreSites'):btn('gOpen:0',icon('jade')+'宗门修习','restoreSites growthEntry')}
  <div class="journey"><small>${p?esc(p.name)+' · '+p.age+' 岁 · '+rankName(p.rank):'第 '+(S.count+1)+' 世　·　'+(S.draft?'命格未定':'山下春正好')}</small>
  ${btn('depart',icon('sword')+(p?'续写此生':S.draft?'继续择命':'下山入世')+'<b>›</b>','go')}</div></footer>`;
 }
@@ -65,7 +65,7 @@ function siteInfo(){
  const n=(idx-4)*2+j,learned=S.learned.includes(n);
  return `<div class="line"><div><b>${D.legacy[n][0]}</b><p>${D.legacy[n][1]}</p></div>${btn('learn:'+n,learned?'已参悟':level<=j?(j+1)+' 级开放':'悟道 · '+(j?5:3)+' 道痕','',!learned&&level>j&&S.res[2]>=(j?5:3))}</div>`;
  }).join(''):''}
- ${btn('all','全部建筑','wide')}`];
+ ${btn('gOpen:1','扩建宗门','wide')}${btn('all','全部建筑','wide')}`];
 }
 function production(){
  return rates().map((m,j)=>`<div class="line">${icon(['wood','rock','jade'][j])}${D.buildings[j+1][0]}<span>每 ${m} 分钟 +${outputAt(j)||1}</span><b>${S.level[j+1]?'运作中':'待修复'}</b></div>`).join('');
@@ -84,11 +84,11 @@ function draftPage(){
  </aside><article>
  <div class="talentTitle">${heading('天赋九选三',d.traits.length+' / 3')}</div>
  <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
- <div class="line legacyTitle"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
+ ${Hill.intro()}<div class="line legacyTitle"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
  ${S.learned.length?'<div class="row wrap manuals">'+S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join('')+'</div>':lineage().books.length?'':'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
  ${lineage().books.length?'<p>传世功法限带一卷，和学馆传承共用栏位。点选已带的传承即可卸下。</p><div class="folio">'+lineage().books.map(legacyCard).join('')+'</div>':''}
  ${lands().maps.some(z=>z.relic)?'<h3>随行法宝 · 至多一件</h3><p>随行法宝另有位置，点选已带的法宝即可卸下。</p>'+lands().maps.map((z,i)=>z.relic?btn('gift:'+i,'<b>'+D.maps[i].relic[0]+'</b><span>'+D.gifts[i]+'</span>','option '+(d.gift===i?'active':'')):'').join(''):''}
- <p class="pocket">你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</p>
+ <p class="pocket">你十六岁下山，带着${(writing(d.manual)?.chapter===1?10:6)+Growth.bonus(S.count,Growth.get()).cash} 两银子和 ${(writing(d.manual)?.chapter===1?3:1)+Growth.bonus(S.count,Growth.get()).herb} 株灵草。</p>
  <div class="line draftDock"><div class="pocket">${btn('jump:0','天赋 '+d.traits.length+'/3')}${btn('jump:1','传承 '+(d.legacy.length+Number(d.manual!=null))+'/'+S.level[0])}</div><span>你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
  </article></div></section></main>`;
 }
@@ -114,7 +114,7 @@ function lifePage(){
  ${[['年岁',p.age+' / '+p.limit],['银两',p.money+' 两'],['灵草',p.herb+' 株']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  ${btn('home','返回宗门')}</div>
  ${roadEntry()}
- ${Adventure.dock()}
+ ${Adventure.dock()}${Hill.summary()}
  <div class="columns"><article>
  <div class="panorama">${Gallery.image('region'+p.where,D.regions[p.where],'viewPlace','place')}<div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
  </div>
@@ -152,7 +152,7 @@ function breakthrough(){
  <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年，提高 12 个百分点',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
  <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>损失 ${r.loss} 点修为　35%</div>
- <div>${r.shield?'向死而生 · 免死一次，受伤三年':'身死道消 · 本世结束'}　${r.death}%</div></div>
+ <div>${r.shield?'免死一次，改为养伤三年':'身死道消 · 本世结束'}　${r.death}%</div></div>
  <p>失败再试 +10 个百分点，最多叠加三次。寿元耗尽仍会离世。</p>
  ${btn('attempt',why||('确认破境 · '+r.pct+'%'+(usePill?' · 服丹':'')),'primary wide',!why)}`];
 }
@@ -202,6 +202,7 @@ function codex(){
 }
 function historyInfo(e){
  return `${e.reason==='渡尽天劫'?illustration('ascend','compact')+noteBox((e.route?.length?'渡劫经过 · '+e.route.map(esc).join(' → ')+'。':'')+['山门外的灯一夜未灭。新弟子围坐在桥头，听师父讲起你的故事。','当年那座桥还在。学舍请人把你的故事刻在了桥栏上。','渡口又添了一条船，船头写着一行小字。“凡是去学堂的孩子，分文不收。”'][e.river||0]):''}<div class="bio">${face(e.face)}<div><h2>${esc(e.name)} · ${esc(e.title)}</h2><p>第 ${e.no} 世 · ${e.age} 岁 · ${rankName(e.rank)} · ${esc(e.reason)}</p></div></div>
+ ${Hill.result(e)}
  ${noteBox('带回宗门　道痕 +'+e.dao+'　木材 +6　青石 +4')}
  <p>${e.school<0?'散修':D.schools[e.school][0]} · 道侣　${e.spouse.map(i=>D.friends[i][0]).join('、')||'无'}</p>
  ${e.medals.length?'<h3>新成就</h3><p>'+e.medals.map(n=>D.medals[n-1][0]).join(' · ')+'</p>':''}
@@ -228,7 +229,8 @@ async function copyGroup(){
 }
 function overlay(){
  switch(panel){
- case 'all':return ['宗门营造',btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
+ case 'growth':return Hill.open();
+ case 'all':return ['宗门营造',btn('gOpen:1','宗门扩建 · 灵脉与修炼塔','wide')+btn('gOpen:0','宗门修习 · 投入道痕','wide')+btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
  case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算时会带回 6 单位木材、4 单位青石和 1～10 点道痕。')+btn('all','前往营造','wide')];
  case 'pupil':return pupilInfo();
  case 'archive':return archiveInfo(sourceNo);
@@ -244,7 +246,7 @@ function overlay(){
  case 'first':return ['首次飞升',historyInfo(S.first)+btn('history','返回前尘录')];
  case 'history':return ['前尘录 · '+S.count+' 世',journeyProgress()+btn('rAtlas','山河纪事 · '+journeyTotal()+' / 401','wide')+(S.history.length?(S.first?btn('first','首次飞升 · 第 '+S.first.no+' 世','primary wide'):noteBox('达到渡劫大圆满后，再渡过三道天雷，就能在这里留下首通记录。'))+S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>')];
  case 'record':return ['前尘录',historyInfo(S.history[idx])+btn('history','返回前尘录')];
- case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)+btn('return','携道痕归山','primary wide')];
+ case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)+btn('gobackTrain','回山修习','wide')+btn('return','携道痕归山','primary wide')];
  case 'event':return eventInfo();
  case 'hero':return ['修行行囊',`${p.gift!=null?noteBox(D.maps[p.gift].relic[0]+' · '+D.gifts[p.gift]):''}<p>资质 ${p.apt}　悟性 ${p.wit}　气运 ${p.luck}　${p.pet?'灵狐相伴':''}</p>
  ${['roots','blood','traits','spells','gear','skills'].map(k=>{
@@ -292,14 +294,15 @@ function validate(s){
  const num=(i,max=1e12,min=0)=>Number.isSafeInteger(i)&&i>=min&&i<=max;
  const valid=(a,max,min=0)=>Array.isArray(a)&&a.every(i=>num(i,max,min));
  const assert=t=>{if(!t)throw Error('invalid save')};
- const notes=a=>Array.isArray(a)&&a.every(row=>arr(row,2)&&num(row[0],1500)&&typeof row[1]==='string');
- const record=e=>(!e.route||Array.isArray(e.route)&&e.route.every(w=>typeof w==='string'))&&num(e.age,1500)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
+ const notes=a=>Array.isArray(a)&&a.every(row=>arr(row,2)&&num(row[0],1600)&&typeof row[1]==='string');
+ const record=e=>(!e.route||Array.isArray(e.route)&&e.route.every(w=>typeof w==='string'))&&num(e.age,1600)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
  for(const x of [s.life,s.draft])if(x?.gift!=null)assert(num(x.gift,11)&&s.rivers?.maps?.[x.gift]?.relic>0);
  assert((s.playSeconds==null||num(s.playSeconds,1e10))&&verifyLands(s)&&(!s.life||s.life.curve==null||[8,16,24].includes(s.life.curve)));
  assert(s.tips==null||Array.isArray(s.tips)&&s.tips.length<=100&&s.tips.every(k=>typeof k==='string'&&/^(?:[A-Za-z0-9]{1,32}|[*])$/.test(k)));
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
+ assert(Growth.valid(s));
  for(const k of Object.keys(fresh().book))assert(valid(s.book[k],(D[k]?.length??7)-1));
  s.pictures??=[];
  assert(Array.isArray(s.pictures)&&s.pictures.every(id=>D.art.some(a=>a[0]===id)));
@@ -311,7 +314,7 @@ function validate(s){
  const tree=lineage(s);
  const distinct=(arr,key)=>Array.isArray(arr)&&new Set(arr.map(a=>a[key])).size===arr.length;
  assert(valid(tree.old,20)&&Array.isArray(tree.events)&&tree.events.every(r=>arr(r,2)&&num(r[0])&&typeof r[1]==='string'));
- assert(distinct(tree.elders,'no')&&tree.elders.every(a=>num(a.no,s.count,1)&&num(a.rank,36)&&num(a.school,5,-1)&&num(a.face,1)&&num(a.age,1500)&&num(a.dao,10)&&valid(a.arts,20)&&num(a.river,2)&&typeof a.name==='string'&&typeof a.reason==='string'));
+ assert(distinct(tree.elders,'no')&&tree.elders.every(a=>num(a.no,s.count,1)&&num(a.rank,36)&&num(a.school,5,-1)&&num(a.face,1)&&num(a.age,1600)&&num(a.dao,10)&&valid(a.arts,20)&&num(a.river,2)&&typeof a.name==='string'&&typeof a.reason==='string'));
  assert(num(tree.patron,s.count)&&(!tree.patron||tree.elders.some(a=>a.no===tree.patron)));
  assert(distinct(tree.members,'id')&&tree.members.every(m=>num(m.id,5)&&num(m.post,2,-1)&&num(m.teacher,s.count)&&num(m.xp,6))&&distinct(tree.members.filter(m=>m.post>=0),'post'));
  assert(distinct(tree.books,'id')&&tree.books.every(b=>num(b.id,20)&&num(b.no,s.count)&&num(b.chapter,2,-1)&&num(b.author,5,-1)&&(b.chapter<0||b.author>=0)));
@@ -327,7 +330,7 @@ function validate(s){
  }
  if(l){
   for(let k of 'apt wit luck exp limit cut bonus fails hurt money herb streak boat help job task due trial'.split(' '))assert(num(l[k]));
-  assert(num(l.age,1500,16)&&typeof l.name==='string'&&num(l.rank,36)&&num(l.school,5,-1)&&num(l.where,5)&&num(l.act,6)&&num(l.years,60,1));
+  assert(num(l.age,1600,16)&&typeof l.name==='string'&&num(l.rank,36)&&num(l.school,5,-1)&&num(l.where,5)&&num(l.act,6)&&num(l.years,60,1));
   assert(num(l.face,1)&&num(l.root,11)&&num(l.blood,3)&&num(l.last,80,-1)&&arr(l.bonds,6)&&valid(l.bonds,5,-2)&&notes(l.notes)&&arr(l.pills,9)&&valid(l.pills));
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:23}))assert(valid(l[k],v));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
@@ -367,7 +370,7 @@ function eraseSave(){
  // 写入成功后再替换内存中的进度，其他窗口仍按原有的存档冲突规则处理。
  try{if(!writeSave(next))return}
  catch{toast('浏览器无法保存新进度，原存档已保留。');return}
- S=next;p=null;staged=null;storageOK=true;lastInput=0;
+ S=next;p=null;staged=null;storageOK=true;Hill.reset();lastInput=0;
  idx=pathway=selectedBook=chapterId=sourceNo=0;hallTab=1;scribeId=-1;tab='roots';
  focusYear=usePill=roadAid=false;
  roadView='overview';routeTab=roadWay=routeIndex=0;routeStyle=1;
@@ -418,6 +421,7 @@ function command(code){
  $('toast').classList.remove('up');
  let [a,v]=code.split(':'),i=Number(v),reset=false;
  collect();
+ if(/^g[A-Z]/.test(a)){Hill.command(a,i);return}
  if(/^[xz]/.test(a)){Adventure.command(a,i);return}
  if(['home','accept','depart','erase','return','hall'].includes(a)||/^r[A-Z]/.test(a))Adventure.reset();
  if(p?.duel&&/^r[A-Z]/.test(a)){panel='';page='life';render(true);guide.draw(a);return}
@@ -473,6 +477,7 @@ function command(code){
  case 'visit':run(7,1,i);afterStep();if(p&&!p.events.length)panel='social';break;
  case 'marry':marry(i);afterStep();break;
  case 'finish':finish('归隐山林');afterStep();break;
+ case 'gobackTrain':S.end=null;gotoMap();Hill.command('gOpen',0);return;
  case 'return':S.end=null;gotoMap();break;
  case 'see':idx=D.art.findIndex(a=>a[0]===v);if(idx>=0&&S.pictures.includes(v))panel='see';break;
  case 'tab':tab=v;panel='book';break;
@@ -552,7 +557,7 @@ const homeName=no=>no?'第 '+no+' 世 · '+esc(elder(no)?.name||'山中前辈'):
 const portrait=id=>Gallery.tile('apprentice',id,D.pupils[id][0]);
 function pupilCard(i){
  const [name,bio,talent]=D.pupils[i],m=member(i),vacant=lineage().members.length<S.count+1;
- const job=m?.post>=0?D.buildings[m.post+1][0]:'尚未派驻';
+ const job=m?.post>=0?D.buildings[m.post+1][0]:Growth.sites[Growth.get().work.indexOf(i)]||'尚未派驻';
  return `<section class="entry rollcard">
  <div class="row">${portrait(i)}<div><h3>${name}</h3><small>${m?['入门','亲传','执事'][tier(m)-1]+' · '+job:'擅长'+D.buildings[talent+1][0]+'的差事'}</small>
  ${m?'<div class="bar"><i style="width:'+m.xp/6*100+'%"></i></div><small>学业 '+m.xp+' / 6</small>':''}</div></div>
@@ -566,6 +571,7 @@ function pupilInfo(){
  <p>每次人生结算，门下弟子的学业都会增加 1 点。满 2 点可晋升亲传，满 6 点可担任执事。亲传和执事都能续写功法。</p>
  ${btn('train:'+idx,m.xp>=6?'学业已满':'授课一次 · 花 1 点道痕，学业增加 2 点','wide primary',S.res[2]>=1&&m.xp<6)}
  <h3>安排差事</h3><p>每处只能派驻一人。接替原来的弟子后，原来的弟子会回山待命。做擅长的差事还有额外收益。</p>
+ ${btn('gOpen:2','资质 '+Growth.aptitude(idx)+' · '+Growth.realms[Growth.realm(idx)]+' · 前往灵脉与玄铁矿派驻','wide')}
  ${[0,1,2].map(j=>{
  const plus=tier(m)+Number(j===talent),site=D.buildings[j+1][0],here=clerk(j);
  return btn('post:'+j,'<b>'+site+'</b><span>'+(j===2?'每轮缩短 '+plus*5+' 分钟':'每轮增产 '+plus+' 单位')+(j===talent?' · 擅长':'')+'</span>'+(!S.level[j+1]?'尚未修复':here===m?'卸任':here?'接替'+D.pupils[here.id][0]:'派驻'),'option',!!S.level[j+1]);

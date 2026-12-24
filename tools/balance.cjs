@@ -2,7 +2,7 @@
 // 专测仍在进行中的 v0.7 存档。新十二域见 adventure.test.cjs。
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const choose=require('./tactics.cjs');
-const code=['content','engine','arts','realms'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const code=['content','engine','arts','realms','growth'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 const ui=fs.readFileSync('src/ui.js','utf8');
 const hand=ui.slice(ui.indexOf('function resetHand(q)'),ui.indexOf('const picName=id'));
 function batch(n){

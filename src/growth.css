@@ -1,0 +1,40 @@
+.modal.growth{width:min(94vw,794px)}
+.growth .inside{padding-top:0}
+.growUI{display:grid;gap:.7em;grid-template-columns:minmax(0,1fr)}
+.growUI .growthSwitch{position:sticky;top:0;z-index:1;background:#122e33;box-shadow:0 3px 0 #88714e;padding:.7em 0}
+.growthHero,.heritage{background:radial-gradient(ellipse at 98% 0%,#42544077,transparent 62%),linear-gradient(115deg,#173c41,#10272d);border:1px solid #c5a573;border-radius:5px}
+.heritage{padding:.68em .9em;margin:.6em 0}
+.heritage .xline button{padding:.25em .6em}
+.growthResult{margin:.56em auto}
+.growthValues{gap:1px;margin:.56em 0;border-radius:4px;text-align:center;background:#385353;border:1px solid #385353;overflow:hidden}
+.growthValues>div{color:#c7e0cd;background:#0b2329;padding:.4em .1em}
+.growthValues b,.goldline{color:#ffdb90;font-size:1.12em}
+.growthPaths button{font-weight:bold}
+.growthPaths small{margin-top:.18em}
+.growUI .xbar{background:#0a2026;height:9px;margin:.4em 0;border-radius:4px}
+.growUI .xbar i{background:linear-gradient(90deg,#50bca3,#ffe196)}
+.growUI button.active,.difficulty button.active{border-color:#efd48d;color:#fff0bf;background:#32574c}
+.growthHero .xline>b{color:#ffe5b5}
+.powerRow{display:grid;grid-template-columns:1.18fr 1fr;gap:.48em;margin:0 0 .8em}
+.life .powerRow button{white-space:normal;min-width:0;min-height:42px;padding:.4em .28em;line-height:1.4;color:#f5deaa;border-color:#947c50;background:#122c31}
+.blow{color:#c0e2d6;font-size:.94em;padding:.1em .45em;text-align:center}
+.blow b{color:#ffc474}
+.impact{display:inline-block;margin-right:.55em;color:#ffbd71;font-weight:bold;font-size:1.08em}
+.growthResult .growthValues b{font-size:1em}
+@media(prefers-reduced-motion:no-preference){.impact{animation:strikeRise .32s ease-out}@keyframes strikeRise{0%{opacity:.55;transform:translateY(.28em) scale(1.12)}100%{opacity:1;transform:none}}}
+.oldFloors{display:flex;flex-wrap:wrap;gap:5px;max-height:22vh;overflow:auto}
+.growUI .xrow button{flex-grow:1}
+@media(max-width:600px){
+ .modal.growth .inside{padding-inline:9px}
+ .growUI .xcard{padding:.68em}
+ .growUI .xgrid>button,.inventory .barTabs>button{padding:.42em .05em;letter-spacing:0;font-size:.95em;min-height:44px}
+ .growUI .growthSwitch{gap:4px}.growthSwitch button{font-size:1em}
+ .growthValues b{font-size:1.04em}.growthValues small{font-size:.94em}
+ .growthPaths button small{font-size:.83em}
+ .life .powerRow button{font-size:.94em}
+ .inventory .barTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .inventory .barTabs>button{font-size:13px}
+ .restoreSites.growthEntry{padding:.75em .6em}
+}
+@media(max-width:365px){.inventory .barTabs{grid-template-columns:repeat(3,minmax(0,1fr))}.restoreSites.growthEntry svg{display:none}}
+@media(max-height:500px){.growUI .growthSwitch{position:static}.screen-map .restoreSites.growthEntry{font-size:12px}}

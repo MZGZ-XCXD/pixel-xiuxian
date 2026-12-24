@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function run(s){
  const ctx=vm.createContext({assert});
- for(const f of ['content','engine','arts','realms'])vm.runInContext(fs.readFileSync('src/'+f+'.js','utf8'),ctx);
+ for(const f of ['content','engine','arts','realms','growth'])vm.runInContext(fs.readFileSync('src/'+f+'.js','utf8'),ctx);
  vm.runInContext(require('../tools/tactics.cjs').toString(),ctx);
  vm.runInContext(`
   // 保留 v0.7 规则的回归样本。跨版本续接另在 adventure.test.cjs 检验。

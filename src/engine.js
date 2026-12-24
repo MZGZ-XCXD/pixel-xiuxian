@@ -24,7 +24,7 @@ const openItem=(k,i,ach=S.medals)=>req(k,i).every(n=>ach.includes(n)),
 function draw(k,n){
  const a=pool(k),out=[];
  while(out.length<n&&a.length){
-  const weights=[36,30,20,10,3,1].map((w,j)=>a.some(i=>D[k][i][1]===j)?w:0);
+  const weights=Growth.rarities([36,30,20,10,3,1]).map((w,j)=>a.some(i=>D[k][i][1]===j)?w:0);
   let r=Math.random()*weights.reduce((v,x)=>v+x,0);
   let grade=weights.findIndex(x=>(r-=x)<0);
   const i=pick(a.filter(i=>D[k][i][1]===grade));out.push(i);a.splice(a.indexOf(i),1);
@@ -34,7 +34,7 @@ function medal(n){add(S.medals,n)}
 function discover(k,i){add(S.book[k],i)}
 function collect(now=Date.now()){
  const delta=cap(Math.max(0,now-S.at),(S.level[0]>1?12:8)*3600000);
- S.at=Math.max(now,S.at);supplyLands(delta);
+ S.at=Math.max(now,S.at);supplyLands(delta);Growth.produce(delta);
  return rates().map((minutes,j)=>{
   let lv=S.level[j+1];if(!lv)return 0;
   let ms=minutes*60000, t=S.carry[j]+delta, value=Math.floor(t/ms)*outputAt(j);
@@ -98,6 +98,7 @@ function begin(){
   if(p.gift===10)p.wit=cap(p.wit+15);
   note('临行前，弟子送来「'+D.maps[p.gift].relic[0]+'」。'+D.gifts[p.gift]);
  }
+ Growth.enter();
  discover('roots',root);discover('blood',p.blood);p.traits.forEach(i=>discover('traits',i));
  note('十六岁那年，你带着 '+p.money+' 两银子和 '+p.herb+' 株灵草下了山。临走前，你答应阿禾，三十岁一定回来帮她守桥。');
 }
@@ -130,7 +131,9 @@ const once=k=>{if(p.done.includes(k))return false;p.done.push(k);return true},
  alive=i=>p.bonds[i]>=0&&p.age<lastYear(i);
 function gain(k,i){
  if(knows(k,i))return;
- add(p[k],i);discover(k,i);note((k==='gear'?'你收下了':'你学会了')+'「'+D[k][i][0]+'」。');
+ add(p[k],i);discover(k,i);
+ if(k==='spells'&&Growth.level(2)>=15&&p.inherit!==i)Arts.sheet().exp[i]=Math.floor(Growth.level(2)/15);
+ note((k==='gear'?'你收下了':'你学会了')+'「'+D[k][i][0]+'」。');
  if(k==='spells'&&i<3&&p.root===1&&once('sword'))p.exp+=4;
 }
 function lesson(ids){
@@ -141,6 +144,8 @@ function lesson(ids){
 }
 function teach(i){lesson([i*3,i*3+1,i*3+2])}
 function finish(reason){
+ if(!p)return;
+ Growth.tally();
  const outstanding=S.rivers?.job;
  if(outstanding?.i===6&&outstanding.board)outstanding.board.pending=-1;
  const climbed=reason==='渡尽天劫';
@@ -151,7 +156,7 @@ function finish(reason){
  S.res[2]+=dao;S.res[0]+=6;S.res[1]+=4;
  const row={name:p.name,face:p.face,age:p.age,rank:p.rank,reason,title:reason==='身死道消'?'劫火余灰':reason==='留在人间'?'人间散仙':D.outcomes[kind],dao,route:p.storm?.ways||[],first:climbed&&!S.first,
   no:++S.count,school:p.school,spouse:p.spouse,river:ties().river,guard:ties().school,gifts:ties().gifts,medals:S.medals.filter(n=>!p.old.includes(n)),notes:p.notes.slice(0,10)};
- registerLife(row);
+ Growth.finishLife(row);registerLife(row);
  if(row.first)S.first=row;
  S.history.unshift(row);if(S.history.length>80)S.history.pop();
  S.end=row;S.life=p=null;
@@ -171,12 +176,12 @@ function checkLife(){
 function risk(use=false,focus=false){
  let j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
- let mod=Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
+ let mod=Growth.boon('rate')+Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
  let pct=cap(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0),98);
- let shield=has(16)&&!p.done.includes('save');
+ let shield=has(16)&&!p.done.includes('save')||Growth.protect();
  let death=[1,5,8,10,12,16,20,25,30][j],loss=major?Math.max(1,Math.ceil((target()-target(Math.max(0,p.rank-1)))*.55)):0;
  if(p.rank===0)loss=4;
- return {j,base,mod,retry,pct,death,shield,loss,years:row[7]+Number(focus&&!p.calm),hurt:2+(j>>1)-Number(p.gift===8),fatal:shield?0:Number(((100-pct)*death/100).toFixed(2))};
+ return {j,base,mod,retry,pct,death,shield,loss,years:row[7]+Number(focus&&!p.calm),hurt:Math.max(1,2+(j>>1)-Number(p.gift===8)-Math.floor(Growth.level(0)/20)),fatal:shield?0:Number(((100-pct)*death/100).toFixed(2))};
 }
 function makeCost(j){const d=D.pills[j];return [d[3],d[4]-Number(gear(4))]}
 function brew(j){
@@ -200,7 +205,7 @@ function attempt(use,focus,path){
  const ok=chance(pct);let msg='',fatal=false;
  p.last=-1;p.streak=0;
  if(ok){
-  p.rank++;p.limit=D.realms[j][5]-p.cut;p.fails=0;
+  p.rank++;p.limit=D.realms[j][5]+Growth.boon('years')-p.cut;p.fails=0;
   if(!j&&legacy(2))p.exp+=3;
   if(j===2&&p.school<0)medal(8);
   if(spell(14))p.money+=8;
@@ -209,7 +214,7 @@ function attempt(use,focus,path){
  }else{
   p.fails++;const k=Math.random()*100;
   if(k<r.death){
-   if(r.shield){once('save');p.hurt=3;msg='你靠「向死而生」保住了性命，还需要养伤三年。'}
+   if(r.shield){const talent=has(16)&&!p.done.includes('save');once(talent?'save':'reborn');p.hurt=3;msg='你靠'+(talent?'「向死而生」':'长生修习')+'保住了性命，还需要养伤三年。'}
    else{fatal=true;msg='冲击'+D.realms[j][0]+'失败，雷火入体，身死道消。'}
   }else if(k<r.death+35){
    let lost=Math.min(p.exp-(p.rank?target(p.rank-1):0),r.loss);
@@ -272,7 +277,7 @@ function localGain(i){
  return {exp:n+' 点修为',money:n+' 两银子',herb:n+' 株灵草'}[key];
 }
 function actOne(act,friend=-1){
- const w=p.where,code=act*10+w;
+ const w=p.where,code=act*10+w,startExp=p.exp;
  if(p.hurt&&act!==4||act===4&&!p.hurt||act===5&&p.rank<9||act===7&&!alive(friend))return false;
  let price=spell(18)||has(0)&&!p.done.includes('free')?0:1;
  if(act===0&&p.money<price)return false;
@@ -340,7 +345,7 @@ function actOne(act,friend=-1){
    p.exp+=12+(legacy(5)?12:0);note('立业 · '+(p.bridge?'重修长桥':'以舟代桥')+'，后人将永记于心。');
   }
  }else if(!p.trade)p.job=0;
- birthday(true);minor();return true;
+ Growth.speed(p.exp-startExp);birthday(true);minor();return true;
 }
 // 整段行动在等待抉择、受伤、修满、寿尽时中断，未执行的年份不扣资源。
 function run(act,years,friend=-1){
@@ -581,9 +586,10 @@ function boost(post){
 function rates(){
  return [5,10,(S.level[3]===2?90:120)-boost(2)*5];
 }
-function outputAt(j){return j===2?1:S.level[j+1]+boost(j)}
+function outputAt(j){return j===2?1:S.level[j+1]+boost(j)+Math.floor(Growth.skill(6)/10)}
 function assign(id,post){
  const m=member(id);if(!m||post<0||post>2||!S.level[post+1])return false;
+ const g=Growth.get();g.work=g.work.map(n=>n===id?-1:n);
  const last=clerk(post);if(last)last.post=-1;
  if(last===m){timeline(D.pupils[id][0]+'暂时卸下了差事。');return true}
  m.post=post;timeline(D.pupils[id][0]+'奉命照管'+D.buildings[post+1][0]+'。');return true;
@@ -862,7 +868,7 @@ function roundGrade(q){
  return spare>=earlyTurns(q)&&q.danger<=1?2:spare>0&&q.danger<=3?1:0;
 }
 function roundReward(q,choice,g=roundGrade(q)){
- const bonus=q.i===4?q.board?.pearls||0:0;
+ const bonus=(q.i===4?q.board?.pearls||0:0)+(business(q.j)?0:Math.floor(Growth.level(6)/10));
  if(q.j<6)return {raw:[5,7,10][g]+choice*2+bonus,exp:choice?0:[1,2,3][g]};
  if(q.j===17)return {raw:q.need==null&&!q.board?24:[12,20,28][g]+bonus,exp:0};
  return {raw:[1,3,5][g]+bonus,exp:0};
@@ -891,6 +897,7 @@ function landResolve(q,choice){
    }
   }
  }
+ if(p&&j<6&&roundGrade(q)===2)p.excellent=true;
  const prize=roundReward(q,choice);z.raw+=prize.raw;if(p)p.exp+=prize.exp;
  q.vote=choice;q.score+=choice?1:-1;q.stage++;
  if(q.stage<roundCount(q)){startRound(q);return true}
