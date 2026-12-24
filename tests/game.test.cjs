@@ -273,3 +273,15 @@ test('四处地方见闻每世各限一次，连续行动换地点后重新计�
   }
  }
 `));
+test('游戏内更新日志按版本倒序排列，每版标明日期和存档兼容情况',()=>game()(`
+ assert.equal(D.news[0][0],D.version);
+ let prior=Infinity;
+ for(const row of D.news){
+  assert.equal(row.length,5);assert(row.every(s=>typeof s==='string'&&s.trim()));
+  const [version,date]=row;
+  assert(/^\\d+\\.\\d+\\.\\d+$/.test(version));
+  const order=version.split('.').reduce((n,s)=>n*1000+Number(s),0);
+  assert(order<prior);prior=order;
+  assert.equal(new Date(date).toISOString().slice(0,10),date);
+ }
+`));

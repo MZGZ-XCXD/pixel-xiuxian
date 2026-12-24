@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
 const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!['0.6.0','0.6.1'].includes(D.version))throw Error('Requires v0.6.0 or v0.6.1');
+ if(!/^0\.6\.\d+$/.test(D.version))throw Error('Requires v0.6.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}

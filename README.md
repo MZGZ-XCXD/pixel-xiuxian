@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.6.1
+原创像素修仙人生游戏 · v0.6.2
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 设置与存档
+
+点右上角的齿轮，能看到当前版本和「更新日志」。每个版本都写明了更新日期、玩法改动和旧存档能否继续使用。离线版断网时也能查看。
+
+**玩家 QQ 群 1126911018**。在设置里点「复制群号」，或长按群号手动复制。群里有游戏攻略和玩家分享的存档，作者会在群里答疑并负责游戏更新。
 
 ## 在手机上游玩
 
@@ -67,6 +73,8 @@
 在「设置与存档」手动导出 JSON 备份。网页与离线文件、不同浏览器、不同文件路径可能使用不同的保存位置，换版本前请导出，之后再导入。若浏览器禁止本地存储，请在关闭前手动备份。
 
 ## 验证和构建
+
+游戏内更新日志只写玩家关心的变化和旧存档能否继续使用。内部编号、存储结构、测试记录和调试说明只写在仓库文档中。构建时会拦截常见的内部标记。每次发版请在网页版和断网单文件版中分别复查设置与历史更新。
 
 使用 Node.js 22 或更新版本，无需安装第三方依赖。
 

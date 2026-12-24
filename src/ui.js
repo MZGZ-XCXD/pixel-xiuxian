@@ -203,6 +203,18 @@ function eventInfo(){
  ${s.opt.map((o,i)=>btn('choose:'+i,'<b>'+(s.type==='learn'?item('spells',p.events[0].ids[i]):o.label)+'</b><span>'+o.hint+'</span>','option',o.enable)).join('')}
  <p>${p.age} 岁　·　银两 ${p.money} 两　·　修为 ${p.exp} 点</p>`];
 }
+async function copyGroup(){
+ const number=$('groupNumber');
+ try{
+  await navigator.clipboard.writeText(number.textContent);
+  toast('群号已复制。');
+ }catch{
+  if(!number.isConnected)return;
+  const selection=window.getSelection(),range=document.createRange();
+  range.selectNodeContents(number);selection.removeAllRanges();selection.addRange(range);
+  toast('请手动复制选中的群号。');
+ }
+}
 function overlay(){
  switch(panel){
  case 'all':return ['宗门营造',btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
@@ -236,20 +248,28 @@ function overlay(){
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
  <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。先选目标、招式和步法，点击金色按钮行动。险情达到五点会耗尽余力，注意用掩护降险。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
- <h3>来日有约</h3><p>打开尘缘查看各地故人的年龄窗口，拜访能加深情分。24～28 岁回白芦渡放灯，三十岁决定守桥或拜师，四十、五十岁散修仍有机会。三十一岁起可归隐。</p>
+ <h3>来日有约</h3><p>打开「尘缘」，可以查看你几岁时有机会遇见故人。相识后，多去拜访就能加深情分。24～28 岁可以回白芦渡放灯。三十岁时，你要决定守桥还是拜师。若还没入门，四十岁、五十岁仍有机会。三十一岁起可以归隐。</p>
  <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才能飞升。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
- case 'options':return ['设置与存档',`<h3>一山百世　v${D.version}</h3><p>${storageOK?'自动保存于当前浏览器。':'本地保存受限，请导出备份。'}网页和离线文件的存档可能相互独立。换设备或升级前请导出。</p><div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
- ${btn('erase','清空存档','wide eraseBtn')}
- <h3>本版更新</h3>${D.news.map(line=>'<p>'+line+'</p>').join('')}<p>存档格式为 1。</p>${btn('help','修行指引','wide')}`];
+ case 'options':return ['设置与存档',`<section class="playerGroup">
+ <div class="groupHead"><div>玩家 QQ 群<strong id="groupNumber">1126911018</strong></div>${btn('copyGroup','复制群号')}</div>
+ <p>群里有游戏攻略，也有玩家分享的存档。我是《一山百世》的作者，会在群里答疑，也负责更新游戏。</p></section>
+ <div class="line versionRow"><span>当前版本 <b>v${D.version}</b></span>${btn('updates','更新日志')}</div>
+ <div class="row wide">${btn('help','修行指引','wide')}</div>
+ <h3>我的存档</h3><p>${storageOK?'进度会自动保存在当前浏览器里。换设备或切换到其他版本前，请先导出存档。':'浏览器无法自动保存。请在离开前导出备份，下次打开游戏时再导入。'}</p>
+ <div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
+ <div class="eraseArea">${btn('erase','清空存档','wide eraseBtn')}</div>`];
+ case 'updates':return ['更新日志',`${D.news.map(([version,date,title,body,compat])=>`<section class="releaseNote">
+ <h3>v${version} · ${title}</h3><time datetime="${date}">${date}</time><p>${body}</p><p class="saveNote">${compat}</p></section>`).join('')}
+ ${btn('options','返回设置','wide')}`];
  case 'place':return [D.regions[p.where],`<img class="landscape" src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}">`];
  case 'erase':return ['清空存档',`<div class="warning"><b>清空后无法撤销。</b>
  <p>本浏览器里《一山百世》的当前存档将被清空，包括本世修行、宗门、传承、山河、图鉴、成就和历世记录。</p></div>
- <p>你可以先导出备份。已经导出的文件和音效设置都会保留。</p>
+ <p>音效设置和已导出的文件都会保留。想找回原来的进度，需要重新导入备份。</p>
  ${btn('export','导出存档','wide')}
  <label class="eraseCheck"><input id="eraseCheck" type="checkbox">我知道清空后无法撤销。</label>
  <div class="row wide">${btn('options','取消')+btn('eraseNow','确认清空','eraseBtn',false)}</div>`];
- case 'confirm':return ['载入存档',`<p>备份共 ${staged.count} 世。载入将覆盖当前进度。</p>${btn('export','先备份当前')} ${btn('accept','确认载入','primary')}`];
+ case 'confirm':return ['载入存档',`<p>这份存档已经历了 ${staged.count} 世。载入后会替换你现在的进度。</p><div class="row wide">${btn('export','先导出备份')+btn('accept','覆盖当前存档','primary')}</div>`];
  }
 }
 
@@ -400,7 +420,8 @@ function command(code){
  case 'write':if(annotate(selectedBook,scribeId,chapterId)){panel='';toast('弟子已经把心得写进功法。')}break;
  case 'gift':if(S.draft&&area(i)?.relic)S.draft.gift=S.draft.gift===i?null:i;break;
  case 'manual':if(!carryArt(i))toast('传承位已满，先点选一项已带的传承把它卸下。');break;
- case 'close':if(panel==='event'||panel==='end')return;panel='';break;
+ case 'close':if(panel==='event'||panel==='end')return;panel=panel==='updates'?'options':'';break;
+ case 'copyGroup':copyGroup();return;
  case 'sound':S.sound=!S.sound;toast(S.sound?'音效已开启':'音效已关闭');break;
  case 'site':case 'paint':case 'record':panel=a;idx=i;break;
  case 'build':if(build(i)){toast(i===7?'三坊已修复，开始自动产出':'营造完成');panel=''}break;
@@ -452,7 +473,7 @@ window.addEventListener('storage',e=>{if(e.key===KEY&&localStorage.getItem(KEY)!
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  try{if(f.size>4e6)throw Error();staged=validate(JSON.parse(await f.text()));panel='confirm';render()}
- catch{toast('文件无效或版本不兼容，当前进度已保留')}
+ catch{toast('这份存档没能读出来。原进度还在，请换一份备份试试。')}
 };
 try{stamp=localStorage.getItem(KEY)||'';if(stamp){S=validate(JSON.parse(stamp));p=S.life}}
 catch{storageOK=false;toast('旧档无法读取，已暂停自动保存。可在设置中导入备份。')}

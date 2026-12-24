@@ -12,6 +12,9 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('node:url'),path=
  const start=async(file='index.html')=>{await page.goto(file.startsWith("https:")?file:pathToFileURL(path.resolve(file)).href,{waitUntil:"load",timeout:100000})};
 const src=process.argv[2]||'dist/pixel-xiuxian.html';
 if(!src.startsWith('https'))await ctx.setOffline(true);await start(src);
+await require('./settings.cjs')(page);
+await page.setViewportSize({width:320,height:568});
+await require('./settings.cjs')(page);
 const sizes=[[320,568],[360,740],[375,667],[390,844],[412,915],[430,932],[568,320],[667,375],[736,414],[844,390],[915,412],[768,1024],[1024,768],[1366,768]];
 let failures=[];
 async function scan(v){
@@ -44,7 +47,7 @@ for(let [w,h] of sizes){
  await evaluate("command('rTake:0')");await scan('tactic');
  await evaluate("command('rMove');command('rLife')");
  await evaluate('p.rank=12;p.age=60;p.wit=53;p.pills[3]=1;p.years=60;p.exp=216;p.money=1289;p.herb=100;p.limit=360;p.act=5;render()');await scan('late');
- for(let code of ['break','social','book','hero','brew','options','erase','place','history','medals','all','help']){
+ for(let code of ['break','social','book','hero','brew','options','updates','erase','place','history','medals','all','help']){
   await evaluate('command("'+code+'")');await scan(code);
  }
  await evaluate('panel="";queue("exam",0,3);p.age=30;render()');await scan('exam');

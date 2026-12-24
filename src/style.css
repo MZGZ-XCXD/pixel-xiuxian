@@ -161,6 +161,25 @@ strong small{font-size:.4em;display:block}
 .warning{border-color:#b56c50;background:#4b272770}
 .warning b{color:#ffae88}.warning p{margin:.3em 0}
 button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
+.playerGroup{padding:.85em 1em;border:1px solid #987b4c;background:linear-gradient(120deg,#27433d,#17343a);border-radius:5px}
+.groupHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.55em;color:#ffdf9f}
+#groupNumber{display:block;color:#ffe3a1;font:700 1.55em/1.25 Georgia,serif;letter-spacing:.05em;user-select:all;-webkit-user-select:all}
+.playerGroup p{margin:.45em 0 0;line-height:1.6}
+.groupHead button{padding-inline:.75em;border-color:#cca467;color:#ffe4ae}
+.options .versionRow{margin:1em 0 .25em}
+.options h3{margin-top:.85em}
+.eraseArea{border-top:1px solid var(--rule);margin-top:1.4em;padding-top:.8em}
+.eraseArea button.wide{margin:0}
+.releaseNote+.releaseNote{margin-top:1.2em;padding-top:1.2em;border-top:1px solid var(--rule)}
+.releaseNote h3{margin:0 0 .18em;font-size:1.22em}
+.releaseNote time{font-size:.9em;color:var(--muted)}
+.releaseNote p{margin:.35em 0}
+.saveNote{color:#a4dcca}
+@media(max-width:380px){
+ .playerGroup{padding:.72em}
+ #groupNumber{font-size:1.35em}
+ .groupHead button{padding-inline:.5em}
+}
 .erase button.eraseBtn:enabled{background:#893e33;color:#fff1df;border-color:#ed977d}
 .eraseCheck{display:flex;align-items:center;gap:.65em;min-height:44px;margin:.35em 0 .8em;cursor:pointer}
 .eraseCheck input{width:1.25em;height:1.25em;min-height:0;flex:none;margin:0;accent-color:#bd5841}
