@@ -5,9 +5,9 @@ let page='map',panel='',idx=0,tab='roots',focusYear=false,usePill=false,pathway=
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(id,label,cls='',ok=true,title='')=>`<button data-a="${id}" class="${cls}" ${ok?'':'disabled'} ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${label}</button>`;
 const bicon=(id,k,title)=>btn(id,icon(k),'square',true,title);
-const face=i=>`<div class="face" style="--x:${i%4*100/3}%;--y:${i>3?100:0}%"></div>`;
-const scene=i=>`<div class="scene" style="--x:${i%2*100}%;--y:${i>1?100:0}%"></div>`;
-const painting=i=>i===6?scene(3):`<div class="cg" style="--x:${i%2*100}%;--y:${(i>>1)*50}%"></div>`;
+const face=i=>Gallery.tile('face',i,i>=2?D.friends[i-2][0]:'人物立绘');
+const scene=i=>Gallery.tile('scene',i,i===3?'花甲回望':'旧时风物');
+const painting=i=>i===6?scene(3):Gallery.tile('cg',i,D.friends[i][8]);
 const heading=(title,sub='')=>`<div class="title"><h2>${title}</h2><span>${sub}</span></div>`;
 const noteBox=t=>`<div class="hint">${t}</div>`;
 const rr=['白','绿','蓝','紫','橙','红'];
@@ -43,6 +43,7 @@ function mapPage(){
   const lv=S.level[i],cost=costOf(i),can=affordable(cost);
   return btn('site:'+i,`<span class="mark">${D.buildings[i][0]}${lv?'<small>'+lv+'级</small>':''}${can?'<i>'+icon('plus')+'</i>':''}</span>`,'building '+(lv?'built':'')+' b'+i,true,D.buildings[i][0]+(lv?' '+lv+'级':' 待修复')).replace('<button','<button style="--x:'+x+'%;--y:'+y+'%"');
  }).join('')}</div></div>
+ ${Gallery.tile('mapPeek',0,'宗门全景')}
  <div class="pan-arrows">${btn("pan:0","‹","",true,"查看西山")}${btn("pan:1","›","",true,"查看东山")}</div>
  <div class="petals" aria-hidden="true">${Array.from({length:18},(_,i)=>`<i style="left:${i*17%100}%;animation-delay:-${i*1.19}s;animation-duration:${8+i%9}s"></i>`).join('')}</div>
  <footer><nav>${btn('rAtlas','<span>'+icon('peak')+'</span>山河','navbtn riverLink')}${btn('academy','<span>'+icon('book')+'</span>传道','navbtn pocket')}${links.map(([a,k,l])=>btn(a,'<span>'+icon(k)+'</span>'+l,'navbtn')).join('')}</nav>
@@ -102,7 +103,7 @@ function lifeGoal(){
  if(!p.trade)return '在白芦渡连续谋生可立业，已完成 '+p.job+' / '+(legacy(1)||spell(8)?3:6)+' 年。';
  return '功成可归山，也可继续问道。每世结算都将留下道痕。';
 }
-const views=['白芦丛里的渡船和木桥','临川城的长街与城楼','晚霞中的山巅巨剑','海堤上的观潮仪','灯下的契书摊','月色下的引魂船'];
+
 function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
@@ -115,8 +116,8 @@ function lifePage(){
  ${roadEntry()}
  ${Adventure.dock()}
  <div class="columns"><article>
- <div class="panorama"><img src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}"><div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
- ${btn('place','','viewPlace',true,'放大查看'+D.regions[p.where]+'的风景')}</div>
+ <div class="panorama">${Gallery.image('region'+p.where,D.regions[p.where],'viewPlace','place')}<div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
+ </div>
  <div class="line"><b>修为　${p.exp} / ${t}</b><span>下一境 · ${rankName(Math.min(36,p.rank+1))}</span></div>
  <div class="bar"><i style="width:${cap(p.exp/t*100)}%"></i></div>
  <p>${major?'破境的基础成功率是 '+r.base+'%。服用'+pills[0]+'可以提高 '+pills[2]+' 个百分点。':'修为足够时，每年都会自动尝试突破小境界。当前成功率为 '+r.pct+'%。'}</p>
@@ -169,8 +170,9 @@ function condition(k,i){return req(k,i).map(n=>'「'+D.medals[n-1][0]+'」').joi
 function illustration(id,kind=''){
  const entry=D.art.find(a=>a[0]===id);
  if(!entry)return '';
- return '<img class="painting '+kind+'" alt="'+esc(entry[1])+'" '+(kind==='thumb'?'loading="lazy" ':'')+'src="'+PAINTINGS[id]+'">';
+ return Gallery.image(id,entry[1],kind,'',kind==='thumb');
 }
+const artCard=(art,action,title)=>'<div class="art">'+art+btn(action,title,'artLabel')+'</div>';
 function codex(){
  if(tab==='armory'){
   const a=S.armory||{charm:[],gear:[]};
@@ -184,14 +186,14 @@ function codex(){
   const seen=D.art.filter(([k])=>S.pictures.includes(k));
   return ['行旅画卷 · '+seen.length+' / '+D.art.length,
   '<div class="row tabs wrap">'+[...Object.keys(labels),'armory'].map(k=>btn('tab:'+k,labels[k]||'兵谱',k===tab?'active':'')).join('')+'</div>'+
-  (seen.length?'<div class="grid">'+seen.map(([k,t])=>btn('see:'+k,illustration(k,'thumb')+t,'art')).join('')+'</div>':noteBox('完成一段旅途或尝试突破后，相应画面才会在这里出现。'))];
+  (seen.length?'<div class="grid">'+seen.map(([k,t])=>artCard(illustration(k,'thumb'),'see:'+k,t)).join('')+'</div>':noteBox('完成一段旅途或尝试突破后，相应画面才会在这里出现。'))];
  }
  const list=tab==='cg'?[...indices(D.friends),6]:indices(D[tab]);
  return ['万象图鉴',`<div class="row tabs wrap">${[...Object.keys(labels),'armory'].map(k=>btn('tab:'+k,labels[k]||'兵谱',k===tab?'active':'')).join('')}</div>
  <p>已收录 ${S.book[tab].length} / ${list.length}　·　品质从低到高 ${rr.map((t,i)=>'<b class="q'+i+'">'+t+'</b>').join('　')}</p>
  <div class="grid">${list.map(i=>{
  const seen=S.book[tab].includes(i);
- if(tab==='cg')return seen?btn('paint:'+i,painting(i)+(i===6?'花甲回望':D.friends[i][8]),'art'):noteBox('未收录 · '+(i===6?'六十岁回望':'结为道侣'));
+ if(tab==='cg')return seen?artCard(painting(i),'paint:'+i,i===6?'花甲回望':D.friends[i][8]):noteBox('未收录 · '+(i===6?'六十岁回望':'结为道侣'));
  const d=D[tab][i],locked=!openItem(tab,i);
  if(locked)return noteBox('尚未解锁 · '+condition(tab,i));
  if(!seen&&tab!=='friends'&&tab!=='schools')return noteBox('可遇见 · 尚未收录');
@@ -273,8 +275,8 @@ function overlay(){
  case 'updates':return ['更新日志',`${D.news.map(([version,date,title,body,compat])=>`<section class="releaseNote">
  <h3>v${version} · ${title}</h3><time datetime="${date}">${date}</time><p>${body}</p><p class="saveNote">${compat}</p></section>`).join('')}
  ${btn('options','返回设置','wide')}`];
- case 'arenaView':return ['演武场',Adventure.arenaImage()];
- case 'place':return [D.regions[p.where],`<img class="landscape" src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}">`];
+
+
  case 'erase':return ['清空存档',`<div class="warning"><b>清空后无法撤销。</b>
  <p>本浏览器里《一山百世》的当前存档将被清空，包括本世修行、宗门、传承、山河、图鉴、成就和历世记录。</p></div>
  <p>音效设置和已导出的文件都会保留。想找回原来的进度，需要重新导入备份。</p>
@@ -372,7 +374,7 @@ function eraseSave(){
  roadPhoto=routeMark=roadFlash='';
  gotoMap();render(true);toast('存档已清空，可以重新开山了。');
 }
-function block(){blocked=true;root.innerHTML='<main class="scroll"><section class="frame"><h2>另一窗口已更新存档</h2><p>为避免覆盖，本页已暂停。刷新后继续。</p>'+btn('reload','刷新读取')+'</section></main>'}
+function block(){Gallery.close();blocked=true;root.innerHTML='<main class="scroll"><section class="frame"><h2>另一窗口已更新存档</h2><p>为避免覆盖，本页已暂停。刷新后继续。</p>'+btn('reload','刷新读取')+'</section></main>'}
 function render(reset=false){
  if(blocked)return;
  if(S.end)panel='end';
@@ -411,6 +413,8 @@ function startBreak(){
  panel='break';pathway=0;focusYear=false;usePill=!!p.pills[p.rank>>2];
 }
 function command(code){
+ if(code==='arenaView'||code==='place'){Gallery.open(root.querySelector('[data-a="'+code+'"]'));return}
+ if(Gallery.active()){if(code==='close')Gallery.close();return}
  $('toast').classList.remove('up');
  let [a,v]=code.split(':'),i=Number(v),reset=false;
  collect();
@@ -483,6 +487,8 @@ function command(code){
  sound();save();render(reset);guide.draw(a);
 }
 root.addEventListener('click',e=>{
+ const pic=e.target.closest('[data-art]');if(pic){Gallery.open(pic);return}
+ if(e.target.classList.contains('world')){Gallery.open(root.querySelector('.mapPeek'));return}
  const b=e.target.closest('button[data-a]');if(b&&!b.disabled)command(b.dataset.a);
  else if(e.target.classList.contains('shade'))command('close');
 });
@@ -491,7 +497,7 @@ root.addEventListener('change',e=>{
  if(e.target.id==='eraseCheck')root.querySelector('[data-a="eraseNow"]').disabled=!e.target.checked;
  if(e.target.id==='region'){p.where=Number(e.target.value);save();render()}
 });
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(guide.active())guide.skip();else if(panel)command('close')}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Gallery.active()){if(guide.active())guide.skip();else if(panel)command('close')}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&localStorage.getItem(KEY)!==stamp)block()});
 $('import').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
@@ -534,7 +540,7 @@ function tick(){
  const prior=check();
  if(collect().some(Boolean)||check()!==prior){
   save();S.res.forEach((v,i)=>{if($('rs'+i))$('rs'+i).textContent=v});
-  if(!guide.active()&&(page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel))render();
+  if(!Gallery.active()&&!guide.active()&&(page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel))render();
  }
 }
 setInterval(tick,5000);
@@ -543,7 +549,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 let hallTab=1,selectedBook=0,scribeId=-1,chapterId=0,sourceNo=0;
 const homeName=no=>no?'第 '+no+' 世 · '+esc(elder(no)?.name||'山中前辈'):'山门旧藏';
-const portrait=id=>`<div class="apprentice" style="--x:${id%3*50}%;--y:${id>2?100:0}%"></div>`;
+const portrait=id=>Gallery.tile('apprentice',id,D.pupils[id][0]);
 function pupilCard(i){
  const [name,bio,talent]=D.pupils[i],m=member(i),vacant=lineage().members.length<S.count+1;
  const job=m?.post>=0?D.buildings[m.post+1][0]:'尚未派驻';
@@ -608,10 +614,10 @@ function hallPage(){
  <div class="folio">${t.books.map(bookInfo).join('')}</div>`;
  if(hallTab===3)body=t.events.map(([no,s])=>'<div class="log"><b>'+(no?'第 '+no+' 世':'开山')+'</b><span>'+esc(s)+'</span></div>').join('')||noteBox('修复建筑或收下弟子后，第一段往事就会记在这里。');
  return `<main class="scroll"><section class="frame hall">
- <div class="hallsky" style="background-image:linear-gradient(90deg,#081f26ed,transparent 95%),url('${PAINTINGS[hallTab===1?'master':'lineage']}')">
+ <div class="hallsky artSpread">${Gallery.image(hallTab===1?'master':'lineage',hallTab===1?'传道院 · 门下弟子':'传道院 · 历代传承')}<div>
  <div class="line"><h1>传道院</h1>${btn('home','返回宗门')}</div>
  <p>山门 ${S.level[0]} 级　·　历经 ${S.count} 世　·　藏书 ${t.books.length} 卷</p>
- </div>
+ </div></div>
  <div class="row tabs wrap">${names.map((name,i)=>btn('hall:'+i,name,hallTab===i?'active':'')).join('')}</div>
  ${noteBox(intro[hallTab])}${body}</section></main>`;
 }
@@ -633,7 +639,7 @@ function roadEntry(){
  if(q)return btn('rJob','<b>'+questName(q)+'</b><span>'+(canPlay(q)?'继续历练 ›':'下一步 · '+deadline(q)+' 岁')+'</span>','routeMini');
  return btn('rAtlas','<b>山河历练</b><span>'+(lands().last===S.count+1?'此生已办妥 · 查看山河':'去十二域选一回故事')+' ›</span>','routeMini');
 }
-function roadImg(id){return '<img class="painting" loading="lazy" alt="" src="'+PAINTINGS[id]+'">'}
+function roadImg(id,kind=''){return Gallery.image(id,picName(id),kind,'',true)}
 function roadPic(z,j=0){return 'land'+z+'_'+j}
 function roadProgress(n,max){return '<div class="bar"><i style="width:'+Math.min(100,n/max*100)+'%"></i></div>'}
 function roadCard(i,j,title,more,info){
@@ -646,12 +652,12 @@ function roadCard(i,j,title,more,info){
 }
 function roadOverview(){
  const c=lands();
- return `<div class="roadhero" style="background-image:linear-gradient(0deg,#061d25ef,transparent),url('${PAINTINGS.atlas}')"><h1>天门借名</h1><p>天门每添一位仙人，人间就有一个人忘记自己的名字。阿禾把一张空白的船票递给你。</p></div>
+ return `<div class="roadhero artSpread">${roadImg('atlas')}<div><h1>天门借名</h1><p>天门每添一位仙人，人间就有一个人忘记自己的名字。阿禾把一张空白的船票递给你。</p></div></div>
  <div class="line"><b>山河纪事　${journeyTotal()} / 401</b><span>四境工程　${c.works} / 4</span></div>${roadProgress(journeyTotal(),401)}
  <p>${!p?'可以先看地图、经营驻地。下山后，在修行页进入山河，认领本世的一件事。':c.last===S.count+1?'这一世的差事已办完。你可以继续修行、经营驻地，也可以在三十一岁后归隐。':'一世可以亲历一回。中途离世，进度会传给后来人。驻地和采运不占这一世的名额。'}</p>
  <div class="roadgrid">${D.maps.map((m,i)=>{
  const z=area(i),ok=openZone(i);
- return btn('rRegion:'+i,roadImg(roadPic(i))+'<b>'+m.name+'</b><span>'+(ok?World.mode[i]+' · '+doneAt(z)+' / 30 回':i%3?'上一地办完 12 回，技艺四级、工坊二级':'先建成'+D.wonders[i/3-1][0])+'</span>','regionCard',ok)
+ return '<div class="routeTile">'+roadImg(roadPic(i))+btn('rRegion:'+i,'<b>'+m.name+(ok?'　›':'')+'</b><span>'+(ok?World.mode[i]+' · '+doneAt(z)+' / 30 回':i%3?'上一地办完 12 回，技艺四级、工坊二级':'先建成'+D.wonders[i/3-1][0])+'</span>','regionCard',ok)+'</div>'
  }).join('')}</div>
  <h2>四境工程</h2>${D.wonders.map(([t,,end],i)=>'<div class="entry"><b>'+t+'</b><p>'+(i<c.works?end:'通过'+D.maps.slice(i*3,i*3+3).map(m=>m.name).join('、')+'的绝境，再去第三地交付物资。')+'</p></div>').join('')}
  <h2>人间篇</h2>${journeyProgress()}<p>本机已记录有效游玩 ${timePlayed()}。</p><details class="roadDetails"><summary>查看各地用时</summary><p>只记录前台操作之间的时间，每段最多三十秒。旧存档的总时长保留，从现在起分项统计。</p>${['斗法',...World.mode,'修行与择命','宗门与其他'].map((name,k)=>'<div class="line"><span>'+name+'</span><b>'+Math.floor((S.activity?.[k]||0)/60)+' 分钟</b></div>').join('')}</details><p>先完成上面五项目标并飞升一次，再建成四境工程，就能去无名天都为天下人落笔。结局只需选一次。新画卷可在山河志回看。</p>
@@ -690,7 +696,7 @@ function roadZone(i){
   else body+=noteBox('三处绝境通过后，去'+D.maps[i+2-i%3].name+'主持工程。每地都需预留 18 件成品。');
   if(i===11)body+=c.end>=0?btn('rEnding','重看结局','wide'):roadCard(i,16,'无名天都 · 借名台','把十二地的证词带到天门，替人间作最后一次选择。','需要飞升、人间篇百世圆满和四项工程。');
  }
- return `<div class="roadhero" style="background-image:linear-gradient(0deg,#071a27f2,transparent),url('${PAINTINGS[roadPic(i)]}')"><h2>${m.name} · ${place}</h2><p>${m.skill} ${z.lv} 级　·　${k} / 30 回　·　驻地 ${z.keep.length} / 6</p></div>
+ return `<div class="roadhero artSpread">${roadImg(roadPic(i))}<div><h2>${m.name} · ${place}</h2><p>${m.skill} ${z.lv} 级　·　${k} / 30 回　·　驻地 ${z.keep.length} / 6</p></div></div>
  <div class="roadstock">${stats.map(t=>'<b>'+t+'</b>').join('')}</div>
  <div class="row tabs rTabs">${['历练','工坊','驻地','绝境'].map((a,n)=>btn('rTab:'+n,a,routeTab===n?'active':'')).join('')}</div>${body}`;
 }
@@ -713,8 +719,8 @@ function roadStory(q){
  const m=D.maps[q.i],s=m.play,z=area(q.i),n=q.stage;
  if(q.phase===2)return roadImg('finalGate')+'<h2>一人飞升，谁来偿还？</h2><p>门上最后一行还空着。你可以把名字还回人间，斩断这条登天路，也可以留下守门。落笔之后，这一册便封存了。</p>'+D.ends.map(([t],j)=>btn('rPick:'+j,t,'wide')).join('')+(routeMark!==''?btn('rFate','落笔 · '+D.ends[routeMark][0],'primary wide'):'');
  const title=questName(q),when=deadline(q);
- let banner=`<div class="roundTitle"><img src="${PAINTINGS[questPicture(q)]}" alt=""><div><b>${title}</b><div>${m.name}　${business(q.j)?'第 '+(n+1)+' 季':s[8+n]}　${n+1}/${roundCount(q)}</div></div></div>`;
- if(!canPlay(q))return banner+roadImg(questPicture(q))+noteBox(!p?'先下山开启新的人生。原先的差事已由弟子照看。':'下一场在 '+when+' 岁开始。你现在 '+p.age+' 岁，先去安排行程。若不幸离世，后来人接手时可以更早赴约。')+btn(p?'rLife':'rDepart',p?'回去修行':'下山入世','primary wide');
+ let banner=`<div class="roundTitle">${roadImg(questPicture(q),"miniature")}<div><b>${title}</b><div>${m.name}　${business(q.j)?'第 '+(n+1)+' 季':s[8+n]}　${n+1}/${roundCount(q)}</div></div></div>`;
+ if(!canPlay(q))return banner+noteBox(!p?'先下山开启新的人生。原先的差事已由弟子照看。':'下一场在 '+when+' 岁开始。你现在 '+p.age+' 岁，先去安排行程。若不幸离世，后来人接手时可以更早赴约。')+btn(p?'rLife':'rDepart',p?'回去修行':'下山入世','primary wide');
  if(q.board&&q.phase===0)return Adventure.field(q);
  if(q.board&&q.phase===3)return banner+noteBox(esc(q.board.log))+'<p>重试只重开这一场，前面拿到的东西都在。</p>'+btn('rRetry','重试这一场','primary wide')+btn('rAtlas','先回地图','wide');
  const rule=m.play[3],left=q.rounds-q.turn,task=m.task;
@@ -786,7 +792,7 @@ function riverPage(){
  ${c.end>=0?btn('rEnding','重看终章 · '+D.ends[c.end][0],'primary wide'):''}
  <p>已办完 ${journeyTotal()} 回，安顿 ${sumBy(c.maps.map(z=>z.keep.length))} 处驻地。每处绝境都记录了一项功业。</p>
  <div class="roadgrid">${D.maps.map((m,j)=>'<div class="entry"><b>'+m.trial.split('。')[0]+'　'+(area(j).win===3?'已达成':area(j).win+' / 3')+'</b><p>'+m.boon+'</p></div>').join('')}</div>
- <h3>山河画卷 · ${c.photos.length}</h3><div class="roadgrid">${c.photos.map(id=>btn('rPhoto:'+id,roadImg(id)+picName(id),'regionCard')).join('')}</div>
+ <h3>山河画卷 · ${c.photos.length}</h3><div class="roadgrid">${c.photos.map(id=>artCard(roadImg(id),'rPhoto:'+id,picName(id))).join('')}</div>
  <h3>近事</h3>${c.ledger.map(([no,s])=>'<div class="log"><b>第 '+no+' 世</b><span>'+esc(s)+'</span></div>').join('')}`;
  else if(roadView==='photo')body='<h2>'+picName(roadPhoto)+'</h2>'+roadImg(roadPhoto)+btn('rLog','回到山河志','wide');
  else if((roadView==='job'||roadView==='camp')&&q)body=roadStory(q);

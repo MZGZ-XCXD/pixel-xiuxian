@@ -1,0 +1,90 @@
+/* 画卷按原比例排版。看图与翻页、赴约、结算使用各自的按钮。 */
+button.artOpen,.xp button.artOpen,.river button.artOpen,.life button.artOpen,.draft button.artOpen{
+ display:block;min-width:0;min-height:0;padding:0;border:0;cursor:zoom-in;line-height:0;
+ background-color:transparent;outline:1px solid #b89c6b;outline-offset:-1px;border-radius:4px
+}
+button.artOpen:not([data-ratio]){background:none}
+button.artOpen:focus-visible{outline:3px solid #ffdf88;outline-offset:-3px}
+button.artOpen:hover:not(:disabled){filter:brightness(1.08)}
+button.artOpen[data-ratio],.sheetView{
+ aspect-ratio:var(--ratio);background-image:var(--sheet);background-position:var(--pos);
+ background-size:var(--scale);background-repeat:no-repeat
+}
+.artFrame,.artFrame .painting{width:100%;height:auto}
+.artFrame .painting{display:block;object-fit:contain;border-radius:inherit}
+.artSpread{display:grid;grid-template-columns:54% minmax(0,1fr);align-items:center;min-width:0;border:1px solid #98764a;border-radius:5px;background:linear-gradient(115deg,#091d25,#1a3d3c)}
+.artSpread>div{min-width:0;padding:.85em 1.1em;line-height:1.5;color:#eee5c9}
+.artSpread .xline,.artSpread .xbar{width:100%}
+.artSpread h1,.artSpread h2{color:#ffe4a7;margin:.2em 0;line-height:1.35}
+.artSpread p{margin:.4em 0 0}
+.artSpread .line{flex-wrap:wrap}
+.hallsky h1{font-size:clamp(1.35em,2.4vw,2.1em)}
+.hallsky .line button{white-space:normal}
+.roadhero h1{font-size:clamp(1.5em,2.6vw,2.25em)}
+.roadhero h2{font-size:1.4em}
+.roadhero p{letter-spacing:.025em}
+.panorama{display:grid;gap:.45em;margin-bottom:.4em}
+.panorama>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4em;color:#d5e2d4}
+.panorama h1{color:#ffe4a7;font-size:1.4em;line-height:1.25;margin:0}
+.panorama small{font-size:.93em}
+.art,.routeTile,.sectionPic{min-width:0;border-radius:5px}
+.art,.routeTile{display:flex;flex-direction:column;background:#0b262c;padding:.38em;border:1px solid #48615a;gap:.32em}
+.art .artLabel,.routeTile .regionCard{width:100%;white-space:normal;flex:1;padding:.56em .4em;line-height:1.45}
+.routeTile .regionCard{justify-content:center}
+.art .artLabel{min-height:42px}
+.sectionPic{gap:.45em}
+.roundTitle .miniature{width:26%;max-width:178px;flex:none}
+.roundTitle>div{min-width:0}
+.inside>.artFrame,.river>.artFrame{margin:0 auto .85em}
+.event .artFrame,.see .artFrame{width:min(100%,66dvh)}
+.inside>.artFrame.compact{width:min(100%,43dvh)}
+.river>.artFrame{width:min(100%,77dvh)}
+#tour button.guideArt{outline:none;background-color:transparent;min-height:0;align-self:center}
+button.artOpen.mapPeek{position:absolute;z-index:3;right:2.6vw;top:clamp(84px,12vh,140px);width:clamp(82px,7.6vw,122px);box-shadow:0 2px 7px #041721}
+.mapPeek:after{content:"全景";position:absolute;right:0;top:100%;padding:.15em .5em;border-radius:0 0 4px 4px;background:#0b242bd9;font-size:12px;line-height:1.15;color:#f6dfaa}
+@media(max-width:740px) and (orientation:portrait),(max-aspect-ratio:1/1){
+ button.artOpen.mapPeek{top:calc(111px + var(--cut-t));right:3.5vw;width:74px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ button.artOpen.mapPeek{top:calc(55px + var(--cut-t));right:calc(12px + var(--cut-r));width:62px}
+ .mapPeek:after{display:none}
+ .roadhero,.hallsky,.landScene{grid-template-columns:min(48%,max(190px,calc((100dvh - 174px)*1.76))) minmax(0,1fr)}
+ .artSpread>div{padding:.52em .78em}
+}
+@media(max-width:640px) and (orientation:portrait),(max-width:510px){
+ .artSpread{grid-template-columns:minmax(0,1fr)}
+ .artSpread>div{padding:.6em .78em}
+ .artSpread h1,.artSpread h2,.river .artSpread h2{font-size:1.3em}
+ .artSpread p{font-size:.95em}
+ .panorama{grid-template-columns:minmax(0,62%) 1fr;gap:.8em;align-items:center}
+ .panorama>div{display:block}
+ .panorama small{font-size:.88em}
+ .panorama h1{margin-top:.24em}
+ .inside>.artFrame.compact{width:min(100%,38dvh)}
+ .regionCard b,.regionCard span{padding-inline:.12em}
+ .roundTitle .miniature{width:31%}
+ .sectionPic .artFrame{align-self:center}
+}
+
+/* 原生对话框置于当前界面上方，不替换事件、引导或战斗。 */
+dialog.artViewer{
+ position:fixed;inset:var(--cut-t) var(--cut-r) var(--cut-b) var(--cut-l);
+ width:min(96vw,1500px);height:94vh;height:94dvh;max-width:calc(100vw - var(--cut-l) - var(--cut-r) - 14px);
+ max-height:calc(100dvh - var(--cut-t) - var(--cut-b) - 14px);
+ border:1px solid #c5a16e;border-radius:6px;box-shadow:0 0 0 3px #081820,0 18px 66px #040a10;
+ margin:auto;padding:0;background:#081a20;color:var(--text);overflow:hidden
+}
+.artViewer[open]{display:flex;flex-direction:column}
+.artViewer::backdrop{background:#020a0fde;backdrop-filter:blur(4px)}
+.artBar{display:flex;align-items:center;gap:.55em;flex:none;padding:.5em .75em;border-bottom:1px solid var(--rule);background:linear-gradient(100deg,#1c4745,#132a34)}
+.artBar h2{flex:1;margin:0;min-width:0;font-size:1.17em;color:#ffe4a7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.artBar button{min-height:42px;padding:.4em .86em;flex:none}
+.artViewer .artPane{min-height:0;flex:1;display:flex;overflow:auto;overscroll-behavior:contain;padding:0;scrollbar-width:thin;touch-action:pan-x pan-y pinch-zoom}
+.artViewer .artPane>*{flex:none;display:block;max-width:none;max-height:none;margin:auto;cursor:zoom-in;user-select:none;object-fit:contain;image-rendering:pixelated}
+.artViewer .artPane.enlarged>*{cursor:grab}
+.artViewer .artPane.enlarged>*:active{cursor:grabbing}
+@media(max-width:540px),(max-height:520px){
+ .artBar{padding:.3em .48em}
+ .artBar button{padding-inline:.58em}
+ .artBar h2{font-size:1em}
+}

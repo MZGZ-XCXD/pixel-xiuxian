@@ -46,7 +46,7 @@ const guide=(()=>{
    return;
   }
   if(page==='hall'){
-   if(hallTab===1)return ['pupils','.hall .folio button','收徒与派驻','一个人忙不过来吧？收下弟子，点「授课与派驻」，派去三坊帮忙，产出就能多一些。'];
+   if(hallTab===1)return ['pupils','.hall .folio button[data-a]','收徒与派驻','一个人忙不过来吧？收下弟子，点「授课与派驻」，派去三坊帮忙，产出就能多一些。'];
    if(hallTab===0||hallTab===2)return ['manual','.hall .hint','传世功法','每位祖师能留下一卷功法。修好藏经阁再誊录，往后下山就有家传的本事啦！'];
   }
   if(page==='draft'){
@@ -82,7 +82,7 @@ const guide=(()=>{
    }
    const j=c.maps.findIndex((x,k)=>openZone(k)&&doneAt(x)<30);
    if(j>=0)return ['atlas',target('rRegion:'+j),'十二域是地图','看，这里是'+D.maps[j].name+'！进地图挑一回故事，就算出发啦。山河志是我替你记的游记，回来再翻也不迟。','rRegion:'+j,'去'+D.maps[j].name];
-   return ['advanced','.river .roadhero','四境工程','每三处地方能合建一项工程。先过三地绝境，再去第三地看看还差多少材料。'];
+   return ['advanced','.river .roadhero h1','四境工程','每三处地方能合建一项工程。先过三地绝境，再去第三地看看还差多少材料。'];
   }
   if(roadView==='detail'){
    if(routeTab===1)return ['shop',target('rCraft:0'),'地方工坊','把'+m.raw+'做成'+m.crafted+'，才能升技艺、修工坊、造法宝。缺料可以等工坊慢慢攒，也能去下面跑一趟采运。'];
@@ -136,7 +136,7 @@ const guide=(()=>{
   el.setAttribute('aria-describedby','guideText');
   el.innerHTML=`<div class="guideLimits"></div><button class="spot" data-guide="go" tabindex="-1" aria-label="${label}"></button>
    <div class="tourCard">
-    <div class="guideArt" role="img" aria-label="小师妹阿铃"></div>
+    ${Gallery.tile('guideArt',0,'小师妹阿铃')}
     <div class="guideDialogue"><div class="guideCap"><b>小师妹 · 阿铃</b><button data-guide="close" aria-label="关闭这条引导">×</button></div>
     <h3 id="tourHeading">${title}</h3><p id="guideText">${text}</p></div>
     <div class="guideActions"><button data-guide="stop">暂停引导</button>

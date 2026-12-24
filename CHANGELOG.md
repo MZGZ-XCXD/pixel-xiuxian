@@ -2,6 +2,17 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0152"></a>
+
+## 2026-12-24 · 一山百世 v0.15.2 · 画卷全览
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.2/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.2)
+
+- 修复修行地点、传道院、十二域、山河志、历练、奇遇、突破与图鉴等处画面裁切或文字遮挡的问题。独立插图按实际尺寸排版，人物立绘和道侣画卷按各自的图格显示。
+- 画面、人物和小师妹均可点开看大图。支持两倍放大、拖动、触屏滑动与 Esc 关闭。宗门可查看全景，地图仍可滑动选建筑。
+- 图片与前往、查看详情等操作分开。看图时暂停自动出招和守城，保留未选的剧情。原存档、战斗数值与奖励不变。
+- 关联 [PX-020](问题日志.md#px020)。
+
 <a id="v0151"></a>
 
 ## 2026-12-24 · 一山百世 v0.15.1 · 演武场画卷

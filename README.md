@@ -1,16 +1,20 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.15.1
+原创像素修仙人生游戏 · v0.15.2
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.15.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.15.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
-## 正邪争锋
+## 画卷全览
 
-演武场的画卷会按原比例完整显示。点画面即可放大查看，关闭画卷后可以接着出招。
+点击场景、人物立绘或图鉴里的画卷就能看全图。再点画面即可放大两倍，用手指滑动或用鼠标拖动能看清细节。点「关闭」或按 Esc 回到原处。看图时自动出招和守城都会暂停，奇遇选项也会保留。
+
+宗门右上角可以看全景。进入十二域后，点图看画，点图下方的地名出发。
+
+## 正邪争锋
 
 在修行页打开「演武场」，先拿石偶练手。对方举起拳头时，点「固守」看能挡掉多少伤害。若能抢先出手，也可以用「破甲一剑」截断重击。正式试炼从二十三岁的青石巷开始。石狮扑向孩子时，可以留下迎战，也能背起孩子撤离。
 
@@ -130,7 +134,7 @@ node tools/build.cjs
 
 用 `node tools/replay.cjs 60 15 result.json` 复测从新档到结局的过程。第二个数字是每世结算多少分钟的放置产出，不计入操作时间，改成 0 可以测试全程主动采运。脚本使用固定种子直接调用游戏规则，统计动作次数。按地图操作每次 4、8、12、16 秒分别估算，其他操作时间见脚本末尾。这个模型没有计入停留、后台或离线等待，也无法替代真人实测。
 
-浏览器场景检查位于 `tests/adventure-browser.cjs`，传入打开游戏的独立 Playwright 页面即可验证斗法、读档、四种视口的十二域及守城暂停。请使用空白测试档，脚本会重置测试进度。
+浏览器场景检查位于 `tests/adventure-browser.cjs`，传入打开游戏的独立 Playwright 页面即可验证斗法、读档、四种视口的十二域及守城暂停。它还会运行 `tests/gallery.cjs`，检查 18 处看图操作，本地另逐张解码并比对 201 张独立画卷的显示比例。请使用空白测试档，脚本会重置测试进度。
 
 另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。执行 `node tests/clear-save.cjs` 可在独立的临时浏览器中验证清空、取消、恢复备份、写入失败和多窗口冲突。
 

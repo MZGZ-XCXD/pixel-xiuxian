@@ -32,7 +32,11 @@ module.exports=async page=>{
  assert.equal(await run("JSON.stringify(p.duel)"),beforeZoom);
  await click('xselect:2');await click('xstrike');
  const state=await run("JSON.stringify(p.duel)");await reload();assert.equal(await run("JSON.stringify(p.duel)"),state);
- await click('xauto');await page.waitForFunction(()=>!!p.duel.result,null,{timeout:16000});await arena();await click('xsettle');
+ await run("command('xauto');root.querySelector('.arenaArt .artOpen').click()");
+ await page.waitForTimeout(1250);
+ assert(await run('Gallery.active()'));
+ assert.equal(await run("JSON.stringify(p.duel)"),state,'看图时应暂停自动出招');
+ await click('close');await page.waitForFunction(()=>!!p.duel.result,null,{timeout:16000});await arena();await click('xsettle');
  console.log('Arena OK. Full art in lobby, duel, result and preview.');
  assert.equal(await run("p.arts.wins"),0);
  await run("queue('trial',0);render(true)");await click('choose:0');await click('xtreasure');await reload();
@@ -53,10 +57,15 @@ module.exports=async page=>{
   assert.deepEqual(out,[],JSON.stringify(out.slice(0,5)));
  }
  await run("lands().job=lands().camp=null;page='life';p.age=33;command('rAtlas');command('rRegion:0');command('rTake:0');const fortCase=lands().job;fortCase.i=8;startRound(fortCase);render(true)");
- await click('zstart:0');await click('zpause:0');const before=await run('activeRoad().board.step');await page.waitForTimeout(1350);
+ await run("command('zstart:0');root.querySelector('.landScene .artOpen').click()");
+ const step=await run('activeRoad().board.step');await page.waitForTimeout(1350);
+ assert(await run('Gallery.active()&&activeRoad().board.running'));
+ assert.equal(await run('activeRoad().board.step'),step,'看图时应暂停守城');
+ await click('close');await click('zpause:0');const before=await run('activeRoad().board.step');await page.waitForTimeout(1350);
  assert.equal(await run('activeRoad().board.step'),before);
  await reload();await click('rJob');assert.equal(await run('activeRoad().board.running'),false);
  console.log('Realms OK. Four viewports, 48 boards, combat, auto, settlement, forge, rival, siege, pause, reload.');
+ await require('./gallery.cjs')(page);
 };
 function check(expedition,j){
  const errors=[];let place=-1;

@@ -51,7 +51,7 @@ for(let [w,h] of sizes){
  await evaluate("command('rLife')");
  await evaluate('p.rank=12;p.age=60;p.wit=53;p.pills[3]=1;p.years=60;p.exp=216;p.money=1289;p.herb=100;p.limit=360;p.act=5;render()');await scan('late');
  for(let code of ['break','social','book','hero','brew','options','updates','erase','place','history','medals','all','help']){
-  await evaluate('command("'+code+'")');await scan(code);
+  await evaluate('command("'+code+'")');await scan(code);if(code==='place')await page.keyboard.press('Escape');
  }
  await evaluate('panel="";queue("exam",0,3);p.age=30;render()');await scan('exam');
  await evaluate('p.events=[];p.rank=36;p.age=1000;p.limit=1500;finish("渡尽天劫");S.end=null;gotoMap();command("first")');

@@ -76,16 +76,15 @@ nav{display:flex;align-items:center;padding:.6em .4em .55em;border-radius:5px}
 .draftbody,.columns{display:grid;grid-template-columns:31fr 69fr;gap:1.9em}
 aside,article{min-width:0}
 .draftbody aside{padding-right:1.7em;border-right:1px solid var(--rule)}
-.face,.scene,.cg{background-position:var(--x) var(--y);border-radius:4px;outline:1px solid #c29f60;outline-offset:-1px}
-.face{background-image:var(--faces);background-size:400% 200%;aspect-ratio:3/4;width:6.6em;flex:none}
-.scene{background-image:var(--scenes);background-size:200% 200%;aspect-ratio:16/9}
-.cg{background-image:var(--cg);background-size:200% 300%;aspect-ratio:3}
+.face{width:6.6em;flex:none}
+.scene,.cg{width:100%}
+.event .scene{max-width:46vh;margin:auto}
 .person input,select{width:100%;min-width:0;background:#0c222a;color:#ffefcb}
 .person input{padding:.15em .5em;font-size:1.18em}
 .person .row{margin:.55em 0}
-.person button{flex:1;padding:.25em .75em}
+.person button:not(.artOpen){flex:1;padding:.25em .75em}
 .person .face{width:38%}
-.person>div+div{min-width:0;flex:1}
+.person>div{min-width:0;flex:1}
 .roll{padding:.38em .7em}
 .stat{display:flex;align-items:center;gap:.8em;line-height:2}
 .stat b{min-width:1.7em;text-align:right}
@@ -107,15 +106,6 @@ b[class^=q] small{font-size:.7em;color:inherit;border:1px solid;border-radius:3p
 .wealth{display:flex;flex:1;justify-content:space-evenly;gap:.7em}
 .wealth b{display:block;font:600 1.38em var(--serif)}
 .columns{grid-template-columns:45fr 55fr;padding-top:1.25em;gap:2em}
-.panorama{position:relative;overflow:hidden;aspect-ratio:2.05;border-radius:5px;outline:1px solid #c29f60;outline-offset:-1px}
-.panorama img{width:100%;height:100%;object-fit:cover;display:block}
-.panorama>div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#071922ed);padding:1.5em 1em .6em;text-shadow:0 1px 4px black}
-.panorama .viewPlace{position:absolute;inset:0;width:100%;height:100%;color:transparent;border:none;background:none}
-.panorama .viewPlace:focus-visible{outline-offset:-3px}
-.modal.place{width:min(800px,96vw)}
-.place .landscape{display:block;width:100%;height:auto;border-radius:3px}
-.place .inside{padding:.55em}
-.panorama h1{color:#fff0ca}
 .bar{height:.6em;border-radius:5px;overflow:hidden;background:#07161e}
 .bar i{display:block;height:100%}
 .tabs,.actions{margin:.95em 0}
@@ -153,9 +143,6 @@ select{width:auto;padding:.36em 1em}
 .friend .face{width:6em}
 .meet .face{width:27%}
 .story,.meet p{font-size:1.24em;color:#fff2d8;font-family:var(--serif)}
-.event .scene{width:min(100%,46vh);margin:auto}
-.art{display:block;width:100%;padding:.45em}
-.art .cg,.art .scene{margin-bottom:.5em}
 .risk strong{display:block;text-align:center;font-size:2.5em;line-height:1.2;min-width:2.7em}
 strong small{font-size:.4em;display:block}
 .warning{border-color:#b56c50;background:#4b272770}
@@ -223,10 +210,9 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .life .bio{display:grid;grid-template-columns:auto 1fr auto;gap:.55em}
  .life .bio .face{width:4.7em}.wealth{grid-row:2;grid-column:1/-1;justify-content:space-between}
  .wealth b{font-size:1.2em}
- .life .panorama{height:7em;aspect-ratio:auto}
  h1{font-size:1.7em}h2{font-size:1.38em}
  .frame:not(.modal){padding:1em}
- .cap,.inside{padding:.9em 1.1em}.event .scene{width:100%}
+ .cap,.inside{padding:.9em 1.1em}.event .scene{max-width:none}
  .modal{max-height:94dvh}.columns{gap:.25em}
  .line{gap:.45em}.life .line .primary{padding:.55em .6em}
  .option{padding:.7em}.actions{gap:.43em}.actions small{font-size:.76em}
@@ -252,7 +238,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .pan-arrows{position:absolute;top:48%;left:0;right:0;display:flex;justify-content:space-between;pointer-events:none}
  .pan-arrows button{pointer-events:auto;font-size:25px;padding:0 .18em;border-color:#e9c986aa;color:#fff2cf;background:#0a2129aa}
  .bio .face{width:4em}.life .bio{padding-bottom:.55em}
- .life .panorama{height:5.6em}.wealth{font-size:.94em}
+ .wealth{font-size:.94em}
  .life .columns{padding-top:.65em}.life .line,.life .tabs,.life p,.life .actions{margin:.48em 0}
  .life .bio p{margin:0}.life .hint{padding:.54em .75em;font-size:.94em}.life .tabs button,.life .actions button{padding-block:.42em}
  .life .bar+p{font-size:.91em}.actions small{letter-spacing:-.02em}
@@ -276,20 +262,14 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .options .row{flex-wrap:wrap}
  .actions small{font-size:.8em}
 }
-.painting{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid #ad9259;border-radius:3px;margin:0 0 .85em}
-.painting.compact{max-height:20vh;object-position:50% 47%}
-.painting.thumb{margin-bottom:.48em}
 .modal:is(.event,.see){width:min(735px,94vw)}
-.event .painting{max-height:min(37vh,365px);object-fit:contain;background:#081a21}
-.event .painting+.meet .face{width:4.5em}
-.event .painting+.meet p{margin:0}
-.art{white-space:normal}
-@media(max-width:620px){.break .painting{display:none}.event .painting{max-height:none}.modal.event .inside{padding-top:.65em}.event .option b{flex-basis:31%}}
+.event .artFrame+.meet .face{width:4.5em}
+.event .artFrame+.meet p{margin:0}
+@media(max-width:620px){.modal.event .inside{padding-top:.65em}.event .option b{flex-basis:31%}}
 .ties{color:#9edfc9;margin:.5em 0;font-size:.92em}
 
 .academy .mark{background:linear-gradient(#35685c,#173234);color:#ffedb6}
 .academy svg{width:1.16em;height:1.16em}
-.hallsky{background-size:cover;background-position:50% 48%;border-radius:5px;padding:1.25em 1.6em;min-height:10.8em;border:1px solid #bf9c60;display:flex;justify-content:space-between;flex-direction:column}
 .hallsky .line{margin:0}
 .hallsky p{color:#fff4d4;font-weight:600;letter-spacing:.05em;text-shadow:0 2px 3px #041b20,1px 0 2px #061921;margin-bottom:0}
 .hallsky h1{text-shadow:0 2px 4px #07191b}
@@ -302,7 +282,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .folio .entry>:last-child{margin-top:auto;margin-bottom:0}
 .elders .face,.elder .face{width:4.5em}
 .elder h3,.rollcard h3{margin:0 0 .18em}
-.apprentice{background:var(--pupils) var(--x) var(--y)/300% 200%;width:6.1em;aspect-ratio:1;flex:none;border-radius:5px;outline:1px solid var(--gold)}
+.apprentice{width:6.1em;flex:none}
 .rollcard .bar{margin:.35em 0}
 .rollcard .row>div+div{flex:1}
 .hall .log b{min-width:6em}
@@ -311,7 +291,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 @media(max-width:950px){.folio{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:630px){
  .folio,.draftbody .folio{grid-template-columns:1fr}
- .hallsky{min-height:9.5em;padding:1em}
  .hall .tabs{display:grid;grid-template-columns:1fr 1fr}
  .hall .tabs button{font-size:1em}
  .line .primary{flex:none}
@@ -323,7 +302,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .progressRows{margin:.75em 0 1.3em;display:grid;gap:.48em}
 .progressRows>div{display:grid;grid-template-columns:6em 1fr 5em;gap:.6em;align-items:center}
 .progressRows b{text-align:right}
-@media(max-width:620px){.break .painting{display:block;max-height:128px}.break .line button{padding:.54em .66em}}
+@media(max-width:620px){.break .line button{padding:.54em .66em}}
 
 /* v0.5.1  移动端可用空间、触控和常驻操作 */
 .pocket{display:none}
@@ -351,7 +330,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .modal .meet,.friend{gap:.65em}
  .modal .meet p{flex:1}
  .option small{white-space:normal}
- .art img,.event .painting,.see .painting,.break .painting{object-fit:contain;background:#081a21}
  .building:before{inset:-2px}
  .modal .primary{white-space:normal}
  .hall .tabs{position:sticky;top:0;z-index:3;background:#112b32;padding-block:.35em}
@@ -389,7 +367,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .life .wealth{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:5px;width:100%;font-size:13px}
  .wealth>div{display:flex;align-items:baseline;justify-content:space-between;gap:4px;border-radius:4px;padding:3px .44em;background:#091d2566}
  .wealth b{font-size:14px}
- .life .panorama{height:clamp(4.4em,10dvh,6.7em)}
  .life .panorama h1{font-size:1.35em}
  .life .tabs,.life .row.wide{gap:.36em}
  .life .actions button{padding:.48em .12em;font-size:14px;line-height:1.32;min-height:58px}
@@ -440,7 +417,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .life .columns{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
  .life .bio{display:flex;justify-content:space-between}.life .bio .face{width:3.4em}.life .bio p{margin:0}
  .life .wealth{font-size:12px;gap:.75em}.life .tabs button{padding-inline:.1em}
- .event .painting,.break .painting{max-height:36dvh}
+ .event .artFrame img,.break .artFrame img{max-height:36dvh}
  .life .years{gap:3px}.life .years button{padding-inline:.32em}
 }
 @media(orientation:landscape) and (max-height:550px) and (max-width:670px){
@@ -474,7 +451,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .river .wide{margin:.48em 0;padding:.62em}
 .roadNav{margin:0 auto .8em;gap:.48em}
 .roadNav button{flex:1;font-size:1.06em;padding:.6em .22em}
-.roadhero{padding:1.45em;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:7px;border:1px solid #bf9965;background-position:center;background-size:cover;text-shadow:0 2px 4px #000}
 .roadhero h1,.roadhero h2{margin:0;color:#ffe2a7}
 .roadhero p{margin:.4em 0 0;color:#fffaeb;max-width:38em}
 .roadgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9em;margin:1em 0}
@@ -486,7 +462,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .river .entry .wide:last-child{margin-top:auto;margin-bottom:0}
 .regionCard{display:flex;flex-direction:column;align-items:flex-start;padding:.42em .42em .9em;gap:.24em;text-align:left;justify-content:flex-start}
 .regionCard b,.regionCard span{padding-inline:.45em}.regionCard span{font-size:.88em}
-.regionCard img,.sectionPic img{margin:0 0 .36em}
 .regionCard:disabled{opacity:.72;filter:saturate(.38)}
 .sectionPic{display:flex;flex-direction:column}
 .sectionPic .entry{flex:1}
@@ -497,17 +472,14 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .roadchoices .active b{color:#baffde}
 .roadchoices .active{box-shadow:inset 0 0 0 2px #64d9ae}
 .roundTitle{display:flex;align-items:center;gap:.85em;line-height:1.8}
-.roundTitle img{width:24%;max-width:178px;border:1px solid #9e7b47;border-radius:4px}
 .roundTitle b{font-size:1.12em}
 .roadDetails{background:#142a31;border-radius:4px;padding:.65em;margin:.7em 0}
 .roadDetails summary{color:#cbf2df;cursor:pointer}
 .river .helpRow{margin:.85em 0;gap:.6em}
 .river .helpRow button{padding:.64em .28em}
 .river .log b{font-size:.95em;flex:0 0 5.5em}
-.river>.painting{max-height:42vh;object-fit:contain;background:#081c23}
 @media(max-width:855px){
  .roadgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62em}
- .roadhero{min-height:170px;padding:1em}
  .roadNav{gap:.36em}
  .rTabs button{padding:.52em .18em}
  .river .entry{padding:.8em}
@@ -520,20 +492,17 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 }
 @media(max-width:540px){
  .roadgrid:has(.sectionPic),.roadgrid:has(>.entry){grid-template-columns:1fr}
- .sectionPic{display:grid;grid-template-columns:minmax(78px,30%) 1fr;gap:8px}
- .sectionPic .painting{aspect-ratio:3/4;object-fit:cover}
+ .sectionPic{display:grid;grid-template-columns:minmax(90px,35%) 1fr;align-items:start;gap:8px}
  .sectionPic .entry{padding:.7em}
  .sectionPic h3{font-size:1.07em}
  .sectionPic p{font-size:.96em}
  .roadNav button,.roadstock b{font-size:.96em}
- .roundTitle img{width:29%}
  .roundTitle{font-size:.94em}
  .river .roadchoices small{font-size:.9em}
  .river .line{flex-wrap:wrap}
  .river .hint{font-size:.99em;padding:.55em}
  .river .log{gap:.42em}
  .routeMini{font-size:.95em;padding:.6em}
- .roadhero{min-height:155px}
  .regionCard{font-size:.94em}
 }
 @media(orientation:landscape) and (max-height:550px) and (max-width:720px){
@@ -550,7 +519,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 #tour .spot:after{content:'';position:absolute;inset:-6px;border:1px solid #ffdd7ba8;border-radius:10px;pointer-events:none}
 .tourCard{position:absolute;width:min(530px,100vw - 26px - var(--cut-l) - var(--cut-r));display:grid;grid-template-columns:30% 1fr;grid-template-rows:auto auto;align-items:end;isolation:isolate;filter:drop-shadow(0 9px 16px #0008);color:#ffefcf}
 .tourCard:before{content:'';position:absolute;inset:0 0 0 24%;background:linear-gradient(125deg,#204541,#102832 65%);border:1px solid #f3c47f;box-shadow:0 0 0 3px #102532,inset 0 0 0 3px #102532,inset 0 0 0 4px #9f8c5d;border-radius:8px;z-index:-1}
-.guideArt{grid-area:1/1/3/2;background:var(--guide) center bottom/contain no-repeat;width:136%;aspect-ratio:1;justify-self:end;pointer-events:none;filter:drop-shadow(-2px 1px 0 #13303d)}
+.guideArt{grid-area:1/1/3/2;width:130%;justify-self:end;filter:drop-shadow(-2px 1px 0 #13303d)}
 .guideDialogue{align-self:start;padding:9px 16px 0 8px;grid-column:2}
 .guideCap{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .guideCap b{color:#9ceacf;font-size:.93em;font-weight:600;letter-spacing:.06em}
@@ -564,7 +533,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 @media(max-width:720px),(max-height:540px){
  .tourCard{width:min(445px,100vw - 26px - var(--cut-l) - var(--cut-r));grid-template-columns:27% 1fr;font-size:14px;align-items:center}
  .tourCard:before{inset:0}
- .guideArt{grid-area:1/1;width:111%;align-self:end;justify-self:start;margin-bottom:-6px}
+  .guideArt{grid-area:1/1;width:100%;align-self:end;justify-self:start;margin-bottom:-6px}
  .guideDialogue{padding:7px 11px 0 10px}
  .guideDialogue p{line-height:1.46}
  .guideCap b{font-size:13px}
