@@ -44,7 +44,7 @@ for(let [w,h] of sizes){
  await evaluate("command('rTake:0')");await scan('tactic');
  await evaluate("command('rMove');command('rLife')");
  await evaluate('p.rank=12;p.age=60;p.wit=53;p.pills[3]=1;p.years=60;p.exp=216;p.money=1289;p.herb=100;p.limit=360;p.act=5;render()');await scan('late');
- for(let code of ['break','social','book','hero','brew','options','history','medals','all','help']){
+ for(let code of ['break','social','book','hero','brew','options','erase','place','history','medals','all','help']){
   await evaluate('command("'+code+'")');await scan(code);
  }
  await evaluate('panel="";queue("exam",0,3);p.age=30;render()');await scan('exam');

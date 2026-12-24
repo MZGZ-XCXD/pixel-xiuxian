@@ -252,3 +252,24 @@ test('三十六种连招按地域轮换，换目标才能接招，前两回和�
  assert.equal(names.size,36);
  q.j=17;startRound(q);assert.equal(q.rounds,3);assert.equal(combo(q),null);
 `));
+test('六地均有独立的实景，白芦渡和临川城的谋生所得不同',()=>{
+ const files=Array.from({length:6},(_,i)=>fs.readFileSync('assets/story/region'+i+'.webp').toString('base64'));
+ assert.equal(new Set(files).size,6);
+ game()(`
+  p.where=1;assert(actOne(1));assert(skill(4));assert(!skill(5));
+  p.where=0;assert(actOne(1));assert(skill(5)&&gear(5));
+ `);
+});
+test('四处地方见闻每世各限一次，连续行动换地点后重新计数',()=>game()(`
+ p.apt=0;p.blood=0;p.money=80;p.exp=0;p.spells=[];p.gear=[];p.skills=[];
+ p.where=2;actOne(0);actOne(0);p.where=0;actOne(0);p.where=2;
+ actOne(0);actOne(0);assert(!p.done.includes('place2'));
+ for(const [i,act,n,key,base,add] of [[2,0,1,'exp',3,3],[3,3,1,'exp',0,2],[4,1,3,'money',9,4],[5,2,3,'herb',0,1]]){
+  p.where=i;
+  for(let pass=0;pass<2;pass++){
+   const v=p[key];for(let j=0;j<n;j++)assert(actOne(act));
+   assert.equal(p[key]-v,base+(pass?0:add));assert(p.done.includes('place'+i));
+   p.last=-1;p.calm=false;
+  }
+ }
+`));

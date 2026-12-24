@@ -256,6 +256,18 @@ function birthday(encounter){
   }
  });
 }
+// 地方见闻沿用本世的记事标记，换地点再回来也只结算一次。
+const localFinds=[
+ null,null,
+ [0,3,'exp',3,'你在崖壁上找到了半招剑谱，照着练了一遍。'],
+ [3,1,'exp',2,'潮声歇了，你终于听清了自己的呼吸。'],
+ [1,3,'money',4,'你从旧账里查出了一笔重收的利钱。掌柜给了你谢礼。'],
+ [2,3,'herb',1,'你替船夫把岸边的灯点亮。他送了你一株夜里才开的灵草。']
+];
+function localGain(i){
+ const [,,key,n]=localFinds[i];
+ return {exp:n+' 点修为',money:n+' 两银子',herb:n+' 株灵草'}[key];
+}
 function actOne(act,friend=-1){
  const w=p.where,code=act*10+w;
  if(p.hurt&&act!==4||act===4&&!p.hurt||act===5&&p.rank<9||act===7&&!alive(friend))return false;
@@ -306,6 +318,10 @@ function actOne(act,friend=-1){
  else if(act===5){p.exp+=2+Number(spell(10))+Number(gear(0))+Number(skill(0));if(n%15===0)p.herb++;if(n%10===0&&p.gift===9)p.exp+=6}
  else if(act===6){p.herb+=2+Number(skill(3))+Number(p.pet)+Number(p.gift===3);p.exp++}
  else if(act===7){bond(friend,1+Number(skill(4))+Number(has(8)&&once('chat')));p.exp+=2}
+ const find=localFinds[w];
+ if(find&&act===find[0]&&n>=find[1]&&once('place'+w)){
+  p[find[2]]+=find[3];note(find[4]+'你额外得到了 '+localGain(w)+'。');
+ }
  if(act===0||act===2||act===5){
   p.bonus+=p.apt;
   if(p.bonus>=300){p.exp++;p.bonus-=300}

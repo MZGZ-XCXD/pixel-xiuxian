@@ -1,0 +1,61 @@
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,headless:true});
+ try{
+  const input=process.argv[2]||'dist/pixel-xiuxian.html';
+  const local=!input.startsWith('https:');
+  const url=local?pathToFileURL(input).href:input;
+  // 所有操作只在临时浏览器上下文中进行。
+  const ctx=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:360,height:740}});
+  if(local)await ctx.setOffline(true);
+  const page=await ctx.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(12000);
+  const button=id=>page.locator('.modal [data-a="'+id+'"]');
+  const open=()=>page.locator('[data-a="options"]').first().tap();
+  const check=()=>page.locator('#eraseCheck').check();
+  const click=id=>button(id).tap();
+  const state=()=>page.evaluate('JSON.parse(localStorage.getItem(KEY))');
+  await page.goto(url,{timeout:100000});
+  await page.evaluate(`localStorage.setItem('other-game','untouched');build(7);enroll(0);
+   draft();S.draft.traits=S.draft.offers.slice(0,3);begin();takeQuest(0,0);
+   S.playSeconds=3600;S.sound=true;save();render();`);
+  await open();await click('erase');
+  assert(await button('eraseNow').isDisabled());
+  await page.evaluate("command('eraseNow')");
+  assert((await state()).rivers.job);
+  await check();await click('options');assert(await button('erase').isVisible());
+  await click('erase');assert(await button('eraseNow').isDisabled());
+  await check();await page.keyboard.press('Escape');assert((await state()).life);
+  await open();await click('erase');
+  const download=page.waitForEvent('download');
+  await click('export');const backup=await (await download).path();
+  await check();
+  const old=await state();
+  await page.evaluate(`window.prevWrite=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(){throw new DOMException('unavailable','QuotaExceededError')}`);
+  await click('eraseNow');
+  assert.deepEqual(await state(),old);
+  assert(await page.evaluate("!!p&&panel==='erase'&&!!S.rivers.job"));
+  await page.evaluate('Storage.prototype.setItem=window.prevWrite');
+  await click('eraseNow');
+  assert(await page.evaluate("!p&&!staged&&!panel&&page==='map'&&S.sound"));
+  assert.equal(await page.evaluate("localStorage.getItem('other-game')"),'untouched');
+  const blank=await state();
+  assert.deepEqual(blank,await page.evaluate('({...fresh('+blank.at+'),sound:true})'));
+  await page.reload({timeout:100000});
+  assert(await page.evaluate("!p&&!S.count&&!S.playSeconds&&!S.medals.length&&!lands().job&&journeyTotal()===0&&S.sound"));
+  await open();await page.locator('#import').setInputFiles(backup);await click('accept');
+  assert(await page.evaluate("!!p&&!!S.rivers.job&&S.level[1]===1&&S.playSeconds>=3600"));
+  await open();await click('erase');await check();
+  await page.evaluate("localStorage.setItem(KEY,JSON.stringify({...S,count:42}))");
+  await click('eraseNow');
+  assert.equal((await state()).count,42);assert(await page.evaluate('blocked'));
+  assert.deepEqual(errors,[]);
+  console.log('Clear save OK. Cancel, Escape, export, denied write, reset, reload, import, stale window.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

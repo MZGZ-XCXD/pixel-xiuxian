@@ -102,6 +102,7 @@ function lifeGoal(){
  if(!p.trade)return '在白芦渡连续谋生可立业，已完成 '+p.job+' / '+(legacy(1)||spell(8)?3:6)+' 年。';
  return '功成可归山，也可继续问道。每世结算都将留下道痕。';
 }
+const views=['白芦丛里的渡船和木桥','临川城的长街与城楼','晚霞中的山巅巨剑','海堤上的观潮仪','灯下的契书摊','月色下的引魂船'];
 function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
@@ -113,7 +114,8 @@ function lifePage(){
  ${btn('home','返回宗门')}</div>
  ${roadEntry()}
  <div class="columns"><article>
- <div class="panorama">${scene(p.rank<5?0:p.rank>24?2:1)}<div><small>第 ${S.count+1} 世</small><h1>${rankName(p.rank)}</h1></div></div>
+ <div class="panorama"><img src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}"><div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
+ ${btn('place','','viewPlace',true,'放大查看'+D.regions[p.where]+'的风景')}</div>
  <div class="line"><b>修为　${p.exp} / ${t}</b><span>下一境 · ${rankName(Math.min(36,p.rank+1))}</span></div>
  <div class="bar"><i style="width:${cap(p.exp/t*100)}%"></i></div>
  <p>${major?'破境的基础成功率是 '+r.base+'%。服用'+pills[0]+'可以提高 '+pills[2]+' 个百分点。':'修为足够时，每年都会自动尝试突破小境界。当前成功率为 '+r.pct+'%。'}</p>
@@ -238,7 +240,15 @@ function overlay(){
  <h3>九境问道</h3><p>${D.realms.map(d=>d[0]).join(' → ')}。小境界每年自动尝试，大境界可服丹、静心后手动突破。斗法胜率受资质、功法数量、技能、师门和同行道侣影响。金丹开启长程云游，渡劫大圆满后，还要接下三道天雷才能飞升。你可以借助故人、师门与渡口的力量，也能动用历练所得、剩余寿元或灵草。归山后还可以转世，继续收集图鉴、成就和传承。</p>
  <p>随时返回宗门不会消耗寿元。离开前可在设置中导出备份。</p>`];
  case 'options':return ['设置与存档',`<h3>一山百世　v${D.version}</h3><p>${storageOK?'自动保存于当前浏览器。':'本地保存受限，请导出备份。'}网页和离线文件的存档可能相互独立。换设备或升级前请导出。</p><div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
+ ${btn('erase','清空存档','wide eraseBtn')}
  <h3>本版更新</h3>${D.news.map(line=>'<p>'+line+'</p>').join('')}<p>存档格式为 1。</p>${btn('help','修行指引','wide')}`];
+ case 'place':return [D.regions[p.where],`<img class="landscape" src="${PAINTINGS['region'+p.where]}" alt="${views[p.where]}">`];
+ case 'erase':return ['清空存档',`<div class="warning"><b>清空后无法撤销。</b>
+ <p>本浏览器里《一山百世》的当前存档将被清空，包括本世修行、宗门、传承、山河、图鉴、成就和历世记录。</p></div>
+ <p>你可以先导出备份。已经导出的文件和音效设置都会保留。</p>
+ ${btn('export','导出存档','wide')}
+ <label class="eraseCheck"><input id="eraseCheck" type="checkbox">我知道清空后无法撤销。</label>
+ <div class="row wide">${btn('options','取消')+btn('eraseNow','确认清空','eraseBtn',false)}</div>`];
  case 'confirm':return ['载入存档',`<p>备份共 ${staged.count} 世。载入将覆盖当前进度。</p>${btn('export','先备份当前')} ${btn('accept','确认载入','primary')}`];
  }
 }
@@ -300,10 +310,29 @@ function validate(s){
  }
  return s;
 }
+function writeSave(state){
+ if(blocked)return false;
+ const next=JSON.stringify(state);
+ if(stamp!==(localStorage.getItem(KEY)||'')){block();return false}
+ localStorage.setItem(KEY,next);stamp=next;
+ return true;
+}
 function save(){
- if(blocked||!storageOK)return;
- try{const next=JSON.stringify(S);if(stamp!==(localStorage.getItem(KEY)||'')){block();return}
- localStorage.setItem(KEY,next);stamp=next}catch{storageOK=false;toast('本地保存受限，请在设置中导出进度')}
+ if(!storageOK)return;
+ try{writeSave(S)}catch{storageOK=false;toast('本地保存受限，请在设置中导出进度')}
+}
+function eraseSave(){
+ if(panel!=='erase'||!$('eraseCheck')?.checked)return;
+ const next=fresh();next.sound=S.sound;
+ // 写入成功后再替换内存中的进度，其他窗口仍按原有的存档冲突规则处理。
+ try{if(!writeSave(next))return}
+ catch{toast('浏览器无法保存新进度，原存档已保留。');return}
+ S=next;p=null;staged=null;storageOK=true;lastInput=0;
+ idx=pathway=selectedBook=chapterId=sourceNo=0;hallTab=1;scribeId=-1;tab='roots';
+ focusYear=usePill=roadAid=false;
+ roadView='overview';routeTab=roadWay=routeIndex=0;routeStyle=1;
+ roadPhoto=routeMark=roadFlash='';
+ gotoMap();render(true);toast('存档已清空，可以重新开山了。');
 }
 function block(){blocked=true;root.innerHTML='<main class="scroll"><section class="frame"><h2>另一窗口已更新存档</h2><p>为避免覆盖，本页已暂停。刷新后继续。</p>'+btn('reload','刷新读取')+'</section></main>'}
 function render(reset=false){
@@ -403,6 +432,7 @@ function command(code){
   const a=document.createElement('a');a.download='一山百世-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return;
  }
  case 'import':$('import').click();return;
+ case 'eraseNow':eraseSave();return;
  case 'accept':S=staged;p=S.life;staged=null;collect();gotoMap();storageOK=true;toast('已载入存档');break;
  default:panel=a;
  }
@@ -413,7 +443,10 @@ root.addEventListener('click',e=>{
  else if(e.target.classList.contains('shade'))command('close');
 });
 root.addEventListener('input',e=>{if(e.target.id==='name'){S.draft.name=e.target.value;save()}});
-root.addEventListener('change',e=>{if(e.target.id==='region'){p.where=Number(e.target.value);save();render()}});
+root.addEventListener('change',e=>{
+ if(e.target.id==='eraseCheck')root.querySelector('[data-a="eraseNow"]').disabled=!e.target.checked;
+ if(e.target.id==='region'){p.where=Number(e.target.value);save();render()}
+});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel)command('close')});
 window.addEventListener('storage',e=>{if(e.key===KEY&&localStorage.getItem(KEY)!==stamp)block()});
 $('import').onchange=async e=>{

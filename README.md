@@ -1,8 +1,8 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.6.0
+原创像素修仙人生游戏 · v0.6.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.6.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.6.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
@@ -11,6 +11,10 @@
 ## 在手机上游玩
 
 建议直接用手机浏览器打开在线版。滑动山门地图或点两侧箭头查看各处建筑。竖屏时可在底部直接进入「传道」，在择命页点下方的「天赋」或「传承」跳到对应位置。修行中一边看生平，一边在下方选择年数并执行行程。打开弹窗后可以上下滑动查看全部内容。
+
+## 六地风物
+
+下山后在「安排行程」里切换地点，修行画面会随之变化。点击画面可以欣赏完整风景，浏览风景不消耗寿元。六地仍有各自的机缘，四处新增的地方收获每世各限一次。
 
 ## 天门借名
 
@@ -56,6 +60,8 @@
 
 ## 保存与离线
 
+想从头再来，可以在「设置与存档」里选择「清空存档」。先导出需要保留的进度，勾选确认框并点「确认清空」，就会回到初始山门。当前浏览器中这份存档的全部进度和游玩时间都会重置。音效偏好和已导出的备份文件会保留。
+
 下载 `pixel-xiuxian.html` 后，用近期版本的 Chrome 或 Edge 打开即可独立游玩。游戏不需要登录。进度保存在本机浏览器，宗门离线收益按本机时间累计，上限为 8 或 12 小时。
 
 在「设置与存档」手动导出 JSON 备份。网页与离线文件、不同浏览器、不同文件路径可能使用不同的保存位置，换版本前请导出，之后再导入。若浏览器禁止本地存储，请在关闭前手动备份。
@@ -71,7 +77,7 @@ node tools/build.cjs
 
 用 `node tools/replay.cjs 60 15 result.json` 复测从新档到结局的过程。第二个数字是每世结算多少分钟的放置产出，不计入操作时间，改成 0 可以测试全程主动采运。脚本使用固定种子直接调用游戏规则，统计动作次数。按每轮 8 秒、12 秒和 16 秒分别估算，其他操作时间见脚本末尾。这个模型没有计入停留、后台或离线等待，也无法替代真人实测。
 
-另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。
+另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。执行 `node tests/clear-save.cjs` 可在独立的临时浏览器中验证清空、取消、恢复备份、写入失败和多窗口冲突。
 
 源文件位于 `src/`，画面文件位于 `assets/`。构建生成网站入口 `index.html` 和独立文件 `dist/pixel-xiuxian.html`。前者配合源码和素材目录部署，后者内嵌全部样式、脚本和 WebP 图片。
 
