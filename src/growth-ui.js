@@ -76,7 +76,7 @@ const Hill=(()=>{
    }).join(''),'tiles')+btn('academy','去传道院安排其他差事','wide');
  }
  function relics(g){
-  return hint('在百宝阁花 3 点道痕，便能把一件装备交给后人。兵器、防具各留一件，每世可带两件下山。后人在原件上继续锻造，重新传下才会更新。')+
+  return hint('在百宝阁花 3 点道痕，便能把一件装备交给后人。兵器、防具各留一件，每世可带两件下山。后人带走的是副本。改造后要重新传世，才能更新库里的原件。')+
    grid(2,g.relics.map((o,j)=>o?box(line(Arts.forgeNames[o.kind],rr[o.quality]+'品 · '+Arts.mods[o.mod])+
     hint(G.series[o.kind%4]+'套 · 温养 '+o.lv+' 级，精炼 '+o.refined+' 级。')+
     btn('gWear:'+j,g.wear[j]?'下次带走 · 点击收起':'下次带走',g.wear[j]?'active':'')):box(['尚未留下兵器。','尚未留下防具。'][j])).join(''),'tiles')+
@@ -153,7 +153,7 @@ const Hill=(()=>{
    hint('难度每提高一档，敌人气血与攻击提高 25%。每层首次通关可领星髓，每五层有首领。天涯三妖各自每世可领一次。切换难度不能重复领奖。失败不受伤，不耗年岁，用掉的灵草不会退还。')+
    fight(0)+(n>1?row(btn('xrepeat',repeat?'收起旧层':'重战已过的楼层')):'')+
    (repeat&&n>1?'<div class="oldFloors">'+Array.from({length:n-1},(_,i)=>btn('xclimb:-'+(i+1),'第 '+(i+1)+' 层')).join('')+'</div>':'')+
-   '<h3>天涯三妖</h3>'+grid(3,G.bosses.map((_,i)=>fight(i+1)).join(''),'tiles');
+   '<h3 class="towerBosses">天涯三妖</h3>'+grid(3,G.bosses.map((_,i)=>fight(i+1)).join(''),'tiles');
  }
  function outcome(d){
   const {drop,turns,better,q}=G.reward(d);
@@ -168,5 +168,5 @@ const Hill=(()=>{
   if(op==='seal'&&G.temper())toast('镇妖印升到 '+G.get().seal+' 级了。');
   if(['keep','hone','align'].includes(op)&&G.treasure(op,i))toast({keep:'传世装备已入库，下一世可以带走。',hone:'精炼成功。',align:'改铸成功。'}[op]);
  }
- return {result,intro,open,command,summary,extras,feats,tower,outcome,extra,reset:()=>{mode=0;repeat=false}};
+ return {result,intro,open,command,summary,extras,feats,tower,outcome,extra,get tab(){return tabNo},reset:()=>{mode=0;repeat=false}};
 })();

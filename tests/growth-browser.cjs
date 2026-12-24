@@ -51,5 +51,6 @@ module.exports=async page=>{
  assert(await run("p.rank===0&&p.age===16&&p.arts.bag[0].heir&&p.arts.bag[0].refined===1&&Growth.boon('hp')===9"));
  await reload();await scan('new life');assert(await run("p.arts.bag.length===1&&S.count===1"));
  await page.setViewportSize(size);
+ await require('./growth-guide.cjs')(page);
  console.log('Growth OK. Upgrade, passive income, legacy, tower save, boss, record, rebirth and four viewports.');
 };

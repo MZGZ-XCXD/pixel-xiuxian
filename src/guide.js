@@ -8,11 +8,81 @@ const guide=(()=>{
  const remember=k=>add(S.tips??=[],k);
  const enabled=()=>!seen('*');
  const target=a=>'[data-a="'+a+'"]';
- function choose(a){
+ // 每页独立记录。带问号的下一步只移动高亮，不执行高亮处的操作。
+ const askButton=()=>btn('askGuide','问阿铃','askGuide');
+ function growthTip(a,step){
+  const ask=a==='ask',g=Growth.get(),has=s=>!!root.querySelector(s);
+  const follow=(k,t)=>['?'+k,t];
+  if(panel==='growth'){
+   switch(Hill.tab){
+    case 0:{
+     const select='.growthPaths .active';
+     if(step==='auto')return ['trainAuto',target('gAuto'),'给宗门留点家底',(g.auto?'已经开着啦！':'要我帮忙吗？')+'归山时只把超过 72 点的道痕投给主修。主修练满了我就停。'];
+     if(step==='pay'||a==='gFocus'){
+      const pay='.growUI [data-a^="gInvest:"].primary';
+      const need=Number(root.querySelector(pay)?.dataset.a.split(':')[1]);
+      const text=!need?'这门功课已经修满啦！换一门看看吧。':
+       need>S.res[2]?'攒够 8 点进度就能升一级。咱们还缺 '+(need-S.res[2])+' 点道痕，'+(S.level[3]?'祖师殿会慢慢攒，历练归山也能带回来。':'先去营造里修好祖师殿吧！'):
+       '这门功课再投 '+need+' 点道痕就能升一级！每花 1 点添 1 点进度，攒够 8 点就升级。下回入世就能用上啦！';
+      return ['trainPay',need?pay:select,'这一门怎么练？',text,...follow('auto','怎么自动投入？')];
+     }
+     if(a==='gSelect'&&has(target('gFocus')))return ['trainFocus',target('gFocus'),'想换一门主修？','点这里才算换好。以后飞升、试炼和山河历练攒下的进度，就记在新主修上。原来练的还在，放心吧！'];
+     if(ask||a==='gOpen'){
+      const chosen=root.querySelector(select+' b').textContent,main=Growth.names[g.focus];
+      const text=chosen===main?'八门都能练。咱们现在主修'+main+'，试炼赢来的进度会记在这一门。想换？点别的功课，再选「改为主修」就行啦！':
+       '你挑了'+chosen+'，主修还是'+main+'。道痕能直接投给'+chosen+'。想把试炼进度也算过来？点「改为主修」就好！';
+      return ['trainPath',select,'先挑一门功课',text,...follow('pay','道痕怎么花？')];
+     }
+     return;
+    }
+    case 1:{
+     const [vein,mine,array,tower]=g.build;
+     if(step==='power'||(a==='gBuild'&&tower))return ['trainPower',target('gMill:2'),'修炼塔能传功','我替你算过啦，传功一回要 2 份灵晶，能给主修添 '+(2+Math.floor(tower/3))+' 点进度。修炼塔升高了，还能多添几分！'];
+     if(step==='crystal'||(a==='gBuild'&&mine))return ['trainCrystal',target('gMill:1'),'攒材料炼灵晶','凑齐 6 份灵砂和 4 份玄铁，就能炼一炉灵晶。留几份给弟子，往后修炼塔传功也用得着。',...(tower?follow('power','怎么传功？'):[])];
+     if(step==='gather'||a==='gBuild'&&vein)return ['trainGather',target('gMill:0'),'等不及收成啦？','每十分钟收一轮，离山也照收。赶着用就花 4 份木材和 2 份青石，立刻再采一轮。',...(mine?follow('crystal','怎么炼灵晶？'):[])];
+     if(ask||a==='gOpen'){
+      const next=!vein?0:!mine?1:array<2?2:!tower?3:-1;
+      const tips=['先开灵脉采灵砂。攒够 4 份灵砂，再备好木材、青石和道痕，就能建玄铁矿啦！','灵脉已经出砂啦。建好玄铁矿，拿灵砂和玄铁一起炼灵晶。','把聚灵阵升到二级吧！下次入世修炼更快，还能接着建修炼塔。','聚灵阵已经够用了！建好修炼塔，就能用灵晶给主修传功。','四处都建好啦！看看库里缺什么，先扩建产得慢的那一处。'];
+      return ['trainSite',next<0?'.growUI .growthValues':!S.level[3]&&!vein?'.growUI [data-a="all"]':target('gBuild:'+next),'先建哪一处？',!S.level[3]&&!vein?'先到「营造」修好祖师殿，再回来开灵脉。我帮你看着山门！':tips[next<0?4:next],...(vein?follow('gather','怎么采集？'):[])];
+     }
+     return;
+    }
+    case 2:{
+     const worker='.growUI [data-a^="gWork:"]';
+     if(step==='teach')return ['trainTeach',g.work[0]>=0?target('gTeach:'+g.work[0]):'.growUI [data-a^="gTeach:"]','给弟子一份灵晶','一份灵晶能添 2 点学业。每攒够 5 点就能升一境，派出去采集时，带回来的材料也会更多。'];
+     if(!ask&&!['gOpen','gEnroll'].includes(a))return;
+     if(!has(worker))return ['trainEnroll','.growUI [data-a^="gEnroll:"]','挑个弟子帮忙吧','先收一位弟子，往后每过一世就能多收一位。想让谁去采矿？瞧瞧资质，资质高的能多背些回来！'];
+     if(g.work[0]>=0)return ['trainWork',target('gWork:'+(2*g.work[0])),'灵脉有人照看啦','看见「卸任」了吧？这位弟子已经在灵脉帮忙。要换人，直接在另一位弟子名下点「灵脉」就好。',...follow('teach','怎么教弟子？')];
+     return ['trainWork',worker,'给弟子安排差事',g.build[0]?'点「灵脉」就能派人采灵砂。每人只能领一份差事，调来这儿，原来的活儿就得换人啦！':'先去「扩建」开一条灵脉，再回来派弟子采灵砂。弟子境界越高，每轮带回来的越多。',...follow('teach','怎么教弟子？')];
+    }
+    case 3:{
+     if(!ask&&a!=='gOpen')return;
+     const wear='.growUI [data-a^="gWear:"]';
+     if(has(wear))return ['trainWear',wear,'下回带哪件？','点「下次带走」就装好了，想留在山上就点「收起」。带走的是副本，打磨后记得重新传世哦！'];
+     return ['trainVault',has(target('gForge'))?target('gForge'):'.growUI .tiles .xcard:first-child','给后人留件宝贝','下山后去百宝阁，花 3 点道痕就能把一件装备留给后人。兵器和防具各能留一件，凑成同一套还有额外好处！'];
+    }
+    case 4:if(ask||a==='gOpen')return ['trainRecord','.growUI .growthHero .xline','哪一招最厉害？','我记下了你一招打出的最高伤害，演武场切磋不算。登塔后，还能来查每层的最快纪录！'];
+   }
+   return;
+  }
+  if(Adventure.view==='forge'){
+   const gear=has('[data-a^="xkeep:"]');
+   if(step==='keep'||a==='xhone'||a==='xalign')return ['forgeKeep','[data-a^="xkeep:"]','舍不得这件？','花 3 点道痕就能传给后人。兵器和防具各留一件。要是写着「替换传世」，可得看清会换掉哪一件呀！'];
+   if(step==='gear'||a==='xmake'&&gear)return ['forgeGear','[data-a^="xhone:"]','再磨一磨吧！','精炼一次，兵器多 5 点攻击，防具多 5 点防御。旁边的「改铸」能换套系，穿齐同一套才有额外好处。',...follow('keep','怎么传世？')];
+   if(ask||a==='xforge')return ['forgeStart',gear?'.inventory [data-a="gOpen:3"]':target('xmake:0'),'百宝阁',gear?'传世库在这里！想给后人留件好东西，先看看下面的装备，挑一件来精炼或改铸吧。':'咱们先打把兵器吧！要用 2 份精铁。手里缺铁，就拿 3 两银子买一份。打好后，还能把它留给后人。',...(gear?follow('gear','怎么改装备？'):[])];
+  }
+  if(Adventure.view==='tower'){
+   if(step==='bosses')return ['towerBoss','.towerBosses','天涯三妖','这三位可得你亲自出招！每只妖每世能领一次奖励。打不过就下回再来，输了不耗年岁，用过的灵草可拿不回来。'];
+   if(step==='seal'||a==='xsettle'&&g.stores[3]>=Growth.sealPrice())return ['towerSeal',target('xseal'),'星髓怎么用？','把星髓嵌进镇妖印，登塔和打天涯三妖时，你就能打得更疼，挨打也轻些。这枚印能传给后人哦！',...follow('bosses','天涯三妖呢？')];
+   if(step==='floor')return ['towerFloor','.inventory [data-a^="xclimb:-"]','先试这一层','每五层有位首领，得自己出招。每层只有头一回打赢能领奖，换个难度再来，也只能刷新纪录。',...follow('seal','星髓怎么用？')];
+   if(ask||a==='xtower')return ['towerMode','.difficulty .active','通天塔怎么闯？','先挑难度吧！「寻常」最稳当，越往右对手越厉害，赢了给的星髓也越多。打到哪一层，转世后还能接着爬。',...follow('floor','看看对手')];
+  }
+ }
+ function choose(a,step){
   const review=a==='review';
   if(panel){
    switch(panel){
-    case 'growth':return ['hill','.growthSwitch .active','宗门修习','道痕可别全花光啦！选好主修，往后飞升、比试赢来的心得就记在这门功课上。下回下山，你试试第一剑有多重！'];
+    case 'growth':return growthTip(a,step);
     case 'all':return ['buildings','.modal [data-a="site:0"]','营造','山门每升一级，下山就能多带一项传承。先看看要花多少木材、青石和道痕，别把家底全掏空啦！'];
     case 'supply':return ['income','.supply .line','宗门产出','三坊修好后，木材、青石和道痕自己就会进库。你下线也能攒，山门升到二级最多能攒十二小时。'];
     case 'book':return ['book','.book .tabs .active','图鉴','我把你见过的东西分门别类记下啦。换一栏翻翻，就知道还有哪些没见过了。'];
@@ -22,7 +92,12 @@ const guide=(()=>{
     case 'break':return ['preparation',target('pill'),'破境准备','先看一眼胜算！有丹药就能选服丹，也可以花一年静心。看看还有多少寿元，再决定要不要闯。'];
     case 'social':return ['social','.social .cap','尘缘','想见老朋友，就在这里拜访。情分到了四点，可以陪对方了却心愿。满五点还得办完心愿，才能结为道侣哦。'];
     case 'retire':return ['retire',target('finish'),'归隐','归隐会结束这一世。只想回山看看？点继续修行，再选返回宗门就好。可别手快呀！'];
-    case 'end':return ['end',target('return'),'这一世结束了','回来就好！宗门、道痕和已经解开的成就都还在。下回换副灵根，咱们再试一次。'];
+    case 'end':
+     if(S.end?.growth){
+      if(step==='returnTrain')return ['trainBack',target('gobackTrain'),'带着道痕回山','点「回山修习」就能去选主修、花道痕。先回宗门也行，东西我都收好啦！','gobackTrain','回山修习'];
+      return ['trainGain','.growthResult .growthValues','这趟没白跑！','瞧，箭头右边是下次入世的加成。每过一世，气血就会多一点。就算没能飞升，咱们的功夫也没白费！','?returnTrain','去哪儿修习？'];
+     }
+     return ['end',target('return'),'这一世结束了','回来就好！宗门、道痕和已经解开的成就都还在。下回换副灵根，咱们再试一次。'];
     case 'site':if(idx>=4&&idx<=6)return ['school','.site .cap','学馆传承','先修好学馆，再花道痕参悟。下回择命时就能带走啦！同一座学馆一次只能带一项。'];
     return;
     default:return;
@@ -37,12 +112,14 @@ const guide=(()=>{
   }
   if(page==='life'&&Adventure.view){
    const v=Adventure.view;
-   return ['menu'+v,'.barTabs .active',{tower:'通天塔',study:'功法招式',forge:'百宝阁',clans:'江湖',train:'演武场'}[v],
-    {tower:'打到哪一层，我都会帮你记着！星髓先拿去强化镇妖印。碰上首领可得自己出招哦。',study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',forge:'先拿两份精铁打一把剑吧！有了趁手的兵器，还能温养、换词缀呢。',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
+   if(v==='tower'||v==='forge')return growthTip(a,step);
+   return ['menu'+v,'.barTabs .active',{study:'功法招式',clans:'江湖',train:'演武场'}[v],
+    {study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
   }
   if(page==='map'){
    if(a==='boot'&&!review&&(p||S.count||S.draft||S.level.slice(1,4).some(Boolean)))return;
    if(root.querySelector(target('site:7')))return ['welcome',target('site:7'),'修复三坊','山路绕晕了吧？我是小师妹阿铃，钥匙在我这儿！先修好三坊，你下山后也有人砍柴、采石、攒道痕。','site:7','看看三坊'];
+   if((a==='home'||a==='return')&&!p?.duel&&seen('depart')&&!seen('trainPath')&&S.res[2]>0)return ['trainEntry','.growthEntry','道痕有用处啦','攒下的道痕能换成下回入世的本事。点这里就能挑一门来练，还能扩建宗门、给弟子安排差事。','gOpen:0','看看修习'];
    if(a==='build'||review||a==='home'||a==='return')return ['depart',target('depart'),p?'续写此生':'下山入世',p?'回来歇歇脚也好！想接着修行，就点这里。这一世还没结束呢。':'行囊收好啦！从这儿下山，每一世都从十六岁开始。先去挑个喜欢的命格吧。','depart',p?'继续修行':'去择命'];
    return;
   }
@@ -122,12 +199,14 @@ const guide=(()=>{
   for(const n of root.children)n.inert=n.classList.contains('game')&&!!panel;
   save();
   if(act==='stop')toast('已暂停引导。想找阿铃，可以在设置里再叫她。');
-  if(go&&!blocked)command(go);
+  if(go.startsWith('?'))draw('ask',go.slice(1));
+  else if(go&&!blocked)command(go);
  }
- function draw(a){
-  if(blocked||active()||!enabled()||a==='accept')return;
-  const tip=choose(a);
-  if(!tip||seen(tip[0]))return;
+ function draw(a,step=''){
+  const manual=a==='ask';
+  if(blocked||active()||!manual&&!enabled()||a==='accept')return;
+  const tip=choose(a,step);
+  if(!tip||!manual&&seen(tip[0]))return;
   const [key,selector,title,text,go='',label='知道啦']=tip;
   const node=root.querySelector(selector);
   if(!node?.getClientRects().length)return;
@@ -140,7 +219,7 @@ const guide=(()=>{
     ${Gallery.tile('guideArt',0,'小师妹阿铃')}
     <div class="guideDialogue"><div class="guideCap"><b>小师妹 · 阿铃</b><button data-guide="close" aria-label="关闭这条引导">×</button></div>
     <h3 id="tourHeading">${title}</h3><p id="guideText">${text}</p></div>
-    <div class="guideActions"><button data-guide="stop">暂停引导</button>
+    <div class="guideActions"><button data-guide="${manual||go.startsWith('?')?'close':'stop'}">${manual||go.startsWith('?')?'我自己试试':'暂停引导'}</button>
     <button class="primary" data-guide="go">${label} ›</button></div>
    </div>`;
   el.addEventListener('click',e=>{
@@ -168,7 +247,9 @@ const guide=(()=>{
   if(scroll){
    const m=scroll.getBoundingClientRect(),t=target.getBoundingClientRect();
    const dock=scroll.querySelector('.draftDock,.planDock');
-   const top=Math.max(limits.top,m.top,scroll.matches('main')?root.querySelector('.inner header')?.getBoundingClientRect().bottom||0:0);
+   const tabs=scroll.querySelector('.growthSwitch');
+   const sticky=tabs&&getComputedStyle(tabs).position==='sticky'?tabs.getBoundingClientRect().bottom:0;
+   const top=Math.max(limits.top,m.top,sticky,scroll.matches('main')?root.querySelector('.inner header')?.getBoundingClientRect().bottom||0:0);
    const bottom=Math.min(limits.bottom,m.bottom,dock&&!dock.contains(target)?dock.getBoundingClientRect().top:m.bottom);
    if((t.top<top+4||t.bottom>bottom-4||innerHeight<=500||Math.min(t.top-limits.top,limits.bottom-t.bottom)>190)&&!(dock?.contains(target)&&['fixed','sticky'].includes(getComputedStyle(dock).position))){
     const y=innerHeight<=500?top+12:top+Math.max(10,(Math.max(bottom,top+120)-top-t.height)*.34);
@@ -178,7 +259,7 @@ const guide=(()=>{
   const t=target.getBoundingClientRect(),pad=4;
   const x=Math.max(2,t.left-pad),y=Math.max(2,t.top-pad),right=Math.min(innerWidth-2,t.right+pad),bottom=Math.min(innerHeight-2,t.bottom+pad);
   Object.assign(spot.style,{left:x+'px',top:y+'px',width:Math.max(1,right-x)+'px',height:Math.max(1,bottom-y)+'px'});
-  const fit=(v,min,max)=>Math.max(min,Math.min(max,v)),gap=16;
+  const fit=(v,min,max)=>Math.max(min,Math.min(max,v)),gap=innerHeight<360?10:16;
   card.style.width='';card.style.maxHeight='';
   let w=card.offsetWidth,h=card.offsetHeight;
   const above=y-limits.top-gap,below=limits.bottom-bottom-gap;
@@ -205,5 +286,5 @@ const guide=(()=>{
  document.addEventListener('load',e=>{if(active()&&e.target.tagName==='IMG')resize()},true);
  window.visualViewport?.addEventListener('resize',resize);
  document.fonts?.ready.then(resize);
- return {active,enabled,draw,settings,toggle,skip:()=>finish('close')};
+ return {active,enabled,draw,settings,toggle,askButton,skip:()=>finish('close')};
 })();

@@ -259,6 +259,11 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
+ <h3>下一世能留下什么？</h3><p>每过一世，下次下山的气血就会增加。归山时看看前后两栏，再点「回山修习」。八门功课里选一门主修，试炼取胜、飞升和山河历练都能帮你攒进度。每点道痕可以换一点进度，攒够八点升一级。开启自动投入后，归山时只会用掉超过 72 点的那部分道痕。</p>
+ <p>在「宗门修习」里点「扩建」，先开灵脉，再建玄铁矿。把弟子派去帮忙，就能多采些灵砂和玄铁。用这两样炼出灵晶，可以培养弟子，也能在修炼塔传功。</p>
+ <p>下山后到百宝阁，花 3 点道痕把一件装备留给后人。兵器和防具各能留一件。在「宗门修习」里点「传世」，就能选下回要带的装备。</p>
+ <h3>通天塔能反复领奖吗？</h3><p>每层只在第一次打赢时发奖。塔外的天涯三妖每世各能领一次奖励。星髓用来强化镇妖印，只在这两种挑战里生效。打开「宗门修习」里的「战绩」，能看各层和各档难度的最快纪录。</p>
+ <p>在宗门修习、百宝阁和通天塔里点「问阿铃」，她就会指给你看。即使暂停了引导，也能单独问她。</p>
  <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。在河道上点相邻的地方，先到渔村，再去沉船遗址接人。回到白芦渡记得点「上岸交付」。每座地图都有自己的规矩。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，天赋和功法另算。改变地点或行动会中断连续修行。</p>
  <h3>来日有约</h3><p>打开「尘缘」，可以查看你几岁时有机会遇见故人。相识后，多去拜访就能加深情分。24～28 岁可以回白芦渡放灯。三十岁时，你要决定守桥还是拜师。若还没入门，四十岁、五十岁仍有机会。三十一岁起可以归隐。</p>
@@ -298,7 +303,7 @@ function validate(s){
  const record=e=>(!e.route||Array.isArray(e.route)&&e.route.every(w=>typeof w==='string'))&&num(e.age,1600)&&num(e.rank,36)&&num(e.no)&&num(e.face,1)&&num(e.dao,10)&&num(e.school,5,-1)&&valid(e.spouse,5)&&valid(e.medals,20,1)&&notes(e.notes);
  for(const x of [s.life,s.draft])if(x?.gift!=null)assert(num(x.gift,11)&&s.rivers?.maps?.[x.gift]?.relic>0);
  assert((s.playSeconds==null||num(s.playSeconds,1e10))&&verifyLands(s)&&(!s.life||s.life.curve==null||[8,16,24].includes(s.life.curve)));
- assert(s.tips==null||Array.isArray(s.tips)&&s.tips.length<=100&&s.tips.every(k=>typeof k==='string'&&/^(?:[A-Za-z0-9]{1,32}|[*])$/.test(k)));
+ assert(s.tips==null||Array.isArray(s.tips)&&s.tips.length<=180&&s.tips.every(k=>typeof k==='string'&&/^(?:[A-Za-z0-9]{1,32}|[*])$/.test(k)));
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
@@ -385,7 +390,7 @@ function render(reset=false){
  let forced=['end','event'].includes(panel),modal='';
  if(panel){
   const [title,body]=overlay();
-  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`;
+  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${panel==='growth'?guide.askButton():''}${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`;
  }
  const prev=root.querySelector('.land'),pan=prev&&prev.scrollWidth>prev.clientWidth?prev.scrollLeft:null;
  const samePanel=panel&&root.querySelector('.modal')?.classList.contains(panel);
@@ -421,6 +426,7 @@ function command(code){
  $('toast').classList.remove('up');
  let [a,v]=code.split(':'),i=Number(v),reset=false;
  collect();
+ if(a==='askGuide'){guide.draw('ask');return}
  if(/^g[A-Z]/.test(a)){Hill.command(a,i);return}
  if(/^[xz]/.test(a)){Adventure.command(a,i);return}
  if(['home','accept','depart','erase','return','hall'].includes(a)||/^r[A-Z]/.test(a))Adventure.reset();

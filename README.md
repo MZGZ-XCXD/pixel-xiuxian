@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.19.1
+原创像素修仙人生游戏 · v0.19.2
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 阿铃教你修习
+
+修好三坊后点「宗门修习」。阿铃会指给你看主修在哪里，想细问可以点「道痕怎么花？」。扩建、弟子、传世、战绩各有自己的提示。下山后打开百宝阁或通天塔，还能问她怎么精炼装备、留下传世兵器、挑选难度和使用星髓。
+
+每条提示平时只出现一次。想再听当前这一页，在页内点「问阿铃」。即使在设置里暂停了引导也能问，不会重置别处的进度。想从头再听，去设置点「重看引导」。修习进度差几分时，按按钮上写的数量投入道痕即可补足。
 
 ## 百世登塔
 

@@ -30,7 +30,7 @@ const Adventure=(()=>{
  function menu(){
   const a=A.sheet(),stats=A.stats(),lib=A.selected(),f=A.family(a.main);
   let body=grid(['study','forge','clans','train','tower'].map((t,i)=>action(t,['功法招式','百宝阁','江湖','演武场','通天塔'][i],true,active(view===t))).join(''),5,'barTabs')+
-   row(action('back','‹ 回去修行')+tag('银两 '+p.money)+tag('精铁 '+a.iron)+tag('本世胜场 '+a.wins));
+   row(action('back','‹ 回去修行')+(['tower','forge'].includes(view)?guide.askButton():'')+tag('银两 '+p.money)+tag('精铁 '+a.iron)+tag('本世胜场 '+a.wins));
   if(view==='tower'){body+=Hill.tower()}
   else if(view==='study'){
    body+=picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);

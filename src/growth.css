@@ -1,5 +1,9 @@
 .modal.growth{width:min(94vw,794px)}
 .growth .inside{padding-top:0}
+.cap .askGuide{margin-left:auto}
+.modal .askGuide,.inventory .askGuide{min-height:42px;padding:.32em .72em;color:#a6efd9;border-color:#588e82;background:#103630;white-space:nowrap}
+.askGuide:before{content:'?';display:inline-block;font-weight:bold;margin-right:.32em;color:#f3d997}
+@media(max-width:360px){.modal .askGuide{padding-inline:.45em}.cap .askGuide:before{display:none}}
 .growUI{display:grid;gap:.7em;grid-template-columns:minmax(0,1fr)}
 .growUI .growthSwitch{position:sticky;top:0;z-index:1;background:#122e33;box-shadow:0 3px 0 #88714e;padding:.7em 0}
 .growthHero,.heritage{background:radial-gradient(ellipse at 98% 0%,#42544077,transparent 62%),linear-gradient(115deg,#173c41,#10272d);border:1px solid #c5a573;border-radius:5px}

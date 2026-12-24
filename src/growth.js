@@ -29,8 +29,8 @@ const Growth=(()=>{
   g.xp[i]+=n;return n;
  }
  function train(i,amount){
-  if(!names[i]||![1,8,40,480].includes(amount))return 0;
-  const g=get();return invest(g,i,amount===480?480:amount===8?8-g.xp[i]%8:amount);
+  if(!Number.isInteger(i)||!names[i]||!Number.isSafeInteger(amount)||amount<1||amount>480)return 0;
+  return invest(get(),i,amount);
  }
  function grant(x){
   const g=get();let i=g.focus;

@@ -35,6 +35,15 @@ runCase('投入不可超支，主修满后溢出到下一门，已下山的属�
  Growth.grant(442);assert.equal(g.xp[3],480);assert.equal(g.xp[4],2);
  const old=g.stores[3];g.xp.fill(480);Growth.grant(7);assert.equal(g.stores[3],old+7);
 });
+runCase('道痕按按钮标出的数量扣除，零头可以补齐或另投整笔',({g})=>{
+ S.res[2]=15;g.xp[3]=1;
+ assert.equal(Growth.train(3,7),7);assert.equal(S.res[2],8);assert.equal(g.xp[3],8);
+ g.xp[3]=9;assert.equal(Growth.train(3,8),8);assert.equal(g.xp[3],17);assert.equal(S.res[2],0);
+ S.res[2]=400;assert.equal(Growth.train(3,243),243);assert.equal(S.res[2],157);
+ for(const invalid of [0,-1,1.5,NaN,Infinity,481,undefined,'1'])assert.equal(Growth.train(3,invalid),0);
+ assert.equal(Growth.train(3,158),0);assert.equal(g.xp[3],260);assert.equal(S.res[2],157);
+ g.xp[3]=477;assert.equal(Growth.train(3,3),3);assert.equal(S.res[2],154);assert.equal(Growth.skill(3),60);
+});
 runCase('八门修习分别作用于气血、行程、破境、招式、品质、银两与寿元',({g,start})=>{
  g.xp.fill(160);start();const h=Arts.stats();
  assert.equal(h.hp,875);assert.equal(h.mp,252);assert.equal(h.atk,146);assert.equal(h.magic,157);
