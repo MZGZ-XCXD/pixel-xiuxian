@@ -1,14 +1,16 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.19.0
+原创像素修仙人生游戏 · v0.19.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
 
 ## 百世登塔
+
+v0.19.1 修复慢速网络下战斗计时器提前启动的问题。v0.19.0 的玩法、数值和存档全部保留。
 
 修好三坊后，在山门旁点「宗门修习」。下山时在修行页也能找到它。归山时列出基础属性的变化、试炼战绩和修习收获。每世基础气血都会增长，攻击和法强按累计世数的平方根增长。旧档沿用既有世数，新一世下山时生效。
 

@@ -11,6 +11,15 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('node:url'),path=
  page.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,130))});
  const start=async(file='index.html')=>{await page.goto(file.startsWith("https:")?file:pathToFileURL(path.resolve(file)).href,{waitUntil:"load",timeout:100000})};
 const src=process.argv[2]||'dist/pixel-xiuxian.html';
+if(!process.argv[2]){
+ let delayed=0;
+ await page.route(/\/src\/ui\.js\?v=/,async route=>{
+  delayed++;await page.waitForTimeout(1250);await route.continue();
+ },{times:1});
+ await start();assert.equal(delayed,1);assert.deepEqual(errors,[]);
+ assert(await evaluate("!!root.querySelector('[data-a=depart]')"));
+ console.log('Slow start OK. UI script delayed by 1250ms.');
+}
 if(!src.startsWith('https'))await ctx.setOffline(true);await start(src);
 await require('./settings.cjs')(page);
 await page.setViewportSize({width:320,height:568});

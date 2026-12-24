@@ -549,6 +549,8 @@ function tick(){
  }
 }
 setInterval(tick,5000);
+// 界面和存档都初始化以后再推进自动战斗与守城。
+setInterval(Adventure.tick,220);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 
 

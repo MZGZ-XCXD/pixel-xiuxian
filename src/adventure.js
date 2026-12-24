@@ -303,7 +303,7 @@ const Adventure=(()=>{
   save();render(top);guide.draw(a);
   if(confirmExit)root.querySelector('.riskBox')?.scrollIntoView({block:'nearest'});
  }
- setInterval(()=>{
+ function tick(){
   if(blocked||document.hidden||panel||Gallery.active()||guide.active()||!['life','river'].includes(page)||Date.now()-lastTick<820)return;
   const d=p?.duel;
   if(d){
@@ -316,6 +316,6 @@ const Adventure=(()=>{
    const q=activeRoad();if(q?.i!==8||!q.board?.running||!W.play(q,'tick'))return;
   }
   lastTick=Date.now();save();render(d?!!d.result:!!activeRoad()?.phase);guide.draw('tick');
- },220);
- return {dock,menu,duel,field,command,reset,get view(){return view}};
+ }
+ return {dock,menu,duel,field,command,reset,tick,get view(){return view}};
 })();

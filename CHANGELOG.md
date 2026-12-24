@@ -2,6 +2,14 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0191"></a>
+
+## 2026-12-24 · 一山百世 v0.19.1 · 入山更稳
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.1/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.1)
+
+- 先完成界面和存档初始化，再启动自动出招与守城。修复网络较慢时加载期间的报错。百世登塔的玩法、数值和存档保持不变。关联 [PX-024](问题日志.md#px024)。
+
 <a id="v0190"></a>
 
 ## 2026-12-24 · 一山百世 v0.19.0 · 百世登塔
