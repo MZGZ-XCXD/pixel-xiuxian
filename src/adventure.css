@@ -100,3 +100,12 @@
  .field .mapNet .water{min-height:58px}
 }
 @media(max-width:365px){.xp .hotkeys{grid-template-columns:repeat(3,minmax(0,1fr))}.practice small{display:none}}
+.letters,.wanderStudy,.schoolRules{margin-block:.75em}
+.letters .xline+.xline{margin-top:.5em;padding-top:.48em;border-top:1px solid var(--rule)}
+.letters .xline>span{display:flex;align-items:center;gap:.5em}
+.roamPlaces{font-size:.94em;line-height:1.5;margin:.68em 0}
+.roamPlaces span{padding:.35em .5em;text-align:center;background:#081f26;border-radius:4px}
+.roamPlaces .travelled{color:#9ee2bf}
+.roamSkills button:disabled{opacity:.84}
+.roamSkills button:disabled small{opacity:1}
+@media(max-width:520px){.roamPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}.xp .roamSkills{grid-template-columns:1fr}.xp .roamSkills button{padding:.62em}}

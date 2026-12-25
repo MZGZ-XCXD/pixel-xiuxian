@@ -23,14 +23,41 @@ const Adventure=(()=>{
  const num=(x)=>x>0?'+'+x:String(x);
 
  const statList=h=>grid([['气血',h.hp],['灵力',h.mp],['攻击',h.atk],['法强',h.magic],['防御',h.def],['灵抗',h.res],['身法',h.speed],['神识',h.mind],['暴击',h.crit+'%'],['会心',h.force+'%']].map(([name,v])=>'<div><small>'+name+'</small><b>'+v+'</b></div>').join(''),5,'attributes');
+ function clanHint(a){
+  if(a.feud)return '追兵已至';
+  if(!Wander.solo())return '门派声望';
+  const n=Wander.invites().length,h=Wander.points(Wander.data());
+  return n?n+' 封拜师帖':h?h+' 点心得':p.rank>=9?'拜师 · 悟道':p.age>=31?'登门拜师':'门派声望';
+ }
+ function invitationList(){
+  const letters=Wander.invites();
+  if(!letters.length)return '';
+  return card(line('送到手中的拜师帖',letters.length+' 封')+
+   letters.map(k=>line(D.schools[k][0],Wander.hostile(k)?'先了结恩怨':btn('applySchool:'+k,'查看请帖','primary'))).join('')+
+   tip('收到请帖就能免去声望要求。只要还没拜师，信就留在这里。'),'letters active');
+ }
+ function roaming(){
+  const w=Wander.data(),left=Wander.points(w);
+  const bonus=['云游每年多得 1 点基础修为。','突破大境界的胜算提高 3 个百分点。','斗法时招式伤害提高 8%。'];
+  return card(line('散修悟道','可用心得 '+left+' 点')+
+   tip('在一地累计云游三年可得 1 点心得，每地一次。每花 1 点练一层，每门最多两层。拜师后这些本事就不再生效。')+
+   grid(D.regions.map((name,k)=>'<span class="'+(w.years[k]===3?'travelled':'')+'">'+name+' '+(w.years[k]===3?'✓':w.years[k]+'/3')+'</span>').join(''),3,'roamPlaces')+
+   grid(Wander.paths.map((name,k)=>action('wild:'+k,small(name+' '+w.skill[k]+'/2',bonus[k]),left>0&&w.skill[k]<2)).join(''),3,'roamSkills'),'wanderStudy');
+ }
+ function schoolButton(k){
+  if(!Wander.solo())return '';
+  const reason=Wander.reason(k),invited=Wander.invites().includes(k);
+  return (reason?tip(reason):tip('师门差事是在'+D.schools[k][2]+'三年。'))+
+   btn('applySchool:'+k,invited?'查看拜师帖':'申请拜师','wide'+(reason?'':' primary'),!reason);
+ }
  function dock(){
   const a=A.sheet();
-  return grid([['study','功法招式','配招 · '+a.bar.length+'/6'],['forge','百宝阁','精铁 '+a.iron],['clans','江湖',a.feud?'追兵已至':'门派声望'],['train','演武场','试招切磋']].map(([k,t,l])=>action(k,small(t,l))).join(''),4,'practice');
+  return grid([['study','功法招式','配招 · '+a.bar.length+'/6'],['forge','百宝阁','精铁 '+a.iron],['clans','江湖',clanHint(a)],['train','演武场','试招切磋']].map(([k,t,l])=>action(k,small(t,l))).join(''),4,'practice');
  }
  function menu(){
   const a=A.sheet(),stats=A.stats(),lib=A.selected(),f=A.family(a.main);
   let body=grid(['study','forge','clans','train','tower'].map((t,i)=>action(t,['功法招式','百宝阁','江湖','演武场','通天塔'][i],true,active(view===t))).join(''),5,'barTabs')+
-   row(action('back','‹ 回去修行')+(['tower','forge'].includes(view)?guide.askButton():'')+tag('银两 '+p.money)+tag('精铁 '+a.iron)+tag('本世胜场 '+a.wins));
+   row(action('back','‹ 回去修行')+(['tower','forge','clans'].includes(view)?guide.askButton():'')+tag('银两 '+p.money)+tag('精铁 '+a.iron)+tag('本世胜场 '+a.wins));
   if(view==='tower'){body+=Hill.tower()}
   else if(view==='study'){
    body+=picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);
@@ -59,12 +86,19 @@ const Adventure=(()=>{
      row(have?action('equip:'+k,now?'已装备':'携带',!now)+action('bind:'+k,'认主 · 2 铁',a.polish[k]<3&&a.iron>=2):action('cast:'+k,'炼制 · '+(3+k)+' 铁 · 需胜 '+Math.max(0,k-2)+' 场',a.iron>=3+k&&a.wins>=k-2)),active(now))
    }).join(''),2,'tiles');
   }else if(view==='clans'){
-   body+=picture('land6_0',tag('宗门战功 '+a.merit)+'<h2>'+(a.feud?'追杀令 · '+D.schools[a.enemy][0]:'江湖往来')+'</h2>声望随本世结算。下一世可以另择师门。');
+   body+=picture('land6_0',tag('宗门战功 '+a.merit)+'<h2>'+(a.feud?'追杀令 · '+D.schools[a.enemy][0]:'江湖往来')+'</h2>声望只在本世有效。下一世可以另择师门。');
    if(a.feud)body+=card('追兵会在你满 '+(Math.floor(p.age/11)*11+11)+' 岁时上门。反击得一点道痕，守山得三点，落败只需养伤一年。'+row(main('hunt','截住追兵')+action('siege','守卫山门',a.feud>=2)+action('peace','和解 · 4 两',p.money>=4)+action('yield','撤出争地 · 最多损失 3 修为')),'riskBox');
+   if(Wander.solo()){
+    body+=invitationList();
+    if(Wander.eligible())body+=roaming();
+    body+=card(line('登门拜师',p.age<31?'满 31 岁可申请':'本世可拜一派')+
+     tip('进入炼气期，修为达到 18 点后，凭 2 点声望或一封拜师帖就能入门。结丹以后再突破大境界，还有机会收到请帖。')+
+     (!S.medals.includes(8)?tip('想拿「自证其道」？先以散修身份结丹，再决定是否拜师。'):!S.medals.includes(3)?tip('你已达成「自证其道」。再完成「师门三载」，往后转世就有机会抽到混元灵根。'):''),'schoolRules');
+   }
    body+=tip('登门拜访可增加一点声望。声望到三点后能领一次门派谢礼。拦下征粮队可救下村民并得五两银子，但会招来追兵。每派限一次。');
    body+=grid(D.schools.map(([name,type],k)=>!openItem('schools',k,p.ach)?card('尚未结识 · '+condition('schools',k)):card(line(name,type+' · 声望 '+num(a.rep[k]))+
     '<p>'+(a.rep[k]>=3?A.titles[k]:a.rep[k]<0?'门人见你时总会按住刀柄。':'尚能登门拜访。')+'</p>'+
-    row(action('visit:'+k,'拜访 · 2 两',p.money>=2&&a.rep[k]<8)+action('patron:'+k,p.done.includes('patron'+k)?'已领谢礼':'收下谢礼',a.rep[k]>=3&&!p.done.includes('patron'+k))+action('rival:'+k,'拦粮结仇',p.school!==k&&!a.feud&&!p.done.includes('rival'+k))))).join(''),2,'tiles');
+    row(action('visit:'+k,'拜访 · 2 两',p.money>=2&&a.rep[k]<8)+action('patron:'+k,p.done.includes('patron'+k)?'已领谢礼':'收下谢礼',a.rep[k]>=3&&!p.done.includes('patron'+k))+action('rival:'+k,'拦粮结仇',p.school!==k&&!a.feud&&!p.done.includes('rival'+k)))+schoolButton(k))).join(''),2,'tiles');
    body+='<h3>携手同行</h3>'+row(p.spouse.filter(alive).map(k=>action('ally:'+k,D.friends[k][0],true,active(k===a.ally))).join('')||'结为道侣后可选一人参战，独行也能过关。');
   }else{
    body+=picture('duel',tag('演武场')+'<h2>木人试剑</h2>切磋不耗年岁，不会受伤，也不发放奖励。')+statList(stats)+
@@ -287,7 +321,10 @@ const Adventure=(()=>{
    }
   }else if(!p.events.length&&page==='life'){
    const t=A.sheet();
-   if(['study','forge','clans','train','tower','back'].includes(op)){reset();if(op!=='back')view=op;top=true}
+   if(['study','forge','clans','train','tower','back'].includes(op)){reset();if(op!=='back')view=op;if(op==='clans')Wander.offer();top=true}
+   else if(op==='wild'&&view==='clans'){
+    if(Wander.learn(i))toast('「'+Wander.paths[i]+'」已练到第 '+Wander.skill(i)+' 层。');
+   }
    else if(['keep','hone','align','mode','climb','repeat','seal'].includes(op))Hill.extra(op,i);
    else if(op==='practice')A.start(9);
    else if(['main','sub'].includes(op))A.setManual(i,op==='main');

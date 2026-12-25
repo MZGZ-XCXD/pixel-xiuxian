@@ -220,7 +220,7 @@ const Arts=(()=>{
   const factor=(1+(hasBook(2)&&d.round%3===0?.5:0)+(weak?.42:0)+(d.id===12||d.id===14?d.bonus*.07:0)+(a.main>=0?.04*mastery:0))*
    (crit?h.force/100:1)*(magic&&hasBook(10)?1.15:1)*(magic&&[3,6,8].includes(p.root)?1.12:1);
   const {weapon}=Growth.equipInfo(a),boost=(weapon>=4&&d.round===1?1.18:1)*(weapon===5&&d.armor?1.2:1)*(magic&&d.round===1?1+.04*Math.floor(Growth.level(4)/5):1);
-  const raw=boost*(d.tower?Growth.damageFactor(d,magic,k,weak):1)*(magic?h.magic:h.atk)*ratio*factor*100/(100+def)*(t.n>=3&&t.finisher===k?1.2:1)*([7,8].includes(k)&&d.charm===1?1.2:1);
+  const raw=boost*(1+.08*Wander.skill(2))*(d.tower?Growth.damageFactor(d,magic,k,weak):1)*(magic?h.magic:h.atk)*ratio*factor*100/(100+def)*(t.n>=3&&t.finisher===k?1.2:1)*([7,8].includes(k)&&d.charm===1?1.2:1);
   const hits=k===5?[0,1,2].map(n=>Math.floor(raw/3*(n&&roll(d,n+1)<h.crit?h.force/100:1)/(n&&crit?h.force/100:1))):[Math.floor(raw)];
   if(Growth.level(3)>=10&&d.round%3===0&&[0,2,4,5,6].includes(k))hits.push(Math.floor(raw*(.18+Growth.level(3)*.004)));
   const dmg=hits.reduce((v,n)=>v+n,0);

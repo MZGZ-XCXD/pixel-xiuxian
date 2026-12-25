@@ -97,8 +97,10 @@ function lifeGoal(){
  if(p.calm&&ready()&&!p.hurt)return '你已经静悟过了，破境时会自动计入这次准备。';
  if(p.hurt)return '你受了伤，需要休养 '+p.hurt+' 年。这段时间仍会消耗寿元。';
  if(p.age>=p.limit-3)return '寿元将尽。若要突破，请先核对耗时。';
- if(p.rank>=17)return '渡劫大圆满后要接下三道天雷。你已积累 '+(p.insights?.length||0)+' 次历练心得。每次心得都能挡下一道天雷。';
  if(p.school>=0&&p.task<3&&p.age<p.due)return '师门之约 · '+p.due+' 岁前，在'+D.regions[jobPlace[p.school]]+D.action[jobAct[p.school]]+'三年（'+p.task+'/3）';
+ if(Wander.solo()&&Wander.invites().length)return '有门派送来了拜师帖。打开「江湖」就能看信，想独自修行也可以先收着。';
+ if(Wander.eligible()&&Wander.points(Wander.data()))return '你有 '+Wander.points(Wander.data())+' 点散修心得。去「江湖」参悟，可以提升云游、破境或斗法的本事。';
+ if(p.rank>=17)return '渡劫大圆满后要接下三道天雷。你已积累 '+(p.insights?.length||0)+' 次历练心得。每次心得都能挡下一道天雷。';
  if(p.age<30)return p.exp<18?'想参加三十岁的会试，先要进入炼气期，修为达到 18 点。闭关能提升修为，盘缠不够时可以谋生。':'三十岁时，你可以赴试，也可以守桥。在白芦渡连续助人三年就能学会引流。24～28 岁时别忘了来放灯。';
  if(!p.trade)return '在白芦渡连续谋生可立业，已完成 '+p.job+' / '+(legacy(1)||spell(8)?3:6)+' 年。';
  return '功成可归山，也可继续问道。每世结算都将留下道痕。';
@@ -108,7 +110,7 @@ function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
  const rate=Growth.current(),base=n=>'修为 +'+(n*rate/100).toLocaleString('zh-CN')+' 点';
- const yields=[spell(18)?base(2):base(3)+'，银两 −1 两','银两 +3 两',base(1),'破境胜算提高','养伤一年',base(2),'灵草 +'+(2+Number(skill(3))+Number(p.pet)+Number(p.gift===3))+' 株，'+base(1)];
+ const yields=[spell(18)?base(2):base(3)+'，银两 −1 两','银两 +3 两',base(1),'破境胜算提高','养伤一年',base(2+Wander.skill(0)),'灵草 +'+(2+Number(skill(3))+Number(p.pet)+Number(p.gift===3))+' 株，'+base(1)];
  return `<main class="scroll"><section class="frame life">
  <div class="bio">${face(p.face)}<div><h2>${esc(p.name)}</h2><p>${p.school===-1?'山野散人':D.schools[p.school][0]} · ${D.regions[p.where]}</p>
  ${item('roots',p.root)}</div><div class="wealth">
@@ -223,6 +225,24 @@ function historyInfo(e){
  ${e.river!=null?noteBox('故乡 · '+river+(e.guard?'　师门已答应护法。':'')+(e.gifts?.length?'　你保留了 '+e.gifts.length+' 件信物。':'')):''}
  ${log(e.notes.slice(0,end?4:10))}</div>`;
 }
+function schoolInvite(k){
+ const name=D.schools[k][0],invited=Wander.invites().includes(k),years=has(14)?8:6;
+ const greeting=[
+  '山门晨钟响过三遍，我们就去崖顶练剑。你若肯来，我给你留一柄木剑。',
+  '坞里不考剑法。渡口水急，先来跟我学撑船，等你能独自接人过河，再谈别的。',
+  '谷里缺个肯动手的人。你来，我分你半间工坊。第一件活儿，修好城南那架水车。',
+  '城中夜里点不起灯的人家还很多。若肯随我走这一程，今夜便来观中领灯。',
+  '楼里讲究白纸黑字。先把这三年的账看清楚，想好了，再来落印。',
+  '夜渡口的船快开了。你愿来，就带一身干衣裳。头一趟我陪你走。'
+ ];
+ const warning=p.rank<9?'现在拜师，本世就不能以散修身份结丹了。':(S.medals.includes(8)?'你已达成的「自证其道」会保留。':'')+'拜师后，本世的散修心得将不再生效，也不能再参悟。';
+ return [name+(invited?'的拜师帖':' · 拜师'),(invited?'<p class="story">“'+greeting[k]+'”</p>':'')+
+  '<h3>入门后要做什么？</h3><p>你会拜入'+name+'，从普通弟子做起。请在 '+years+' 年内到'+D.schools[k][2]+'三年。完成后，师门还会传授功法。</p>'+
+  (p.limit-p.age<3?noteBox('你剩下的寿元不足三年，想履约得先设法延寿。'):'')+
+  noteBox(warning+'本世不能再改投别派。')+
+  '<div class="row wide">'+btn('close',invited?'先收着':'再想想')+(invited?btn('declineSchool:'+k,'婉拒此帖'):'')+btn('joinSchool:'+k,'拜入'+name,'primary')+'</div>'+
+  (invited?'<p>婉拒后，此派本世不再寄帖。以后仍可凭声望申请。</p>':'')];
+}
 function eventInfo(){
  const s=situation(),art=illustration(s.art);
  return [s.title,`${art+(s.face>=0?'<div class="meet">'+face(s.face)+'<p>'+s.body+'</p></div>':(art?'':s.cg>=0?painting(s.cg):scene(s.scene))+'<p class="story">'+s.body+'</p>')}
@@ -243,6 +263,7 @@ async function copyGroup(){
 }
 function overlay(){
  switch(panel){
+ case 'schoolInvite':return schoolInvite(idx);
  case 'growth':return Hill.open();
  case 'all':return ['宗门营造',btn('gOpen:1','宗门扩建 · 灵脉与修炼塔','wide')+btn('gOpen:0','宗门修习 · 投入道痕','wide')+btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
  case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算时会带回 6 单位木材、4 单位青石和 1～10 点道痕。')+btn('all','前往营造','wide')];
@@ -280,6 +301,8 @@ function overlay(){
  <p>在宗门修习、百宝阁和通天塔里点「问阿铃」，她就会指给你看。即使暂停了引导，也能单独问她。</p>
  <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。在河道上点相邻的地方，先到渔村，再去沉船遗址接人。回到白芦渡记得点「上岸交付」。每座地图都有自己的规矩。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示每年的基础收益，已计入修炼速度。未满一点的修为会攒到下一年，天赋和功法另算。改变地点或行动会中断连续修行。</p>
+ <h3>错过会试还能拜师吗？</h3><p>可以。满 31 岁后，进入「江湖」拜访已解锁的门派。进入炼气期、修为达到 18 点，声望攒到 2 点或收到请帖就能申请。若正被该派追杀，先了结恩怨。拜入一派后，本世不能再改投别派。</p>
+ <p>年满 31 岁的散修结丹或突破更高的大境界时，有六成机会收到一封拜师帖。每派本世只寄一封。过了五十岁，仍未收过帖的金丹及以上散修会收到首封。散修还可以在六地各云游三年，去「江湖」参悟心得。拜师后心得失效，成就保留。</p>
  <h3>寿元不够怎么办？</h3><p>归山带回的前 300 点道痕，花掉了也算。把道痕用来修习，或是扩建灵脉、玄铁矿、聚灵阵和修炼塔，下次出发还能练得更快。到「宗门修习」就能查看加成。修炼速度只影响行程中练出的修为，奇遇和试炼的奖励照原数领取。</p>
  <h3>来日有约</h3><p>打开「尘缘」，可以查看你几岁时有机会遇见故人。相识后，多去拜访就能加深情分。24～28 岁可以回白芦渡放灯。三十岁时，你要决定守桥还是拜师。若还没入门，四十岁、五十岁仍有机会。三十一岁起可以归隐。</p>
  <h3>学招与斗法</h3><p>修行时点「功法招式」挑选主修和辅修，再配上六招。没有师承也能去演武场练手。对方蓄力时，固守能反击，抢先施展破甲一剑也能打断。去百宝阁换装备或炼制灵宝。点「江湖」可请道侣同行，也能和仇家讲和。</p>
@@ -322,7 +345,7 @@ function validate(s){
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
- assert(Growth.valid(s));
+ assert(Growth.valid(s)&&Wander.valid(s.life));
  for(const k of Object.keys(fresh().book))assert(valid(s.book[k],(D[k]?.length??7)-1));
  s.pictures??=[];
  assert(Array.isArray(s.pictures)&&s.pictures.every(id=>D.art.some(a=>a[0]===id)));
@@ -481,7 +504,16 @@ function command(code){
  case 'site':case 'paint':case 'record':panel=a;idx=i;break;
  case 'build':if(build(i)){toast(i===7?'三坊已修复，开始自动产出':'营造完成');panel=''}break;
  case 'learn':if(learn(i))toast('可在下次入世携带「'+D.legacy[i][0]+'」');break;
- case 'depart':draft();page=p?'life':'draft';reset=true;break;
+ case 'depart':draft();page=p?'life':'draft';if(p)Wander.offer();reset=true;break;
+ case 'applySchool':
+  if(page!=='life'||panel||Adventure.view!=='clans'||Wander.reason(i))return;
+  idx=i;panel='schoolInvite';break;
+ case 'declineSchool':
+  if(panel!=='schoolInvite'||idx!==i||!Wander.decline(i))return;
+  panel='';toast('已婉拒。日后还可凭声望登门。');break;
+ case 'joinSchool':
+  if(panel!=='schoolInvite'||idx!==i||!Wander.accept(i))return;
+  Adventure.reset();afterStep();reset=true;break;
  case 'roll':roll();break;
  case 'choice':S.draft.choice=i;break;
  case 'face':S.draft.face=i;break;
@@ -848,8 +880,8 @@ function riverCommand(a,i,v){
  case 'rLog':roadView='ledger';break;
  case 'rPhoto':if(c.photos.includes(v)){roadPhoto=v;roadView='photo'}break;
  case 'rEnding':roadView='ending';break;
- case 'rLife':page=p?'life':'map';break;
- case 'rDepart':draft();page=p?'life':'draft';break;
+ case 'rLife':page=p?'life':'map';if(p)Wander.offer();break;
+ case 'rDepart':draft();page=p?'life':'draft';if(p)Wander.offer();break;
  case 'rCamp':select('camp');break;
  case 'rJob':select('job');break;
  case 'rTake':if(takeQuest(r,i))select(business(i)?'camp':'job');else toast('请先满足本次出行的条件。');break;

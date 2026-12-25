@@ -182,6 +182,7 @@ function risk(use=false,focus=false){
  const j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
  let mod=Growth.boon('rate')+Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
+ if(major)mod+=3*Wander.skill(1);
  let pct=cap(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0),98);
  let shield=has(16)&&!p.done.includes('save')||Growth.protect();
  let death=[1,5,8,10,12,16,20,25,30][j],loss=major?Math.max(1,Math.ceil((target()-target(Math.max(0,p.rank-1)))*.55)):0;
@@ -230,6 +231,10 @@ function attempt(use,focus,path){
  if(fatal){p.age+=years;finish('身死道消');return}
  queue('result',ok,msg);
  for(let i=0;i<years&&p.age<p.limit;i++)birthday(false);
+ if(ok){
+  const sender=Wander.offer(true);
+  if(sender>=0)p.events[0].ids[1]+=' '+D.schools[sender][0]+'递来了拜师帖。去「江湖」看信就能答复。';
+ }
 }
 const jobPlace=[2,0,1,1,4,5],jobAct=[0,2,1,2,1,2];
 function taskDone(){
@@ -240,6 +245,7 @@ function taskDone(){
  if(i===4)queue('debt');
  if(i===5){medal(10);gain('skills',0);if(has(22))p.exp+=12}
  note('完成师门三载之约，又获授艺。');teach(i);
+ if(p.age>=58)queue('duty',i);
 }
 function birthday(encounter){
  const a=++p.age;familyYear(a);storyYear(a);
@@ -252,6 +258,7 @@ function birthday(encounter){
  if([30,40,50].includes(a)&&p.school<0){
   queue('exam',...sample(pool('schools',p.ach),2));
  }
+ if(a===51&&encounter)Wander.offer();
  if(a===60){
   p.remember=true;medal(6);discover('cg',6);
   ties().river=p.bridge?1:p.trade?2:0;
@@ -328,7 +335,7 @@ function actOne(act,friend=-1){
   if(alive(w)&&n%3===0)bond(w,1);
  }else if(act===3){p.calm=true;note('你静下心来理顺了气息。下次突破大境界时，成功率会提高 12 个百分点。')}
  else if(act===4){p.hurt--}
- else if(act===5){p.exp+=2+Number(spell(10))+Number(gear(0))+Number(skill(0));if(n%15===0)p.herb++;if(n%10===0&&p.gift===9)p.exp+=6}
+ else if(act===5){Wander.travel();p.exp+=2+Wander.skill(0)+Number(spell(10))+Number(gear(0))+Number(skill(0));if(n%15===0)p.herb++;if(n%10===0&&p.gift===9)p.exp+=6}
  else if(act===6){p.herb+=2+Number(skill(3))+Number(p.pet)+Number(p.gift===3);p.exp++}
  else if(act===7){bond(friend,1+Number(skill(4))+Number(has(8)&&once('chat')));p.exp+=2}
  const find=localFinds[w];
@@ -383,6 +390,66 @@ function marry(i){
  if(p.spouse.filter(alive).length>=2)medal(19);
  note('你和'+D.friends[i][0]+'结为了道侣。');
 }
+// 散修经历只属于本世。请帖保存在江湖页，不插队打断破境、师门会试或其他事件。
+const Wander=(()=>{
+ const paths=['吐纳','定心','拆招'];
+ const fresh=()=>({mail:[0,0,0,0,0,0],years:[0,0,0,0,0,0],skill:[0,0,0]});
+ const data=()=>p?.wander||fresh();
+ const get=()=>p.wander??=fresh();
+ const solo=()=>!!p&&p.school===-1;
+ const free=()=>solo()&&!p.duel&&!p.events.length&&p.age<p.limit&&p.rank<36;
+ const eligible=()=>solo()&&p.rank>=9;
+ const skill=i=>eligible()?(p.wander?.skill[i]||0):0;
+ const points=w=>w.years.filter(y=>y===3).length-w.skill.reduce((n,x)=>n+x,0);
+ const invites=()=>solo()?indices(D.schools).filter(i=>p.wander?.mail[i]===1):[];
+ const hostile=i=>!!p.arts?.feud&&p.arts.enemy===i;
+ function offer(breakthrough=false){
+  if(!eligible()||p.age<31||p.rank>=36||p.age>=p.limit)return -1;
+  const w=data(),first=p.age>50&&!w.mail.some(Boolean);
+  if(!first&&!breakthrough)return -1;
+  const choices=pool('schools',p.ach).filter(i=>!w.mail[i]&&!hostile(i));
+  if(!choices.length||!first&&!chance(60))return -1;
+  const i=pick(choices);
+  get().mail[i]=1;
+  note(D.schools[i][0]+'送来了拜师帖。去「江湖」就能看信，不必急着答复。');
+  return i;
+ }
+ function reason(i){
+  if(!free()||!Number.isInteger(i)||!D.schools[i]||!openItem('schools',i,p.ach))return '本世无法拜入此派。';
+  if(p.age<31)return '满 31 岁后可自行拜师。';
+  if(!p.rank||p.exp<18)return '先进入炼气期，攒够 18 点修为。';
+  if(hostile(i))return '先和这家门派了结恩怨。';
+  if(p.wander?.mail[i]!==1&&(p.arts?.rep[i]||0)<2)return '声望达到 2 点就能拜师。';
+  return '';
+ }
+ function accept(i){
+  if(reason(i))return false;
+  join(i);return true;
+ }
+ function decline(i){
+  if(!free()||!invites().includes(i))return false;
+  get().mail[i]=2;note('你婉拒了'+D.schools[i][0]+'的邀请。今后仍可凭声望拜师。');
+  return true;
+ }
+ function travel(){
+  if(!eligible())return;
+  const w=get(),i=p.where;
+  if(w.years[i]<3&&++w.years[i]===3)note('你在'+D.regions[i]+'云游满三年，得了 1 点散修心得。去「江湖」就能参悟。');
+ }
+ function learn(i){
+  if(!free()||!eligible()||!Number.isInteger(i)||!paths[i]||skill(i)>=2||points(data())<1)return false;
+  get().skill[i]++;
+  note('你花了 1 点散修心得，将「'+paths[i]+'」练到第 '+skill(i)+' 层。');
+  return true;
+ }
+ function valid(l){
+  const w=l?.wander;if(w==null)return true;
+  const list=(v,k,n)=>Array.isArray(v)&&v.length===k&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=n);
+  return l.rank>=9&&list(w.mail,6,2)&&list(w.years,6,3)&&list(w.skill,3,2)&&points(w)>=0&&
+   w.mail.every((v,i)=>!v||openItem('schools',i,l.ach));
+ }
+ return {paths,data,solo,eligible,skill,points,invites,hostile,offer,reason,accept,decline,travel,learn,valid};
+})();
 function join(i){
  p.school=i;Arts.reputation(i,1);p.due=p.age+(has(14)?8:6);
  discover('schools',i);
@@ -508,8 +575,8 @@ function situation(){
   title=first?'三十岁 · 一纸旧约':'山门再启';body=first?'阿禾把湿透的绳子塞进你手里。“你先替我拉着，桥那头还有两个孩子。”对岸的船夫已经在催了，错过这班船，你就赶不上今天的会试。':'两枚玉简落在窗前，门中人愿再给散修一次机会。';
   const odds=cap(30+p.rank*6+Math.floor(p.luck/5)+(skill(5)?15:0),95);
   if(first)choice('践诺守桥',p.boat>=(has(18)?1:legacy(0)?3:6)||legacy(4)||skill(2)||p.root===8||p.blood===1?'已有保桥之策 · 必成':'斗法保桥 '+odds+'% · 失手桥毁，可能受伤一年',bridge);
-  ids.forEach(j=>choice('拜入'+D.schools[j][0],D.schools[j][1]+' · '+D.schools[j][2]+'三年'+(p.rank&&p.exp>=18?'':'。须先进入炼气期，修为达到 18 点。'),()=>join(j),!!p.rank&&p.exp>=18));
-  choice('独行问道',(first?'放弃守桥与会试 · ':'')+'你会学到辨路的本领，修为增加 '+(legacy(3)?9:6)+' 点。',()=>{p.exp+=6;p.bridge=first?false:p.bridge;if(has(1))p.money+=2;gain('skills',3);if(legacy(3))p.exp+=3});
+  ids.forEach(j=>choice('拜入'+D.schools[j][0],D.schools[j][1]+' · '+D.schools[j][2]+'三年。'+(Wander.hostile(j)?'要先和这家门派了结恩怨。':!p.rank||p.exp<18?'须先进入炼气期，修为达到 18 点。':p.rank<9?'拜师后，本世就不能以散修身份结丹了。':'拜师后，散修心得不再生效。'),()=>join(j),!!p.rank&&p.exp>=18&&!Wander.hostile(j)));
+  choice('独行问道','以后仍可去「江湖」拜师。'+(first?'放弃守桥与会试 · ':'')+'你会学到辨路的本领，修为增加 '+(legacy(3)?9:6)+' 点。',()=>{p.exp+=6;p.bridge=first?false:p.bridge;if(has(1))p.money+=2;gain('skills',3);if(legacy(3))p.exp+=3});
  }else if(type==='trip'){
   const row=D.travel[i],v=4+(p.rank>>1);title=row[0];body=row[1];scene=i%2;
   choice(row[2],i===1?'花 2 两银子救下灵狐后，每年采药可多得 1 株灵草。':'花 2 两银子，修为会增加 '+v+' 点。',()=>{p.money-=2;if(i===1)p.pet=true;else p.exp+=v},p.money>=2);

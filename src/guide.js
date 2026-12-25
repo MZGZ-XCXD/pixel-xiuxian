@@ -113,6 +113,11 @@ const guide=(()=>{
   if(page==='life'&&Adventure.view){
    const v=Adventure.view;
    if(v==='tower'||v==='forge')return growthTip(a,step);
+   if(v==='clans'&&Wander.solo()){
+    if(Wander.invites().length&&(a==='ask'||!seen('schoolPost')))return ['schoolPost','.letters .xline','有人送帖子来啦！','有请帖就不用攒声望啦！先看看要去哪里、做什么差事。想再逛逛？点「先收着」，我替你保管。'];
+    if(Wander.eligible()&&(a==='ask'||!seen('roamStudy')))return ['roamStudy','.wanderStudy .xline','云游还能悟道呢！','一个地方累积云游三年，就能得 1 点心得。六处都能去！想在路上多攒些修为，就试试吐纳。拜师之后，这些本事就用不上啦。'];
+    if(a==='ask'||!seen('schoolOpen'))return ['schoolOpen','.schoolRules .xline','错过会试也别急','满 31 岁后，去拜访心仪的门派。一次花 2 两银子，能攒 1 点声望。攒够 2 点就能申请。还想拿「自证其道」的话，先别拜师，自己结丹！'];
+   }
    return ['menu'+v,'.barTabs .active',{study:'功法招式',clans:'江湖',train:'演武场'}[v],
     {study:'主修一门，辅修两门。想试试新学的本事？往下挑六招，去演武场试给我瞧瞧！',clans:'带些银两登门拜访，混个脸熟。真结了仇也能讲和，别把自己逼进死胡同啦！',train:'放心打，石偶摔不坏！这里不花年岁。试招用的灵草也是我带来的，尽管拿去吧！'}[v]];
   }
@@ -135,6 +140,8 @@ const guide=(()=>{
   if(page==='life'){
    if(['run','choose','attempt'].includes(a)&&lands().job&&canPlay(lands().job)&&lands().job.stage>0&&!seen('due'))return ['due','.routeMini','到约好的年岁啦','还记得上次没办完的事吗？时辰刚刚好，点这里就能回来接着办。','rJob','继续历练'];
    if(a==='rLife'&&lands().job&&!seen('returnTrip'))return ['returnTrip','.routeMini','接着办差','回来先修行，到了约好的年岁，再点这里接着办。做到哪儿我都记着呢！'];
+   if(Wander.invites().length&&!seen('newPost'))return ['newPost',target('xclans'),'山下有人找你！','我替你收了封拜师帖，拆开看看吧！就算已经结了金丹，照样能去拜师。','xclans','去江湖看看'];
+   if(Wander.eligible()&&Wander.points(Wander.data())&&!seen('roamPoint'))return ['roamPoint',target('xclans'),'这趟没白走！','你攒下散修心得啦！来江湖看看，想练吐纳、定心还是拆招？','xclans','去参悟'];
    if(review||a==='begin'||a==='depart')return ['life',target('run'),'安排行程','先闭关三年试试！点金色按钮就能出发。要是寿元不够闯下一关，咱们就把道痕带回山，下回能练得更快！'];
    if(ready()&&!seen('break'))return ['break',target('break'),'突破大境界','修为攒够啦！点这里先看胜算。大境界没闯过去会受伤，重了还会丢命，别急着按确认哦。'];
    if(p.rank>=9&&!seen('cloud'))return ['cloud',target('act:5'),'金丹云游','金丹在手，能出远门啦！云游能攒修为，连续十五年还有一株灵草。'];
