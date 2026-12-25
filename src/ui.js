@@ -200,14 +200,26 @@ function codex(){
  return `<div class="entry">${tab==='friends'?((seen?face(i+2):'')+'<b>'+(seen?d[0]:d[1])+'</b><p>'+d[2]+' '+d[3]+'～'+d[4]+' 岁</p>'):tab==='schools'?'<b>'+d[0]+' · '+d[1]+'</b><p>'+d[2]+(seen?' · 已拜师':' · 尚未拜入')+'</p>':item(tab,i)+'<p>'+(tab==='pills'?'突破加成 +'+d[2]+'%':d[2])+'</p>'}</div>`;
  }).join('')}</div>`];
 }
+function nextLifePlans(){
+ return '<section class="nextPlans" aria-labelledby="nextHead"><h3 id="nextHead" tabindex="-1">下一世目标</h3>'+
+  Epilogue.plans().map(([key,title,text])=>'<div class="planLine">'+icon(key)+'<div><b>'+esc(title)+'</b><p>'+esc(text)+'</p></div></div>').join('')+'</section>';
+}
 function historyInfo(e){
- return `${e.reason==='渡尽天劫'?illustration('ascend','compact')+noteBox((e.route?.length?'渡劫经过 · '+e.route.map(esc).join(' → ')+'。':'')+['山门外的灯一夜未灭。新弟子围坐在桥头，听师父讲起你的故事。','当年那座桥还在。学舍请人把你的故事刻在了桥栏上。','渡口又添了一条船，船头写着一行小字。“凡是去学堂的孩子，分文不收。”'][e.river||0]):''}<div class="bio">${face(e.face)}<div><h2>${esc(e.name)} · ${esc(e.title)}</h2><p>第 ${e.no} 世 · ${e.age} 岁 · ${rankName(e.rank)} · ${esc(e.reason)}</p></div></div>
- ${Hill.result(e)}
- ${noteBox('带回宗门　道痕 +'+e.dao+'　木材 +6　青石 +4')}
+ const end=panel==='end',sky=e.reason==='渡尽天劫';
+ const river=e.age<30?'还没到守桥之约。':['断桥','长桥','渡船'][e.river]||'白芦渡';
+ const account='<section class="lastPage">'+
+  '<div class="bio">'+face(e.face)+'<div><h2>'+esc(e.name)+' · '+esc(e.title)+'</h2><p>第 '+e.no+' 世 · '+e.age+' 岁 · '+rankName(e.rank)+' · '+esc(e.reason)+'</p></div></div>'+
+  (sky?illustration('ascend','compact'):'')+
+  '<div class="lastWords">'+Epilogue.story(e).map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>'+
+  (e.route?.length?noteBox('渡劫经过 · '+e.route.map(esc).join(' → ')+'。'):'')+'</section>';
+ return `<div class="lifeRecap">${account}
+ <div class="lifeGain">${Hill.result(e)}${noteBox('带回宗门　道痕 +'+e.dao+'　木材 +6　青石 +4')}</div>
+ ${end?nextLifePlans():''}</div>
+ <div class="lifeNotes"><h3>本世行记</h3>
  <p>${e.school<0?'散修':D.schools[e.school][0]} · 道侣　${e.spouse.map(i=>D.friends[i][0]).join('、')||'无'}</p>
  ${e.medals.length?'<h3>新成就</h3><p>'+e.medals.map(n=>D.medals[n-1][0]).join(' · ')+'</p>':''}
- ${e.river!=null?noteBox('故乡 · '+['断桥','长桥','渡船'][e.river]+(e.guard?'　师门已答应护法。':'')+(e.gifts?.length?'　你保留了 '+e.gifts.length+' 件信物。':'')):''}
- ${log(e.notes.slice(0,panel==='end'?4:10))}`;
+ ${e.river!=null?noteBox('故乡 · '+river+(e.guard?'　师门已答应护法。':'')+(e.gifts?.length?'　你保留了 '+e.gifts.length+' 件信物。':'')):''}
+ ${log(e.notes.slice(0,end?4:10))}</div>`;
 }
 function eventInfo(){
  const s=situation(),art=illustration(s.art);
@@ -246,7 +258,7 @@ function overlay(){
  case 'first':return ['首次飞升',historyInfo(S.first)+btn('history','返回前尘录')];
  case 'history':return ['前尘录 · '+S.count+' 世',journeyProgress()+btn('rAtlas','山河纪事 · '+journeyTotal()+' / 401','wide')+(S.history.length?(S.first?btn('first','首次飞升 · 第 '+S.first.no+' 世','primary wide'):noteBox('达到渡劫大圆满后，再渡过三道天雷，就能在这里留下首通记录。'))+S.history.map((e,i)=>btn('record:'+i,'<b>第 '+e.no+' 世</b><span>'+esc(e.name)+' · '+rankName(e.rank)+'</span>'+e.age+' 岁','option')).join(''):'<p>尚未留下前尘。每次归山，生平与结局会留在这里，至多保存最近八十世。</p>')];
  case 'record':return ['前尘录',historyInfo(S.history[idx])+btn('history','返回前尘录')];
- case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)+btn('gobackTrain','回山修习','wide')+btn('return','携道痕归山','primary wide')];
+ case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)];
  case 'event':return eventInfo();
  case 'hero':return ['修行行囊',`${p.gift!=null?noteBox(D.maps[p.gift].relic[0]+' · '+D.gifts[p.gift]):''}<p>资质 ${p.apt}　悟性 ${p.wit}　气运 ${p.luck}　${p.pet?'灵狐相伴':''}</p>
  ${['roots','blood','traits','spells','gear','skills'].map(k=>{
@@ -259,7 +271,7 @@ function overlay(){
  case 'social':return social();
  case 'retire':return ['归隐山林',`<p>现在结束本世并结算道痕。宗门、成就与图鉴保留，转世从凡人重新开始。</p>${btn('close','继续修行')} ${btn('finish','确认归隐','primary')}`];
  case 'help':return ['修行指引',`<h3>一山传百世</h3><p>先在宗门修复三坊，木材、青石和道痕会自动入库。也可直接下山。山门 1～3 级可带 1～3 项传承，每座学馆限一项。</p>
- <h3>下一世能留下什么？</h3><p>每过一世，下次下山的气血就会增加。归山时看看前后两栏，再点「回山修习」。八门功课里选一门主修，试炼取胜、飞升和山河历练都能帮你攒进度。每点道痕可以换一点进度，攒够八点升一级。开启自动投入后，归山时只会用掉超过 72 点的那部分道痕。</p>
+ <h3>下一世能留下什么？</h3><p>一世落幕时，先看看这一生的结局和下一世能做的事。想直接离开，点下方的「携道痕归山」即可。往后打开「前尘录」，还能重读这一世的故事。</p><p>每过一世，下次下山的气血就会增加。归山时看看前后两栏，再点「回山修习」。八门功课里选一门主修，试炼取胜、飞升和山河历练都能帮你攒进度。每点道痕可以换一点进度，攒够八点升一级。开启自动投入后，归山时只会用掉超过 72 点的那部分道痕。</p>
  <p>在「宗门修习」里点「扩建」，先开灵脉，再建玄铁矿。把弟子派去帮忙，就能多采些灵砂和玄铁。用这两样炼出灵晶，可以培养弟子，也能在修炼塔传功。</p>
  <p>下山后到百宝阁，花 3 点道痕把一件装备留给后人。兵器和防具各能留一件。在「宗门修习」里点「传世」，就能选下回要带的装备。</p>
  <h3>通天塔能反复领奖吗？</h3><p>每层只在第一次打赢时发奖。塔外的天涯三妖每世各能领一次奖励。星髓用来强化镇妖印，只在这两种挑战里生效。打开「宗门修习」里的「战绩」，能看各层和各档难度的最快纪录。</p>
@@ -390,7 +402,7 @@ function render(reset=false){
  let forced=['end','event'].includes(panel),modal='';
  if(panel){
   const [title,body]=overlay();
-  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${panel==='growth'?guide.askButton():''}${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`;
+  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${panel==='growth'?guide.askButton():panel==='end'?btn('plans','看下世目标','jumpPlans'):''}${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div>${panel==='end'?'<div class="leaveLife">'+btn('gobackTrain','回山修习')+btn('return','携道痕归山','primary')+'</div>':''}</section></div>`;
  }
  const prev=root.querySelector('.land'),pan=prev&&prev.scrollWidth>prev.clientWidth?prev.scrollLeft:null;
  const samePanel=panel&&root.querySelector('.modal')?.classList.contains(panel);
@@ -426,6 +438,9 @@ function command(code){
  $('toast').classList.remove('up');
  let [a,v]=code.split(':'),i=Number(v),reset=false;
  collect();
+ if(a==='plans'&&panel==='end'){
+  const head=$('nextHead');head.focus({preventScroll:true});head.parentElement.scrollIntoView({block:'start'});return;
+ }
  if(a==='askGuide'){guide.draw('ask');return}
  if(/^g[A-Z]/.test(a)){Hill.command(a,i);return}
  if(/^[xz]/.test(a)){Adventure.command(a,i);return}

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
 process.chdir(path.join(__dirname,'..'));
 const read=f=>fs.readFileSync('src/'+f,'utf8').replace(/\r/g,''),page=read('shell.html');
-const scripts=['content.js','engine.js','arts.js','realms.js','growth.js','icons.js','growth-ui.js','gallery.js','guide.js','adventure.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
+const scripts=['content.js','engine.js','arts.js','realms.js','growth.js','icons.js','growth-ui.js','epilogue.js','gallery.js','guide.js','adventure.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
 // 内部跟踪信息只留在仓库日志中。生成网页和离线文件前检查同一份游戏文案。
 for(const file of [...scripts,'shell.html','style.css','adventure.css','gallery.css','growth.css']){
  const internal=read(file).match(/\bPX[-－]\d+|关联问题|问题编号|存档(?:数据)?格式|调试信息|提交哈希|回归测试|模拟存档/i);

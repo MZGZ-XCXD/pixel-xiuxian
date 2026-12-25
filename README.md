@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.19.2
+原创像素修仙人生游戏 · v0.20.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.19.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.19.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.20.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.20.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 一世回望
+
+一世结束时，结局会写到你如何度过这一生，白芦渡后来怎样了，与你有缘的人又留下了什么。想重读旁白，回山后打开「前尘录」即可。回忆只取自当时的记录，不会把后来几世的事写进去。
+
+「下一世目标」按这次归山后的修习、成就、传世库、山河进度和塔层列出可做的事。譬如剑道已到 9 级，另有 4 点进度，就能看到再攒 4 点即可练到 10 级。机缘满足条件后才会加入后世的候选。无需逐项完成目标，也不会自动花费道痕。手机上可点「看下世目标」直接跳到列表，随时能从底部回山。
 
 ## 阿铃教你修习
 
@@ -84,6 +90,10 @@ v0.19.1 修复慢速网络下战斗计时器提前启动的问题。v0.19.0 的�
 ## 在手机上游玩
 
 建议直接用手机浏览器打开在线版。滑动山门地图或点两侧箭头查看各处建筑。竖屏时可在底部直接进入「传道」，在择命页点下方的「天赋」或「传承」跳到对应位置。修行中一边看生平，一边在下方选择年数并执行行程。打开弹窗后可以上下滑动查看全部内容。
+
+### 验证一世回望
+
+用 `node --test tests/epilogue.test.cjs` 检查五种结局、目标计算和白芦渡助人的收益。浏览器测试 `tests/epilogue-browser.cjs` 接受已打开游戏的 Playwright 页面，覆盖八组视口、快速归山、刷新、旧记录和飞升回看。请用独立的测试上下文运行。
 
 ## 六地风物
 

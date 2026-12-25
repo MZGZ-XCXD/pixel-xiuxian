@@ -199,6 +199,7 @@ const guide=(()=>{
   for(const n of root.children)n.inert=n.classList.contains('game')&&!!panel;
   save();
   if(act==='stop')toast('已暂停引导。想找阿铃，可以在设置里再叫她。');
+  if(!go&&panel==='end'&&['trainGain','trainBack'].includes(el.dataset.key))root.querySelector('.end .inside').scrollTop=0;
   if(go.startsWith('?'))draw('ask',go.slice(1));
   else if(go&&!blocked)command(go);
  }
