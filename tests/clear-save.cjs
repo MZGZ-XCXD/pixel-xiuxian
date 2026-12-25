@@ -11,6 +11,7 @@ const {pathToFileURL}=require('node:url');
   const url=local?pathToFileURL(input).href:input;
   // 所有操作只在临时浏览器上下文中进行。
   const ctx=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:360,height:740}});
+  await ctx.route('https://gityx.com/**',route=>route.abort());
   if(local)await ctx.setOffline(true);
   const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -25,7 +26,9 @@ const {pathToFileURL}=require('node:url');
   await page.evaluate(`localStorage.setItem('other-game','untouched');build(7);enroll(0);
    draft();S.draft.traits=S.draft.offers.slice(0,3);begin();takeQuest(0,0);
    S.playSeconds=3600;S.sound=true;save();render();`);
-  await open();await click('erase');
+  await open();
+  assert.match(await page.locator('.modal').innerText(),/访问统计与隐私[\s\S]*单文件版不接入统计/);
+  await click('erase');
   assert(await button('eraseNow').isDisabled());
   await page.evaluate("command('eraseNow')");
   assert((await state()).rivers.job);

@@ -1,12 +1,22 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.22.0
+原创像素修仙人生游戏 · v0.22.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.22.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.22.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.22.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.22.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 访问统计与隐私
+
+[Git游戏「开始游戏」](https://gityx.com/web/yuanchuang/1740.html)打开的是本作的 [GitHub Pages](https://mzgz-xcxd.github.io/pixel-xiuxian/)。正式网页及其 `index.html` 在游戏加载完成后异步接入 Git游戏，作者编号为 `5484`，作品编号为 `1740`。平台传来的访客标识由站长脚本处理。游戏不会用作者编号替代访客编号。统计服务被拦截时，修行和存档照常进行。
+
+统计访问次数、页面可见时长和打开、离开、全屏切换。服务会收到公开页面地址、标题、来源、设备信息、访客与会话标识，以及平台提供的账号标识。统计不读取游戏存档、存档码和玩家输入。含陌生参数、片段或可疑来源的入口跳过统计。设置里能查看说明。离线版构建时即排除加载器，本地、预览和自动化也不启用。
+
+[备用镜像](https://pixel-xiuxian.g8hh.com.cn/)由平台维护。2026-12-25 核对时仍为 v0.19.2，由平台单独加载统计。作者后台归属待核对，详见 [PX-031](问题日志.md#px031)。
+
+运行 `node tools/build.cjs` 后，执行 `node --test tests/visits.test.cjs` 和 `node tests/visits-browser.cjs`。后者在断网环境中模拟正式地址和统计服务，也可把站长脚本的本地快照路径作为唯一参数，核对脚本实际生成的请求。测试请求不会进入正式统计。
 
 ## 山门常开
 

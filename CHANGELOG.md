@@ -2,6 +2,17 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0221"></a>
+
+## 2026-12-25 · 一山百世 v0.22.1 · 访问统计说明
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.22.1/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.22.1)
+
+- 正式在线版接入 Git游戏，统计访问次数和页面可见时长。切到后台的时间不计入可见时长。统计服务加载慢或被拦截时，游戏和存档仍照常使用。
+- 设置里新增「访问统计与隐私」，列出统计用途和信息范围。游戏不会把存档、存档码或填写的内容发给统计服务。下载的单文件版不接入统计。
+- 原存档可以继续。修行、拜师和散修心得的规则与 v0.22.0 相同。
+- [PX-031](问题日志.md#px031) 记录平台备用镜像的版本差异和统计归属核查进度。
+
 <a id="v0220"></a>
 
 ## 2026-12-25 · 一山百世 v0.22.0 · 山门常开

@@ -314,6 +314,10 @@ function overlay(){
  <div class="line versionRow"><span>当前版本 <b>v${D.version}</b></span>${btn('updates','更新日志')}</div>
  <h3>小师妹引路</h3>${guide.settings()}
  ${btn('help','修行指引','wide')}
+ <h3>访问统计与隐私</h3>
+ <p>我用 Git游戏统计正式在线版的访问次数和页面可见时长，了解大家玩了多久。切到后台的时间不算在内。</p>
+ <p>Git游戏会收到页面地址、标题、访问来源、设备信息、访客和会话标识，也会记录游戏页面的打开、离开和全屏切换。如果从 Git游戏带来了账号标识，也会用于统计。</p>
+ <p>游戏不会把存档、存档码或你填写的内容发给统计服务。下载的单文件版不接入统计。</p>
  <h3>我的存档</h3><p>${storageOK?'进度会自动保存在当前浏览器里。换设备或切换到其他版本前，请先导出存档。':'浏览器无法自动保存。请在离开前导出备份，下次打开游戏时再导入。'}</p>
  <div class="row wide">${btn('export','导出存档')+btn('import','导入存档')}</div>
  <div class="eraseArea">${btn('erase','清空存档','wide eraseBtn')}</div>`];

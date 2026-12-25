@@ -3,7 +3,7 @@ process.chdir(path.join(__dirname,'..'));
 const read=f=>fs.readFileSync('src/'+f,'utf8').replace(/\r/g,''),page=read('shell.html');
 const scripts=['content.js','engine.js','arts.js','realms.js','growth.js','icons.js','growth-ui.js','epilogue.js','gallery.js','guide.js','adventure.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
 // 内部跟踪信息只留在仓库日志中。生成网页和离线文件前检查同一份游戏文案。
-for(const file of [...scripts,'shell.html','style.css','adventure.css','gallery.css','growth.css']){
+for(const file of [...scripts,'visits.js','shell.html','style.css','adventure.css','gallery.css','growth.css']){
  const internal=read(file).match(/\bPX[-－]\d+|关联问题|问题编号|存档(?:数据)?格式|调试信息|提交哈希|回归测试|模拟存档/i);
  if(internal)throw Error(file+' 含有开发记录「'+internal[0]+'」，请移至项目日志。');
 }
@@ -31,7 +31,8 @@ for(const offline of [false,true]){
   return [f.slice(0,-5),offline?'data:image/webp;base64,'+fs.readFileSync(p).toString('base64'):p+'?v='+version];
  }));
  const js='<script>const ART_SIZE='+JSON.stringify(sizes)+',PAINTINGS='+JSON.stringify(images)+'</script>\n'+scripts.map(f=>offline?'<script>\n'+read(f)+'\n</script>':'<script src="src/'+f+'?v='+version+'"></script>').join('\n');
- const out=page.replace('/* STYLES */',()=>css).replace('<!-- SCRIPT -->',()=>js);
+ const visits=offline?'':'\n<script>\n'+read('visits.js')+'\n</script>';
+ const out=page.replace('/* STYLES */',()=>css).replace('<!-- SCRIPT -->',()=>js+visits);
  const filename=offline?'dist/pixel-xiuxian.html':'index.html';
  fs.writeFileSync(filename,out);console.log(filename,version,Buffer.byteLength(out));
 }
