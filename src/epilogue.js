@@ -72,9 +72,9 @@ const Epilogue=(()=>{
    });
   }
   if(!options.length)return;
-  const near=options.filter(v=>v.partial&&v.k==='roots');
+  const near=options.filter(v=>v.partial&&['roots','blood'].includes(v.k));
   const pick=near.length?near:options;
-  const {k,name,n}=pick[s.count%pick.length],medal=D.medals[n-1];
+  const {k,name,n}=pick[Math.max(0,s.count-1)%pick.length],medal=D.medals[n-1];
   const verb={roots:'抽到',traits:'抽到',blood:'获得',schools:'拜入',friends:'遇见'}[k];
   const action={
    2:'三十岁时，去白芦渡守住旧桥。',3:'拜师后，在期限内完成三年的师门差事。',

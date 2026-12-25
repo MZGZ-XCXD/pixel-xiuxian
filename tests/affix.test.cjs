@@ -7,7 +7,7 @@ function check(title,fn){
  Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
  function start(traits=[]){
   S=fresh(0);p=null;build(7);draft();S.draft.traits=S.draft.offers.slice(0,3);begin();
-  Object.assign(p,{traits,events:[],rank:0,age:16,exp:0,root:0,money:50,wit:0,apt:0,luck:0});
+  Object.assign(p,{traits,events:[],rank:0,age:16,exp:0,root:0,blood:0,money:50,wit:0,apt:0,luck:0});
  }
  start();
  const years=(act,n)=>{for(let j=0;j<n;j++){p.events=[];assert(actOne(act))}};
@@ -48,8 +48,11 @@ check('闭关叠层、散修入门、云游心得、百岁前后和速度上限'
  p.traits=[26,28,1];assert.equal(Fate.rate(0,6),134);assert.equal(Fate.rate(0,1),119);
  p.rank=9;years(5,2);assert.equal(Wander.points(Wander.data()),1);p.school=0;
  assert.equal(Fate.rate(),100);
- start([30]);years(0,5);assert.equal(p.exp,12);assert.equal(p.extraExp,0);
- p.age=100;assert.equal(Fate.rate(),145);p.traits.push(26,28);assert.equal(Fate.rate(0,6),175);
+ start([30]);years(0,5);assert.equal(p.exp,15);assert.equal(p.extraExp,75);
+ p.age=60;assert.equal(Fate.rate(),115);
+ p.age=100;assert.equal(Fate.rate(),135);p.traits.push(26,28);assert.equal(Fate.rate(0,6),169);
+ p.traits=[30,26,27];p.setbacks=4;assert.equal(Fate.rate(0,6),173);
+ p.arts=Arts.sheet();p.arts.bag=[{quality:5,lines:[[13,100],[4,0],[6,0],[2,0]]}];p.arts.slots=[0,-1];assert.equal(Fate.rate(0,6),175);
 });
 check('破境死劫优先逆天改命，延寿带到下一境，保命次数分别消耗',()=>{
  p.traits=[16,27,32];p.exp=1000;p.wit=0;p.apt=98;

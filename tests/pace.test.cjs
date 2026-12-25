@@ -11,19 +11,19 @@ function check(name,fn){
 check('九境三十六阶按固定门槛递增，地图与世数不改变门槛',()=>{
  start();
  const costs=Array.from({length:36},(_,i)=>target(i));
- assert.deepEqual(costs.filter((_,i)=>i%4===0),[9,54,165,430,1560,6800,32000,156000,790000]);
+ assert.deepEqual(costs.filter((_,i)=>i%4===0),[9,54,165,470,1560,6800,32000,156000,790000]);
  assert.equal(costs.at(-1),2100000);assert.equal(target(36),2100000);
  assert(costs.every((x,i)=>i===0||x>costs[i-1]));
  area(0).n=[3,0,1,0,0,0];finish('归隐山林');start();
  assert.deepEqual(costs,costs.map((x,i)=>target(i)));
 });
 check('首世闭关三年能炼气，原有寿元、服丹、静心和失败惩罚仍生效',()=>{
- start();Object.assign(p,{root:0,traits:[],apt:0,wit:0});Math.random=()=>0.6;
+ start();Object.assign(p,{root:0,blood:0,traits:[],apt:0,wit:0});Math.random=()=>0.6;
  assert.equal(Growth.current(),100);assert.equal(run(0,3),3);assert(ready());
  while(p.events.length)decide(situation().opt.findIndex(o=>o.enable));
  attempt(false,false,0);assert.equal(p.rank,1);assert.equal(p.limit,60);
- Object.assign(p,{age:101,rank:12,exp:430,events:[],limit:150});
- assert.equal(risk(true,true).pct,86);assert.equal(risk().loss,37);
+ Object.assign(p,{age:101,rank:12,exp:470,events:[],limit:150});
+ assert.equal(risk(true,true).pct,86);assert.equal(risk().loss,42);
  const old=p.exp;p.exp=target()-1;assert(!ready());p.exp=old;
  Math.random=()=>0.9;attempt(false,false,0);assert(p.hurt);assert.equal(p.fails,1);
 });

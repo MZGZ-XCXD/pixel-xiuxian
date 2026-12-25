@@ -18,12 +18,12 @@ module.exports=async function pace(page){
  assert.match(await page.innerText('.growUI .paceLine'),/1.12 倍/);
  await read(`command('close');command('depart')`);
  assert.match(await page.innerText('.heritage .paceLine'),/1.12 倍/);
- await read(`S.draft.offers=[26,3,5,6,7,9,11,13,15];S.draft.traits=[26,3,5];command('begin');p.events=[];save()`);
+ await read(`S.draft.blood=0;S.draft.rolls[S.draft.choice][0]=0;S.draft.offers=[26,3,5,6,7,9,11,13,15];S.draft.traits=[26,3,5];command('begin');p.events=[];save()`);
  assert.equal(await read('Growth.current()'),112);
  await page.reload({waitUntil:'load',timeout:90000});
  await read("command('depart')");
  assert.equal(await read('Growth.current()'),112);
- assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.15 倍.*宗门 1\.12 倍.*天赋与装备 \+3%/s);
+ assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.15 倍.*宗门 1\.12 倍.*本世加成 \+3%/s);
  await read("command('act:1')");
  assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.12 倍/);
  await read(`const high=Growth.get();high.xp.fill(480);high.build.fill(12);finish('归隐山林');S.end=null;gotoMap();command('depart');

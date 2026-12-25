@@ -182,8 +182,8 @@ const Growth=(()=>{
  }
  // 战力只估算斗法。修炼速度与破境胜算单独展示，避免换装造成虚高。
  const combatWeights=[0,0,0,0,0,0,0,3,5,3,3,1,1,0,0,0,5,2];
- const power=h=>h.atk*4+h.magic*4+h.def*3+h.res*3+h.hp+2*h.mp+h.crit*4+h.speed*2+
-  h.regen*5+h.dodge*6+Math.max(0,h.force-150)*2+(h.fx?.reduce((s,v,i)=>s+v*combatWeights[i],0)||0);
+ const power=h=>Math.round(h.atk*4+h.magic*4+h.def*3+h.res*3+h.hp+2*h.mp+h.crit*4+h.speed*2+
+  h.regen*5+h.dodge*6+Math.max(0,h.force-150)*2+(h.fx?.reduce((s,v,i)=>s+v*combatWeights[i],0)||0));
  function tally(){
   const n=power(Arts.stats()),g=get();
   p.peak=Math.max(p.peak||0,n);g.peak=Math.max(g.peak,n);return n;

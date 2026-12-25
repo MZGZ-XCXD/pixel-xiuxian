@@ -584,3 +584,10 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .river .helpRow button{padding:.52em .15em}
  .river .omens{line-height:1.5}
 }
+
+.constitution{padding:8px 12px;border-left:3px solid var(--gold);background:#94b5940f}
+.innatePaths{display:grid;gap:6px;margin:8px 0}
+.innatePaths button{white-space:normal;text-align:left;line-height:1.5}
+.practiceBar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.practiceBar button,.bookSwitch button{font-size:13px;white-space:normal;line-height:1.5;overflow-wrap:anywhere;max-width:100%}
+.life .actions button small{white-space:normal;line-height:1.4;overflow-wrap:anywhere}

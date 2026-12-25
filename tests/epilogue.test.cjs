@@ -43,15 +43,15 @@ check('区分传世库已选和收起的两件装备，塔层、首领和未完�
  takeQuest(0,0);lands().job.stage=3;finish('归隐山林');const data=JSON.stringify(S);
  assert.match(plan('scroll'),/白芦水乡.*22 岁/);Epilogue.plans();assert.equal(JSON.stringify(S),data);
 });
-check('白芦渡连续助人三年，所有灵根可得引流，水木双灵根的额外奖励只领一次',()=>{
+check('白芦渡连续助人三年，所有灵根可得引流，水木双灵根反复积累额外修为和灵草',()=>{
  const results=[];
  const snap=JSON.stringify(S);
  for(const root of [0,6]){
-  S=JSON.parse(snap);p=S.life;Object.assign(p,{root,apt:0,where:0,traits:[]});
+  S=JSON.parse(snap);p=S.life;Object.assign(p,{root,blood:0,apt:0,where:0,traits:[]});
   const steps=n=>{for(let i=0;i<n;i++){assert(actOne(2));p.events=[]}};
   steps(2);assert(!skill(2));steps(1);assert(skill(2));
   const extra=[p.exp,p.herb];actOne(1);p.events=[];steps(3);
   results.push([...extra,p.exp,p.herb]);
  }
- assert.deepEqual(results[1].map((v,i)=>v-results[0][i]),[3,1,3,1]);
+ assert.deepEqual(results[1].map((v,i)=>v-results[0][i]),[1,1,2,2]);
 });

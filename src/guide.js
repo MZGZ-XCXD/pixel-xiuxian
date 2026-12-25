@@ -112,6 +112,7 @@ const guide=(()=>{
   }
   if(page==='life'&&Adventure.view){
    const v=Adventure.view;
+   if(v==='study'&&root.querySelector('.bookSwitch')&&!seen('bookControl'))return ['bookControl','.bookSwitch','功法也能停一停','盘缠紧了？花银子的功法能先停下，斗法照样能用。借命诀可得想好了，点开再闭关会折寿哦！'];
    if(v==='tower'||v==='forge')return growthTip(a,step);
    if(v==='clans'&&Wander.solo()){
     if(Wander.invites().length&&(a==='ask'||!seen('schoolPost')))return ['schoolPost','.letters .xline','有人送帖子来啦！','有请帖就不用攒声望啦！先看看要去哪里、做什么差事。想再逛逛？点「先收着」，我替你保管。'];
@@ -133,9 +134,10 @@ const guide=(()=>{
    if(hallTab===0||hallTab===2)return ['manual','.hall .hint','传世功法','每位祖师能留下一卷功法。修好藏经阁再誊录，往后下山就有家传的本事啦！'];
   }
   if(page==='draft'){
+   if(a==='roll'&&!seen('constitution'))return ['constitution','.constitution','体质一世不变','骰子能换灵根，可换不了这副身子！看看体质擅长什么，再挑几样合拍的天赋吧。'];
    if(!seen('legacy')&&a==='trait'&&S.draft.traits.length===3&&(S.learned.length||lineage().books.length))return ['legacy','.legacyTitle','带上传承','这几项本事是前人留下的，别落在山上啦！功法和学馆传承共用栏位。点一下选中，再点一下就能换。'];
    if(a==='trait'&&S.draft.traits.length===3&&lands().maps.some(z=>z.relic))return ['gift','[data-a^="gift:"]','随行法宝','瞧，工坊送来的宝贝！每世能带一件，不挤占传承的位置。'];
-   if(review||['depart','rDepart'].includes(a))return ['draft','.talentTitle','择命入世','这九样能挑三样！想做散修就瞧瞧「孤身问道」，爱练剑就找剑招加成。骰子只换命格，选好的天赋不会丢哦！'];
+   if(review||['depart','rDepart'].includes(a))return ['draft','.talentTitle','择命入世','这九样能挑三样！想做散修就瞧瞧「孤身问道」，爱练剑就找剑招加成。重掷不会换掉体质和天赋哦！'];
   }
   if(page==='life'){
    if(['run','choose','attempt'].includes(a)&&lands().job&&canPlay(lands().job)&&lands().job.stage>0&&!seen('due'))return ['due','.routeMini','到约好的年岁啦','还记得上次没办完的事吗？时辰刚刚好，点这里就能回来接着办。','rJob','继续历练'];

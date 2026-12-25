@@ -79,7 +79,7 @@ const Adventure=(()=>{
    body+=picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);
    const list=p.spells.map(i=>{
     const n=A.level(i),on=lib.includes(i);
-    return card(line(item('spells',i),tag(A.levels[n])+' '+a.exp[i]+'/10')+'<p>'+D.spells[i][2]+'</p>'+tip('入阵后，'+A.books[i]+'。')+row(action('main:'+i,a.main===i?'当前主修':'设为主修',a.main!==i,active(a.main===i))+action('sub:'+i,a.sub.includes(i)?'卸下辅修':'设为辅修',a.main!==i&&(on||a.sub.length<2),active(a.sub.includes(i)))));
+    return card(line(item('spells',i),tag(A.levels[n])+' '+a.exp[i]+'/10')+'<p>'+D.spells[i][2]+'</p>'+tip(spellLine(i))+(Practices.ids.includes(i)?row(action('toggleBook:'+i,Practices.text(i),i!==12||!p.done.includes('borrow'),Practices.active(i)?'active':''),'bookSwitch'):'')+row(action('main:'+i,a.main===i?'当前主修':'设为主修',a.main!==i,active(a.main===i))+action('sub:'+i,a.sub.includes(i)?'卸下辅修':'设为辅修',a.main!==i&&(on||a.sub.length<2),active(a.sub.includes(i)))));
    }).join('');
    body+='<h3>修行中的功法</h3>'+tip('本世学到的功法照常影响修炼。参战的三卷还会提供额外本领。斗法得胜或办妥山河差事就有心得。熟练度达到 1、3、6、10 时进阶，每阶各加三点攻击和法强。主修小成后，本门第一招的冷却少一轮。大成时开场多一层本门蓄力，圆满时第二招伤害提高两成。出神入化后若留下传承，后人带它下山便从小成练起。')+
     (list?grid(list,2,'tiles'):card('还没有学过功法。二十岁有游师传艺，此后还能拜入门派。先用下方的基础招式就能对敌。'));
@@ -133,17 +133,17 @@ const Adventure=(()=>{
    const item=d.id<9?D.trials[d.id][5]:-1;
    const loot=d.id<9?'修为增加 '+(6+3*d.id)+' 点，另得'+(gear(item)?'六两银子':'「'+D.gear[item][0]+'」')+'。':d.id===11?'守住山门，宗门可得三点道痕。':'追兵已退，宗门可得一点道痕。';
    return wrap(picture(A.foeArts[d.id],tag('第 '+Math.max(1,d.round-1)+' 轮')+'<h2>'+(won?'胜负已分':d.result==='left'?'暂避锋芒':'负伤退下')+'</h2>'+name)+
-    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6)))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+
+    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6))+Number(p.blood===12))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+
     row(d.result==='lost'&&d.charm===7&&!a.mirror&&d.history.length?main('rewind','催动轮回镜 · 每世一次'):'')+
     row(main('settle',d.origin?'回到历练':won&&d.id!==9?'收下战利品':'结束斗法'))),'fight');
   }
   if(!A.actions(d).includes(selected))selected=0;
   const u=A.plan(d,selected),m=A.moves[selected];
   let intent=(d.stun?'对手被制住了。':e.name+' · '+(e.magic?'术法':'兵器')+' · 预计 '+e.dmg+' 点伤害');
-  if(d.star||A.hasBook(9)||h.mind>=70)intent+='　下轮将用「'+A.intent(d,1).name+'」。'+(d.star?'再下一轮是「'+A.intent(d,2).name+'」。':'');
+  if(d.star||A.hasBook(9)||A.hasBook(11)||h.mind>=70)intent+='　下轮将用「'+A.intent(d,1).name+'」。'+(d.star?'再下一轮是「'+A.intent(d,2).name+'」。':'');
   if(d.id===0&&!d.armor)intent+='　石甲尚在，挡住重击或用破甲一剑。';
   if(d.id===3&&d.ghost)intent+='　照妖镜或破甲可破除幻身。';
-  const statuses=[['引雷进度',(has(59)||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
+  const statuses=[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
   const title=d.tower?Growth.modes[d.tower.diff]+' · '+A.foeNames[d.id]:d.id<9?D.trials[d.id][0]:d.origin?'山河遭遇':'演武与纷争';
   const tool=!d.treasure&&![0,7].includes(d.charm)?action('treasure','催动'+charm[0],d.charm!==5||e.magic)+(d.charm===2?action('blade','匣中飞剑'):''):'';
   return wrap(picture(A.foeArts[d.id],line(tag(title),tag('第 '+d.round+' 轮'))+
@@ -154,7 +154,7 @@ const Adventure=(()=>{
    grid(bar(d.hp,d.hero,'lifeBar')+bar(d.mp,d.mana,'manaBar'),2)+row(statuses)+
    '<div class="duelLog" role="status">'+esc(d.text)+'</div>'+Hill.feats(d)+
    grid(A.actions(d).map(k=>{
-    const v=A.plan(d,k),[name,cost]=A.moves[k];
+    const v=A.plan(d,k),[name]=A.moves[k],cost=v.mp;
     return action('select:'+k,small(name,v.reason|| (cost?'灵力 −'+cost:'不耗灵力')),true,active(k===selected)+(v.reason?' dormant':''));
    }).join(''),4,'hotkeys')+
    card('<b>'+m[0]+'</b>　'+m[3]+'<br>'+(u.reason||((u.fast?'我方先手':'敌方先手')+' · 招式伤害 '+u.dmg+(u.hits.length>1?'（分段 '+u.hits.join('、')+'）':'')+(u.leech?' · 吸血 '+u.leech:'')+(u.thunder?' · 引雷 '+u.thunder:'')+(u.combo?' · 连击 '+u.combo:'')+' · 预计受击 '+u.hit+(u.fast&&u.stop?' · 打断来招':'')+(u.failAim?' · 有失守风险':'')))+
@@ -346,6 +346,7 @@ const Adventure=(()=>{
     if(Wander.learn(i))toast('「'+Wander.paths[i]+'」已练到第 '+Wander.skill(i)+' 层。');
    }
    else if(['keep','hone','align','mode','climb','repeat','seal'].includes(op))Hill.extra(op,i);
+   else if(op==='toggleBook'&&view==='study')Practices.toggle(i);
    else if(op==='practice')A.start(9);
    else if(['main','sub'].includes(op))A.setManual(i,op==='main');
    else if(op==='slot'){
