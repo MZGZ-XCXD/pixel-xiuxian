@@ -23,6 +23,7 @@ for(const [w,h] of sizes){
  command('hall:1');check('pupils');command('home');command('depart');check('draft');
  S.draft.traits=S.draft.offers.slice(0,3);command('begin');check('life');
  command('brew');check('brew');command('close');
+ command('brew');check('doseTabs');command('doseTab:2');check('doseCaps');command('doseTab:7');check('doseHunt');command('doseTab:9');check('doseSource');command('close');
  command('rAtlas');check('atlas');command('rLog');check('ledger');command('rAtlas');command('rRegion:0');check('story');command('rTab:1');check('shop');command('rTab:2');check('station');command('rTab:3');check('trial');command('rTab:0');command('rTake:0');check('field0');
  const job=lands().job;job.phase=3;job.turn=job.rounds;render();guide.draw('zrow');check('retry');command('rRetry');
  job.phase=1;job.goals.fill(0);job.marks=job.need;render();guide.draw('zrow');check('reward');command('rResolve:1');check('wait');command('rLife');check('returnTrip');

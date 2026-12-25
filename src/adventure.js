@@ -133,7 +133,7 @@ const Adventure=(()=>{
    const item=d.id<9?D.trials[d.id][5]:-1;
    const loot=d.id<9?'修为增加 '+(6+3*d.id)+' 点，另得'+(gear(item)?'六两银子':'「'+D.gear[item][0]+'」')+'。':d.id===11?'守住山门，宗门可得三点道痕。':'追兵已退，宗门可得一点道痕。';
    return wrap(picture(A.foeArts[d.id],tag('第 '+Math.max(1,d.round-1)+' 轮')+'<h2>'+(won?'胜负已分':d.result==='left'?'暂避锋芒':'负伤退下')+'</h2>'+name)+
-    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6))+Number(p.blood===12))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+
+    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6))+Number(p.blood===12))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+(won&&Alchemy.spoils(d)?tip(Alchemy.spoils(d)):'')+
     row(d.result==='lost'&&d.charm===7&&!a.mirror&&d.history.length?main('rewind','催动轮回镜 · 每世一次'):'')+
     row(main('settle',d.origin?'回到历练':won&&d.id!==9?'收下战利品':'结束斗法'))),'fight');
   }
@@ -143,7 +143,7 @@ const Adventure=(()=>{
   if(d.star||A.hasBook(9)||A.hasBook(11)||h.mind>=70)intent+='　下轮将用「'+A.intent(d,1).name+'」。'+(d.star?'再下一轮是「'+A.intent(d,2).name+'」。':'');
   if(d.id===0&&!d.armor)intent+='　石甲尚在，挡住重击或用破甲一剑。';
   if(d.id===3&&d.ghost)intent+='　照妖镜或破甲可破除幻身。';
-  const statuses=[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
+  const statuses=(d.medicine?tag(Alchemy.name(d.medicine.id,d.medicine.best)):'')+[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
   const title=d.tower?Growth.modes[d.tower.diff]+' · '+A.foeNames[d.id]:d.id<9?D.trials[d.id][0]:d.origin?'山河遭遇':'演武与纷争';
   const tool=charm&&!d.treasure&&![0,7].includes(d.charm)?action('treasure','催动'+charm[0],d.charm!==5||e.magic)+(d.charm===2?action('blade','匣中飞剑'):''):'';
   return wrap(picture(A.foeArts[d.id],line(tag(title),tag('第 '+d.round+' 轮'))+

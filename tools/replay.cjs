@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
 const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.29\.\d+$/.test(D.version))throw Error('Requires v0.29.x');
+ if(!/^0\.30\.\d+$/.test(D.version))throw Error('Requires v0.30.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -25,7 +25,7 @@ function driver(N,flags){
   const previous=Growth.get().xp.map(n=>Math.floor(n/8));
   if(!lands().job&&todo&&!takeQuest(todo[0],todo[1]))throw Error("cannot start "+todo+" $"+S.res+" #"+S.count);
 
-  const stats={acts:0,events:0,confirms:0,attempts:0,pills:0,herbYears:0,work:0,training:0,wander:0,herbGain:0,tripMoney:0,trialMoney:0,examExp:0,storyExp:0,successMoney:0,herbSpent:0,gathers:0,actionExp:0,firstHerb:0,firstMoney:0,firstExp:0,married:0,peakHerb:0,herb30:0,money30:0,exp30:0,exp60:0,herb60:0,money60:0,hasGather:0,hasPill:0,schoolDone:0};
+  const stats={tonics:0,extraYears:0,statGain:0,acts:0,events:0,confirms:0,attempts:0,pills:0,herbYears:0,work:0,training:0,wander:0,herbGain:0,tripMoney:0,trialMoney:0,examExp:0,storyExp:0,successMoney:0,herbSpent:0,gathers:0,actionExp:0,firstHerb:0,firstMoney:0,firstExp:0,married:0,peakHerb:0,herb30:0,money30:0,exp30:0,exp60:0,herb60:0,money60:0,hasGather:0,hasPill:0,schoolDone:0};
   const ages=Array(10).fill(null);
   const steps=Array(9).fill(0);
   let n=0;
@@ -89,6 +89,39 @@ function driver(N,flags){
     if(!stats.firstExp&&p.age===19){stats.firstExp=p.exp;stats.firstHerb=p.herb;stats.firstMoney=p.money}
    }
   }
+  // herb 走正常采集与炼制。ceiling 免除药材和银两成本，用来测试收益上限。
+  function tonic(){
+   const stress=flags.route==='ceiling';
+   if(!Alchemy.free()||(!stress&&flags.route!=='herb'))return false;
+   const a=p.alchemy;
+   function consume(id){
+    if(Alchemy.blocked(D.formulas[id],true))return false;
+    const reserve=[p.herb,p.money,a.mat.slice()];
+    if(stress){p.herb=p.money=100;a.mat.fill(10)}
+    const ok=Alchemy.make(id,stress&&S.book.pills.includes(id));
+    if(stress)[p.herb,p.money,a.mat]=reserve;
+    if(!ok)return false;
+    if(!Alchemy.take(id))throw Error('medicine '+id);
+    stats.tonics++;stats.acts+=2;stats.extraYears=a.life;stats.statGain=a.gain.reduce((x,y)=>x+y,0);
+    return true;
+   }
+   if(p.hurt)return consume(33)||consume(32)||consume(31);
+   if(stress){
+    for(const id of [30,29,28,27,26,23,20,17,24,21,18])if(consume(id))return true;
+    if(!a.aura&&!ready())return consume(14)||consume(9);
+    return false;
+   }
+   if(ready()&&p.limit-p.age>=risk().years)return false;
+   // 每境首次补益，尽量不占用下一炉破境丹的材料。
+   const k=p.rank>>2;
+   const id=p.rank>=13&&!a.used[28]?28:p.rank>=9&&!a.used[27]?27:p.rank>=5&&!a.used[26]?26:p.rank>=1&&!a.used[17]?17:-1;
+   if(id<0||Alchemy.blocked(D.formulas[id],true)||p.limit-p.age<3)return false;
+   const [h,m]=Alchemy.cost(id),[rh,rm]=makeCost(k),mat=D.formulas[id].mat;
+   if(!a.mat[mat]){const [,w,act]=D.ingredients[mat];play(act,1,w);return true}
+   if(p.herb<h+rh){play(6,1,3);return true}
+   if(p.money<m+rm){play(1,1,1);return true}
+   return consume(id);
+  }
   function nextAction(){
    if(p.duel){while(!p.duel.result){Arts.act(p.duel,Arts.auto(p.duel));stats.acts++}Arts.settle();return}
    if(p.events.length){chooseEvent();return}
@@ -96,6 +129,7 @@ function driver(N,flags){
     const i=(p.trained||0)%3===2?1:0;
     if(Potential.train(i)||Potential.train(1-i)||Potential.train(2)){stats.acts++;return}
    }
+   if(tonic())return;
    if(p.hurt){play(4,6);return}
    stats.peakHerb=Math.max(stats.peakHerb,p.herb);
    if(p.task>=3)stats.schoolDone=1;
@@ -236,7 +270,7 @@ function driver(N,flags){
    const row=life({school:true,focus:true,pill:true,supply:true,roll:true,risky:mode==='risk'});
    const snap=S.history[0].growth;
    if(snap.startRate!==before.rate||snap.nextRate!==Growth.pace().rate)throw Error('归山速度与下一世不符');
-   rows.push({rank:row.rank,asc:row.end==='渡尽天劫',rate:before.rate});
+   rows.push({tonics:row.tonics,years:row.extraYears,stat:row.statGain,rank:row.rank,asc:row.end==='渡尽天劫',rate:before.rate});
    if(mode==='none')continue;
    if(mode==='build'){
     collect(S.at+900000);

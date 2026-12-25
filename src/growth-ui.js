@@ -155,7 +155,7 @@ const Hill=(()=>{
    const drop=Math.floor((k?5+k*2:3+Math.floor(f/5)+(q.boss?2:0))*G.mult[mode]);
    return box(line(q.title,past?'最快 '+past+' 轮':q.boss?'首领亲自应战':'可以自动出招')+
     '<p>'+Arts.foeNames[q.id]+' · 气血 '+q.hp+' · '+rankName(q.rank)+'</p>'+
-    hint(G.traits[q.type])+btn('xclimb:'+(k||-f),(clear?'重战 · 只记用时':'挑战 · 星髓 '+drop+'、精铁 '+(1+mode)),'wide'+(clear?'':' primary')));
+    hint(G.traits[q.type]+(k&&!clear?Alchemy.spoils({result:'won',tower:{k}}):''))+btn('xclimb:'+(k||-f),(clear?'重战 · 只记用时':'挑战 · 星髓 '+drop+'、精铁 '+(1+mode)),'wide'+(clear?'':' primary')));
   }
   return box(line('通天塔 · 已过 '+g.floor+' 层','本世战力 '+score)+
    line('星髓 '+g.stores[3]+' 份','镇妖印 '+g.seal+' 级')+

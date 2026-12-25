@@ -256,10 +256,11 @@ const Growth=(()=>{
   p.duel=null;
   if(d.result==='won'){
    if(better)g.bests[q.key]=turns;
+   const medicine=Alchemy.spoils(d,true);
    if(q.k)add(p.bossLoot??=[],q.k);else g.floor=Math.max(q.n,g.floor);
    g.stores[3]+=drop;
    if(drop)Arts.sheet().iron+=1+q.diff;
-   Arts.record(q.title+'，'+turns+' 轮得胜。'+(drop?'带回 '+drop+' 份星髓和 '+(1+q.diff)+' 份精铁。':'本次只记用时。'));
+   Arts.record(q.title+'，'+turns+' 轮得胜。'+(drop?'带回 '+drop+' 份星髓和 '+(1+q.diff)+' 份精铁。':'本次只记用时。')+medicine);
   }
   return true;
  }

@@ -204,20 +204,22 @@ const Arts=(()=>{
   }
   return true;
  }
+ function addPractice(a,k,n){
+  const old=level(k);
+  a.exp[k]=Math.min(10,a.exp[k]+n);
+  if(a.exp[k]===10&&a.insight)a.insight[k]=0;
+  if(level(k)>old){
+   note('《'+D.spells[k][0]+'》已练到'+levels[level(k)]+'。');
+   if(level(k)===4)add(S.inscriptions??=[],k);
+  }
+ }
  function improve(){
   const a=sheet();
   for(const k of selected()){
    if(a.exp[k]>=10)continue;
-   const old=level(k),carry=a.insight??=Array(21).fill(0);
+   const carry=a.insight??=Array(21).fill(0);
    const gain=carry[k]+2*Potential.value(p.wit);
-   a.exp[k]=Math.min(10,a.exp[k]+1+Math.floor(gain/200));
-   carry[k]=a.exp[k]===10?0:gain%200;
-   if(level(k)>old){
-    note('《'+D.spells[k][0]+'》已练到'+levels[level(k)]+'。');
-    if(level(k)===4){
-     const manuals=S.inscriptions??=[];add(manuals,k);
-    }
-   }
+   carry[k]=gain%200;addPractice(a,k,1+Math.floor(gain/200));
   }
  }
  function equipment(a,kind,seed){
@@ -315,7 +317,7 @@ const Arts=(()=>{
   if(o.pair===1)p.duel.water++;
   if(t.charge)p.duel[['sword','water','puppet','star','debt','soul','wind'][family(a.main)]]++;
   if(hasBook(0)&&family(a.main)===0)p.duel.sword++;
-  Innate.open(p.duel,h);
+  Innate.open(p.duel,h);Alchemy.start(p.duel);
   return true;
  }
  function intent(d,t=0){
@@ -345,24 +347,25 @@ const Arts=(()=>{
    k===8&&!d.water?'先用叠浪':k===10&&!d.puppet?'先放木甲':k===12&&!d.star?'先占星':k===13&&d.hp<=35?'气血不足':
    k===14&&!d.debt?'先出血刃':k===16&&!d.soul?'先引魂':'';
   const attacking=![1,3,9,17].includes(k),lightStop=k===5&&p.root===9&&[2,7].includes(e.k);
-  const magic=[7,8,10,11,12,14,15,16].includes(k),fast=lightStop||[1,3,8,9,12,17].includes(k)||h.speed>=e.speed;
+  const magic=[7,8,10,11,12,14,15,16].includes(k),fast=lightStop||[1,3,8,9,12,17].includes(k)||h.speed+Alchemy.effect(d,'fast')+Alchemy.effect(d,'speed')>=e.speed;
   const t=training();
   const ratio=[1,0,1.6,0,1.15,2.1,1.6+d.sword*.78,1.35,1.45+.38*d.water,0,1.5+d.puppet*.74,.78,2.4,2.05,1.9+d.debt*.52,.85,1.8+.65*d.soul,0,d.wind?3.1:1.55][k];
   const def=(magic?20+d.rank*2+(d.id%2?20:0):26+d.rank*2+(d.id===0&&!d.armor&&k!==4?65:0))*(d.armor||k===4?.5:1)*(d.ghost&&k!==4?1.4:1);
-  const crit=roll(d,0)<h.crit,weak=e.k===3;
+  const critRate=h.crit+Alchemy.effect(d,'crit');
+  const crit=roll(d,0)<critRate,weak=e.k===3;
   const mastery=level(a.main);
   const factor=(1+(hasBook(2)&&attacking&&((d.attacks||0)+1)%3===0?.5:0)+(weak?.42:0)+(d.id===12||d.id===14?d.bonus*.07:0)+(a.main>=0?.04*mastery:0))*
    (crit?h.force/100:1)*(magic&&hasBook(10)?1.08:1);
   const {weapon}=Growth.equipInfo(a),boost=(weapon>=4&&d.round===1?1.18:1)*(weapon===5&&d.armor?1.2:1)*(magic&&d.round===1?1+.04*Math.floor(Growth.level(4)/5):1);
   const sword=[0,2,4,5,6].includes(k),fx=h.fx;
-  const bonusPct=Innate.attack(d,k,sword,magic)+35*Number(lightStop)+
+  const bonusPct=Alchemy.effect(d,magic?'spell':'attack')+Alchemy.effect(d,'speed')+Innate.attack(d,k,sword,magic)+35*Number(lightStop)+
    Number(sword&&d.round===1)*10*hasBook(1)+15*Number(sword&&has(59)&&!d.swordUses)+
    20*Number(magic&&hasBook(11)&&[1,7].includes(e.k))+5*Number(k===16&&hasBook(17))*Math.min(3,p.wish.length)+
    (d.nextStrike||0)+4*Fate.schools()+(sword?fx[9]+12*has(20)+25*Number(has(43)&&d.round===1):0)+(magic?fx[10]:0)+
    12*Number(d.armor>0&&has(44))+25*Number(k===18&&d.wind&&has(45))+20*Number(k===12&&has(49))+
    20*Number(k===13&&has(29))+25*Number(d.hp*2<d.hero&&has(55));
   const raw=(1+bonusPct/100)*boost*(1+.08*Wander.skill(2))*(d.tower?Growth.damageFactor(d,magic,k,weak):1)*(magic?h.magic:h.atk)*ratio*factor*100/(100+def*(1-(fx[7]+16*Number(p.root===20))/100))*(t.n>=3&&t.finisher===k?1.2:1)*([7,8].includes(k)&&d.charm===1?1.2:1);
-  const hits=k===5?[0,1,2].map(n=>Math.floor(raw/3*(n&&roll(d,n+1)<h.crit?h.force/100:1)/(n&&crit?h.force/100:1))):[Math.floor(raw)];
+  const hits=k===5?[0,1,2].map(n=>Math.floor(raw/3*(n&&roll(d,n+1)<critRate?h.force/100:1)/(n&&crit?h.force/100:1))):[Math.floor(raw)];
   if(Growth.level(3)>=10&&d.round%3===0&&[0,2,4,5,6].includes(k))hits.push(Math.floor(raw*(.18+Growth.level(3)*.004)));
   const direct=hits.reduce((v,n)=>v+n,0);
   const lightning=fx[11]+45*has(59)+35*Number(p.root===22);
@@ -414,7 +417,10 @@ const Arts=(()=>{
   let heal=h.regen+u.leech,mp=(hasBook(18)?5:0)+h.fx[16],damage=u.dmg;
   let extra='';
   const rebirth=()=>{
-   if(p.blood!==21||d.reborn)return false;
+   if(p.blood!==21||d.reborn){
+    const pct=Alchemy.effect(d,'phoenix');if(!pct||d.risen)return false;
+    d.risen=true;d.hp=Math.ceil(d.hero*pct/100);extra+='涅槃丹护住了你的心脉。';return true;
+   }
    d.reborn=true;d.hp=Math.ceil(d.hero*.3);extra+='不灭神体护住心脉，你恢复了三成气血。';return true;
   };
   const first=!u.fast&&u.hit>=d.hp;
@@ -521,7 +527,7 @@ const Arts=(()=>{
     line+='修为增加 '+v+' 点。';
     if(gear(item)){p.money+=6;line+='得到六两银子。'}else{gain('gear',item);line+='收下了「'+D.gear[item][0]+'」。'+(item<4?'下次斗法前，可以去百宝阁携带这件灵宝。':'')}
    }
-   line+=equipment(a,null,d.seed);
+   line+=equipment(a,null,d.seed)+Alchemy.spoils(d,true);
    if(id>=10){
     a.feud=0;a.rep[a.enemy]=0;a.merit++;a.defence+=Number(id===11);
     S.res[2]+=id===11?3:1;line+='追兵退去，宗门得到 '+(id===11?3:1)+' 点道痕。';
@@ -552,5 +558,5 @@ const Arts=(()=>{
   if(d&&(!a||(d.loan?d.id!==0||d.charm!==2:d.charm!==a.charm)||!['','job'].includes(d.origin)||!!d.origin!==[12,13,14].includes(d.id)||[10,11].includes(d.id)&&a.enemy<0))return false;
   return !d||!!a&&frame(d)&&Array.isArray(d.history)&&d.history.length<=3&&d.history.every(f=>frame(f)&&f.id===d.id&&f.origin===d.origin&&f.seed===d.seed&&f.charm===d.charm);
  }
- return {remember,training,waitTime,books,levels,moves,treasures,schools,foeNames,foeArts,forgeNames,mods,titles,sheet,selected,hasBook,family,level,skills,setManual,improve,stats,record,reputation,politics,forge,start,intent,actions,plan,useTreasure,act,aid,rewind,auto,settle,valid};
+ return {remember,training,waitTime,books,levels,moves,treasures,schools,foeNames,foeArts,forgeNames,mods,titles,sheet,selected,hasBook,family,level,skills,setManual,improve,addPractice,stats,record,reputation,politics,forge,start,intent,actions,plan,useTreasure,act,aid,rewind,auto,settle,valid};
 })();

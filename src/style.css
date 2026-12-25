@@ -601,3 +601,34 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .potential.stat strong{font-size:.9em;color:var(--gold);min-width:4.5em;text-align:right}
 .potential.stat meter{min-width:0;width:2em}
 .hero .entry .potential{padding-bottom:.2em}
+/* 丹房的药引、次数与操作跟随各自丹方。 */
+.modal.brew,.modal.alter{width:min(780px,96vw)}
+.brew .inside{padding:1em 1.2em 1.2em}
+.doseNav,.doseLimits,.doseGrid,.doseBtns{display:grid;gap:.5em;min-width:0}
+.doseNav{grid-template-columns:repeat(5,minmax(0,1fr));gap:.4em}
+.doseNav button,.doseBtns button,.doseCard button,.doseGrid button,.alterPick{white-space:normal;min-width:0;padding:.5em .3em}
+.doseStock,.activeDose{display:block;color:var(--gold);margin:.55em 0}
+.doseIntro{margin:.7em 0;color:#e0ddc7}
+.doseGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em}
+.doseGrid .entry{margin:0;display:flex;flex-direction:column;min-width:0}
+.doseGrid .line{flex-wrap:wrap;gap:.15em .5em;margin:0}
+.doseGrid .entry:only-child{grid-column:1/-1}
+.doseGrid .entry p{margin:.35em 0}
+.doseGrid .entry>small{display:block;margin:.25em 0;color:#c5ddd0}
+.doseGrid .entry>small.doseWarn,.dosePath{color:#edce96}
+.doseBtns{display:flex;flex-wrap:wrap;margin-top:auto;padding-top:.4em}
+.doseBtns button{flex:1 1 6.5em}
+.doseGrid button.wide{margin-top:.42em;width:100%}
+.doseLimits{grid-template-columns:repeat(3,1fr);text-align:center;margin:.55em 0;font-size:.94em;color:#a9e7cf}
+.doseLimits span{border:1px solid var(--rule);background:#061d255c;padding:.4em .1em}
+.alterPick{display:block;width:100%;text-align:left;padding:.7em 1em;margin:.6em 0}
+.alter .doseBtns{position:sticky;bottom:0;background:var(--ink);padding:.5em}
+@media(max-width:680px){
+ .doseGrid{grid-template-columns:minmax(0,1fr)}
+ .brew .inside{padding:.75em}
+ .doseNav{gap:.28em}
+ .doseNav button{font-size:.96em;padding:.4em .05em}
+ .doseStock{font-size:.93em}
+ .doseGrid .entry{padding:.75em}
+ .doseLimits{font-size:.86em}
+}

@@ -88,7 +88,15 @@ const guide=(()=>{
     case 'book':return ['book','.book .tabs .active','图鉴','我把你见过的东西分门别类记下啦。换一栏翻翻，就知道还有哪些没见过了。'];
     case 'medals':return ['medals','.medals .cap','成就','别小看这本册子！有些灵根、门派和故人，要拿到对应成就，往后的日子里才有机会遇见。'];
     case 'history':return ['history','.history .progressRows','前尘录','历代的事都记在这儿啦。头一回飞升后，还能回来看看人间篇有哪些心愿没了。'];
-    case 'brew':return ['brew',target('craft'),'炼丹','缺灵草就去采药，缺银子就去谋生。炼好的丹先收着，要闯大境界时再吃。'];
+    case 'brew':
+     if(a==='doseTab'){
+      if(furnaceTab===2||furnaceTab===3)return ['doseCaps',target('doseTab:'+furnaceTab),'给以后留个位置吧','属性丹一世六枚，延寿丹三枚。给好丹留个位置吧！'];
+      if(furnaceTab===9)return ['doseSource',target('doseTab:9'),'我替你记着呢','不必一趟采齐。瞧，采了几年我都替你记着呢！'];
+      if(furnaceTab===7)return ['doseHunt',target('doseTab:7'),'这些丹得靠你出招！','看准对手，每世头一回打赢就能拿到！'];
+     }
+     if(a!=='brew')return;
+     if(!seen('brew'))return ['brew',target('craft'),'炼丹','先拿灵草和银子炼一枚，闯大境界时再吃哦！'];
+     return ['doseTabs',target('doseTab:9'),'丹炉添新方啦','缺了哪味药？点「药引」，我带你去找！'];
     case 'break':return ['preparation',target('pill'),'破境准备','先看一眼胜算！有丹药就能选服丹，也可以花一年静心。看看还有多少寿元，再决定要不要闯。'];
     case 'social':return ['social','.social .cap','尘缘','想见老朋友，就在这里拜访。情分到了四点，可以陪对方了却心愿。满五点还得办完心愿，才能结为道侣哦。'];
     case 'retire':return ['retire',target('finish'),'归隐','归隐会结束这一世。只想回山看看？点继续修行，再选返回宗门就好。可别手快呀！'];
