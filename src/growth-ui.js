@@ -88,7 +88,8 @@ const Hill=(()=>{
  }
  function relics(g){
   return hint('在百宝阁花 3 点道痕，便能把一件装备交给后人。兵器、防具各留一件，每世可带两件下山。后人带走的是副本。改造后要重新传世，才能更新库里的原件。')+
-   grid(2,g.relics.map((o,j)=>o?box(line(Arts.forgeNames[o.kind],rr[o.quality]+'品 · '+Arts.mods[o.mod])+
+   grid(2,g.relics.map((o,j)=>o?box(line(Arts.forgeNames[o.kind],rr[o.quality]+'品 · '+Affix.lines(o).length+' 条')+
+    hint(Affix.lines(o).map(t=>Affix.describe(o,t)).join('<br>'))+
     hint(G.series[o.kind%4]+'套 · 温养 '+o.lv+' 级，精炼 '+o.refined+' 级。')+
     btn('gWear:'+j,g.wear[j]?'下次带走 · 点击收起':'下次带走',g.wear[j]?'active':'')):box(['尚未留下兵器。','尚未留下防具。'][j])).join(''),'tiles')+
     '<h3>两件同系即可成套</h3>'+G.sets.map((s,i)=>line(G.series[i],s)).join('')+
@@ -97,7 +98,7 @@ const Hill=(()=>{
  }
  function records(g){
   return box(line('最高战力 '+g.peak,'最高伤害 '+g.blow)+line('通天塔 '+g.floor+' 层','斗法胜场 '+g.victories)+
-   hint('战力取决于气血、灵力、攻防、暴击和身法。最高伤害记录一次出手的总伤害。演武场切磋不计入。'),'growthHero')+
+   hint('战力综合估算攻防、气血、灵力、闪避、回复和斗法词条。修炼与破境词条另算。最高伤害记录一次出手的总伤害。演武场切磋不计入。'),'growthHero')+
    (Object.keys(g.bests).length?Object.entries(g.bests).reverse().map(([key,val])=>{
     const [t,m]=key.split('_');return line((t[0]==='B'?G.bosses[+t.slice(1)-1]:'通天塔第 '+t.slice(1)+' 层')+' · '+G.modes[m],val+' 轮');
    }).join(''):hint('下山后去通天塔挑战，打赢后会在这里记下最快回合。'));

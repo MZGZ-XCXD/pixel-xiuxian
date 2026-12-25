@@ -109,3 +109,12 @@
 .roamSkills button:disabled{opacity:.84}
 .roamSkills button:disabled small{opacity:1}
 @media(max-width:520px){.roamPlaces{grid-template-columns:repeat(2,minmax(0,1fr))}.xp .roamSkills{grid-template-columns:1fr}.xp .roamSkills button{padding:.62em}}
+
+.inscriptions{margin:.5em 0;border-block:1px solid #466565}
+.insLine{display:flex;gap:.6em;align-items:center;justify-content:space-between;padding:.32em 0;color:#d0e9de;line-height:1.5}
+.insLine+.insLine{border-top:1px dashed #365158}
+.insLine span{min-width:0;overflow-wrap:anywhere}
+.insLine button{flex:none;min-height:36px;padding:.3em .65em}
+.insChoices{background:#0b2128;padding:.55em;margin-bottom:.5em}
+.insChoices button{font-size:.91em;white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding:.5em .3em}
+@media(max-width:420px){.insChoices .xgrid{grid-template-columns:minmax(0,1fr)}}

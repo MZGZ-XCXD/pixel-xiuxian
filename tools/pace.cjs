@@ -3,7 +3,7 @@
 const simulate=require('./replay.cjs'),fs=require('node:fs');
 const [route='train',sample='300',path]=process.argv.slice(2);
 const n=Number(sample),lives=route==='half'?50:36;
-if(!Number.isInteger(n)||n<1||!['train','build','none','half','risk'].includes(route))throw Error('node tools/pace.cjs train|build|none|half|risk [档数] [结果.json]');
+if(!Number.isInteger(n)||n<1||!['train','build','none','half','risk','talents'].includes(route))throw Error('node tools/pace.cjs train|build|none|half|risk|talents [档数] [结果.json]');
 const runs=Array.from({length:n},(_,i)=>simulate(Object.create(Math),i+1,{route,lives}));
 const median=a=>a.sort((a,b)=>a-b)[Math.ceil(n/2)-1];
 const pct=count=>+(100*count/n).toFixed(1);

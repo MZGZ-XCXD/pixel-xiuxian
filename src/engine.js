@@ -71,7 +71,7 @@ function draft(){
  if(S.life||S.draft||S.end)return;
  const b=pool('blood').slice(1);
  S.draft={name:pick(['陆青崖','顾长风','江照月','秦不渡','云知微','许归舟']),face:0,
- rolls:[],choice:0,offers:draw('traits',9),traits:[],legacy:S.learned.filter((x,i,a)=>a.findIndex(y=>(x>>1)===(y>>1))===i).slice(0,S.level[0]),blood:b.length&&chance(30)?pick(b):0};
+ rolls:[],choice:0,offers:Fate.offers(),traits:[],legacy:S.learned.filter((x,i,a)=>a.findIndex(y=>(x>>1)===(y>>1))===i).slice(0,S.level[0]),blood:b.length&&chance(30)?pick(b):0};
  roll();
 }
 function toggle(k,i){
@@ -143,7 +143,7 @@ function gain(k,i){
 }
 function lesson(ids){
  const a=ids.filter(i=>!spell(i)&&openItem('spells',i,p.ach));
- const n=2+Number(p.gift===11||p.root===0&&ids[0]===18||has(11)&&!p.done.includes('read')||chance(p.wit/3));
+ const n=2+Number(p.gift===11||p.root===0&&ids[0]===18||has(11)||chance(p.wit/3));
  if(a.length)queue('learn',...sample(a,n));
  else{p.exp+=6;note('你把旧招式又练了一遍，修为增加了 6 点。')}
 }
@@ -182,12 +182,14 @@ function risk(use=false,focus=false){
  const j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
  let mod=Growth.boon('rate')+Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
- if(major)mod+=3*Wander.skill(1);
+ mod+=Affix.total(p.arts,14);
+ if(major)mod+=3*Wander.skill(1)+Number(use&&has(50))*4+Number(j>=4&&has(57))*5;
+ else if(has(51))mod+=4;
  let pct=cap(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0),98);
- let shield=has(16)&&!p.done.includes('save')||Growth.protect();
+ let shield=has(32)&&!p.done.includes('revive')||has(16)&&!p.done.includes('save')||Growth.protect();
  let death=[1,5,8,10,12,16,20,25,30][j],loss=major?Math.max(1,Math.ceil((target()-target(Math.max(0,p.rank-1)))*.55)):0;
  if(p.rank===0)loss=4;
- return {j,base,mod,retry,pct,death,shield,loss,years:row[7]+Number(focus&&!p.calm),hurt:Math.max(1,2+(j>>1)-Number(p.gift===8)-Math.floor(Growth.level(0)/20)),fatal:shield?0:Number(((100-pct)*death/100).toFixed(2))};
+ return {j,base,mod,retry,pct,death,shield,loss,years:row[7]+Number(focus&&!p.calm),hurt:Math.max(1,2+(j>>1)-Number(p.gift===8)-Number(has(53))-Math.floor(Growth.level(0)/20)),fatal:shield?0:Number(((100-pct)*death/100).toFixed(2))};
 }
 function makeCost(j){const d=D.pills[j];return [d[3],d[4]-Number(gear(4))]}
 function brew(j){
@@ -211,16 +213,17 @@ function attempt(use,focus,path){
  const ok=chance(pct);let msg='',fatal=false;
  p.last=-1;p.streak=0;
  if(ok){
-  p.rank++;p.limit=D.realms[j][5]+Growth.boon('years')-p.cut;p.fails=0;
+  p.rank++;p.limit=D.realms[j][5]+Growth.boon('years')+(p.bonusLife||0)-p.cut;p.fails=0;
   if(!j&&legacy(2))p.exp+=3;
   if(j===2&&p.school<0)medal(8);
   if(spell(14))p.money+=8;
   if(path===0)p.herb+=2;else p.money+=3;
   msg='你已经迈入'+rankName(p.rank)+'。'+(path?'你收到了 3 两银子。':'你收到了 2 株灵草。');
  }else{
+  if(has(27))p.setbacks=Math.min(4,(p.setbacks||0)+1);
   p.fails++;const k=Math.random()*100;
   if(k<r.death){
-   if(r.shield){const talent=has(16)&&!p.done.includes('save');once(talent?'save':'reborn');p.hurt=3;msg='你靠'+(talent?'「向死而生」':'长生修习')+'保住了性命，还需要养伤三年。'}
+   if(r.shield)msg=Fate.saveDeath();
    else{fatal=true;msg='冲击'+D.realms[j][0]+'失败，雷火入体，身死道消。'}
   }else if(k<r.death+35){
    let lost=Math.min(p.exp-(p.rank?target(p.rank-1):0),r.loss);
@@ -240,6 +243,7 @@ const jobPlace=[2,0,1,1,4,5],jobAct=[0,2,1,2,1,2];
 function taskDone(){
  const i=p.school;medal(3);Arts.reputation(i,2);
  if(has(17))p.exp+=5;
+ if(has(14)&&p.age<p.due-2)Arts.reputation(i,2);
  if(i===0)gain('gear',1);
  if(i===3)gain('gear',3);
  if(i===4)queue('debt');
@@ -288,18 +292,19 @@ function localGain(i){
  const [,,key,n]=localFinds[i];
  return {exp:n+' 点修为',money:n+' 两银子',herb:n+' 株灵草'}[key];
 }
+const tradeYears=()=>legacy(1)||spell(8)||has(19)?3:6;
 function actOne(act,friend=-1){
  const w=p.where,code=act*10+w,startExp=p.exp;
  if(p.hurt&&act!==4||act===4&&!p.hurt||act===5&&p.rank<9||act===7&&!alive(friend))return false;
- let price=spell(18)||has(0)&&!p.done.includes('free')?0:1;
+ const next=p.last===code?p.streak+1:1;
+ const price=spell(18)||has(0)&&next%3===1?0:1;
  if(act===0&&p.money<price)return false;
  p.streak=p.last===code?p.streak+1:1;p.last=code;
  const n=p.streak,rt=p.root;
  if(act===0){
-  if(has(0))once('free');
   const sword=spell(0)&&p.money>=3;
   p.money-=price+(sword?2:0);p.exp+=(spell(18)?2:3)+(sword?5:0);
-  if(n===3&&has(7)&&once('focus'))p.exp+=2;
+  if(n%3===0&&has(7))p.exp++;
   if(n===3&&rt===7&&once('fearth')){p.exp+=3;p.money+=2}
   if(n===6&&rt===4&&once('fire'))p.exp+=3;
   if(n===6&&has(20)&&p.spells.some(i=>i<3)&&once('sharp'))p.exp+=6;
@@ -314,7 +319,9 @@ function actOne(act,friend=-1){
  }else if(act===1){
   p.money+=3+2*Number(p.gift===5)+Number(gear(5))+Number(spell(1))+(spell(13)?4:0)+(skill(1)?2:0)+(spell(19)?2:0);
   p.exp+=(spell(1)?2:0)+Number(spell(19))+(p.blood===2?2:0);
-  if(n===3&&has(6)&&once('hands'))p.money+=3;
+  if(n%3===0&&has(6))p.money+=3;
+  if(n%2===0&&has(35))p.money+=2;
+  if(has(18)&&p.boat>0)p.money+=2;
   if(n%3===0&&spell(6))p.money+=6;
   if(w===1)gain('skills',4);
   if(w===0){
@@ -331,13 +338,17 @@ function actOne(act,friend=-1){
   if(w===5){p.exp+=(rt===10?2:0)+(spell(15)?3:0);if(p.blood===3)p.herb++}
   if(w===0&&n===3){gain('skills',2);if(rt===6&&once('ww')){p.exp+=3;p.herb++}}
   if(n===3&&rt===2&&once('wood'))p.exp+=2;
-  if(n===3&&has(12)&&once('doctor')){p.money+=3;if(alive(w))bond(w,1)}
+  if(n%3===0){
+   if(has(34))p.exp+=2;
+   if(has(5)&&p.done.includes('lit'))p.exp+=2;
+  }
+  if(n===3&&has(12)&&once('doctor'+w)){p.money+=3;if(alive(w))bond(w,1)}
   if(alive(w)&&n%3===0)bond(w,1);
  }else if(act===3){p.calm=true;note('你静下心来理顺了气息。下次突破大境界时，成功率会提高 12 个百分点。')}
  else if(act===4){p.hurt--}
- else if(act===5){Wander.travel();p.exp+=2+Wander.skill(0)+Number(spell(10))+Number(gear(0))+Number(skill(0));if(n%15===0)p.herb++;if(n%10===0&&p.gift===9)p.exp+=6}
- else if(act===6){p.herb+=2+Number(skill(3))+Number(p.pet)+Number(p.gift===3);p.exp++}
- else if(act===7){bond(friend,1+Number(skill(4))+Number(has(8)&&once('chat')));p.exp+=2}
+ else if(act===5){if(has(52))once('roam'+w);Wander.travel();p.exp+=2+Wander.skill(0)+Number(spell(10))+Number(gear(0))+Number(skill(0));if(n%15===0)p.herb++;if(n%10===0&&p.gift===9)p.exp+=6}
+ else if(act===6){if(has(33)&&n%3===0)p.herb+=2;p.herb+=2+Number(skill(3))+Number(p.pet)+Number(p.gift===3);p.exp++}
+ else if(act===7){bond(friend,1+Number(skill(4))+Number(has(8)&&once('chat'+friend)));p.exp+=2}
  const find=localFinds[w];
  if(find&&act===find[0]&&n>=find[1]&&once('place'+w)){
   p[find[2]]+=find[3];note(find[4]+'你额外得到了 '+localGain(w)+'。');
@@ -347,17 +358,20 @@ function actOne(act,friend=-1){
   if(p.bonus>=300){p.exp++;p.bonus-=300}
   if(rt===11&&act!==5)p.exp++;
  }
- if(p.money===0&&has(2)&&once('hungry'))p.money+=2;
+ if(p.money===0&&has(2)&&(once('hungry')||once('hungry2')))p.money+=3;
  if(act===6&&once('pharmacy')&&!gear(4))queue('shop');
- if(p.school>=0&&p.age<p.due&&p.task<3&&w===jobPlace[p.school]&&act===jobAct[p.school]&&++p.task===3)taskDone();
+ if(p.school>=0&&p.age<p.due&&p.task<3&&w===jobPlace[p.school]&&act===jobAct[p.school]){
+  if(has(4)&&p.done.includes('exam30'))p.exp++;
+  if(++p.task===3)taskDone();
+ }
  if(p.age>=30&&!p.trade&&w===0&&act===1){
-  if(!p.bridge&&has(19)&&n===3&&once('fix')){p.money+=3;p.exp+=3}
-  if(++p.job>=(legacy(1)||spell(8)?3:6)){
+  if(++p.job>=tradeYears()){
+   if(has(19)){if(p.bridge)p.money+=9;else p.exp+=9}
    p.trade=true;if(!p.bridge){medal(7);ties().river=2;}gain('gear',2);
    p.exp+=12+(legacy(5)?12:0);note('立业 · '+(p.bridge?'重修长桥':'以舟代桥')+'，后人将永记于心。');
   }
  }else if(!p.trade)p.job=0;
- Growth.speed(p.exp-startExp);birthday(true);minor();return true;
+ Growth.speed(p.exp-startExp,Fate.rate(act,n));birthday(true);minor();return true;
 }
 // 整段行动在等待抉择、受伤、修满、寿尽时中断，未执行的年份不扣资源。
 function run(act,years,friend=-1){
@@ -434,6 +448,7 @@ const Wander=(()=>{
  function travel(){
   if(!eligible())return;
   const w=get(),i=p.where;
+  if(has(1)&&!w.years[i])w.years[i]=1;
   if(w.years[i]<3&&++w.years[i]===3)note('你在'+D.regions[i]+'云游满三年，得了 1 点散修心得。去「江湖」就能参悟。');
  }
  function learn(i){
@@ -453,7 +468,7 @@ const Wander=(()=>{
 function join(i){
  p.school=i;Arts.reputation(i,1);p.due=p.age+(has(14)?8:6);
  discover('schools',i);
- if(p.age===30){p.bridge=false;medal(4);discover('ways',1);if(has(4))p.exp+=3}
+ if(p.age===30){p.bridge=false;medal(4);discover('ways',1);if(has(4)){once('exam30');Fate.award(3)}}
  if(S.book.schools.length>=4)medal(15);
  if(S.book.schools.length===6)medal(20);
  note('拜入'+D.schools[i][0]+'，限 '+p.due+' 岁前完成三年任务。');teach(i);
@@ -465,7 +480,7 @@ function bridge(){
  if(sure)p.bridge=true;
  else if(spell(5)&&p.money>=3){p.money-=3;p.bridge=true}
  else p.bridge=chance(odds);
- if(has(15))p.exp+=4;
+ if(has(15))Fate.award(4);
  if(p.bridge){medal(2);ties().river=1;}
  else if(!has(10))p.hurt=1;
  note(p.bridge?'长桥守住了。阿禾把一根旧桥钉交给了你。':'你救起了最后一个孩子，桥却被冲垮了。');
@@ -473,7 +488,7 @@ function bridge(){
 function seeArt(id){if(id&&D.art.some(a=>a[0]===id))add(S.pictures??=[],id)}
 function eventArt(type,i){
  return ({pursuit:'duel',trip:'TR'+(i+1),trial:'DU'+(i+1),meet:'ME'+(i+1),wish:'WI'+(i+1),vow:'VO'+(i+1),
-  echo:'echo',debt:'debt',lantern:'lantern',learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
+  echo:'echo',debt:'debt',lantern:'lantern',learnMore:i>=18?'learn':'TE'+(1+Math.floor(i/3)),learn:i>=18?'learn':'TE'+(1+Math.floor(i/3)),exam:p.age===30?'exam30':'examLater',return:p.bridge?'returnA':'returnB',
   student:'master',ancestor:'lineage',passage:D.passages[i]?.[1],storm:'final',stay:'final',heaven:'ascend',duty:'FR'+(i+1),late:'LY'+(i+1),river:'CU'+([3,1,2][i]),oldBox:'letter',lanternPair:'farewell',shop:'shop',result:p.lastPicture})[type];
 }
 function situation(){
@@ -561,14 +576,19 @@ function situation(){
   choice('循着山下脚印','本世相遇机会提高 10 个百分点',()=>once('letter'));
   choice('回山读碑','宗门每启用一座建筑，你就能多得 1 点修为。',()=>p.exp+=S.level.filter(Boolean).length);
  }else if(type==='learn'){
-  title='一卷传心';body=(i>=18?'游师折了根树枝，在泥地上画出几条行气的路线。':'师父让你先挑一招试试。')+'学会后，这一世都能用。'+(has(23)&&ids.length>1&&!p.done.includes('genius')?' 一念通玄将额外学会一招。':'');scene=1;
-  for(let j of ids)choice(D.spells[j][0],D.spells[j][2],()=>{
-   gain('spells',j);if(ids.length>2)once('read');
-   if(has(23)&&ids.length>1&&once('genius'))gain('spells',ids.find(x=>x!==j));
+  const more=has(23)&&ids.length>1&&!p.done.includes('genius');
+  title='一卷传心';body=(i>=18?'游师折了根树枝，在泥地上画出几条行气的路线。':'师父让你先挑一招试试。')+'学会后，这一世都能用。'+(more?' 选完后，你可以用「一念通玄」再挑一门，也可以留到下次授艺。':'');scene=1;
+  for(const j of ids)choice(D.spells[j][0],D.spells[j][2],()=>{
+   Fate.study(j);
+   if(more)p.events.unshift({type:'learnMore',ids:ids.filter(x=>x!==j)});
   });
+ }else if(type==='learnMore'){
+  title='一念通玄';body='你还记得方才那几式。要趁现在多学一门，还是等下一位师父传功？';scene=1;
+  for(const j of ids)choice(D.spells[j][0],D.spells[j][2],()=>{if(has(23)&&once('genius'))gain('spells',j)});
+  choice('留到下次','这次不多学。以后授艺还有两门以上可选时，你仍能再挑。',()=>{});
  }else if(type==='lantern'){
   title='一盏河灯';body='阿禾把最后一盏莲花灯留给了你。传说它能把未说完的话送到对岸。';scene=3;
-  choice('亲手放灯','放灯后，修为会增加 '+(has(5)?4:2)+' 点。',()=>{medal(5);p.exp+=has(5)?4:2});
+  choice('亲手放灯','放灯能得 2 点修为。'+(has(5)?'持灯另奖 2 点基础修为，此后每连续助人三年，再得 2 点基础修为。':''),()=>{medal(5);p.exp+=2;if(has(5)){once('lit');Fate.award(2)}});
   choice('留给岸上的人','船家会送你 3 株灵草。',()=>p.herb+=3);
  }else if(type==='exam'){
   const first=p.age===30;
@@ -723,7 +743,7 @@ const area=(i,s=S)=>lands(s).maps[i], doneAt=z=>sumBy(z.n),
  doneAll=()=>lands().maps.reduce((a,z)=>a+doneAt(z),0),
  openZone=i=>i>=0&&i<12&&(i===0||(i%3===0?lands().works>=i/3:doneAt(area(i-1))>=12&&area(i-1).lv>=4&&area(i-1).shop>=2)),
  journeyTotal=()=>lands().maps.reduce((t,z)=>t+doneAt(z)+z.win,0)+lands().works+Number(lands().end>=0),
- firstPrize=()=>S.first&&S.medals.length===20&&S.learned.length===6&&S.level.every((n,i)=>n===(i?2:3))&&lineage().members.length===6&&S.pictures.length>=D.art.length&&['roots','traits','blood','schools','spells','gear','skills','friends','pills','cg'].every(k=>S.book[k].length>=(k==='cg'?7:D[k].length));
+ firstPrize=()=>S.first&&S.medals.length===20&&S.learned.length===6&&S.level.every((n,i)=>n===(i?2:3))&&lineage().members.length===6&&S.pictures.length>=D.art.length&&['roots','traits','blood','schools','spells','gear','skills','friends','pills','cg'].every(k=>S.book[k].length>=(k==='cg'?7:k==='traits'?24:D[k].length));
 const knownPic=id=>add(lands().photos,id);
 function supplyLands(dt){
  if(!S.rivers)return;
@@ -1012,3 +1032,41 @@ function verifyLands(s){
  }
  return true;
 }
+
+// 天赋的编号须与图鉴中已有记录兼容。倍率只作用于行程与天赋奖励。
+const Fate=(()=>{
+ const general=new Set([3,6,7,8,10,11,12,13,16,20,24,25,26,27,28,33,34,35,36,37,38,39,40,41,42,43,44,45,50,51,53,54,55,58]);
+ function offers(){
+  const list=draw('traits',9);
+  const free=list.filter(i=>general.has(i)).length;
+  if(free<2){
+   const reserve=sample([...general].filter(i=>!list.includes(i)&&openItem('traits',i)),2-free);
+   for(let j=8;j>=0&&reserve.length;j--)if(!general.has(list[j]))list[j]=reserve.pop();
+  }
+  return list;
+ }
+ function schools(){return has(31)?Math.min(5,new Set(p.spells.filter(i=>i<18).map(i=>Math.floor(i/3))).size):0}
+ function bonus(act=-1,n=0){
+  let pct=(has(24)?5:0)+(has(26)&&act===0?3*Math.min(n,6):0)+(has(27)?5*(p.setbacks||0):0)
+    +(has(28)&&p.school<0?16:0)+(has(30)?p.age<100?-20:45:0)+5*schools()
+    +(has(15)&&p.pledge?10:0)+(has(52)?3*p.done.filter(v=>/^roam[0-5]$/.test(v)).length:0)
+    +(has(56)?5*Math.min(3,p.spouse.filter(alive).length):0)+(has(58)&&p.age>=60?12:0);
+  return Math.min(75,pct+Affix.total(p.arts,13));
+ }
+ const rate=(act,n)=>Math.round(Growth.current()*(100+bonus(act,n))/100);
+ function award(base){p.exp+=base;Growth.speed(base,rate())}
+ function study(id){
+  gain('spells',id);
+  const n=id>=18?Number(has(9)):2*Number(has(17));
+  if(n){const a=Arts.sheet();a.exp[id]=Math.min(10,a.exp[id]+n)}
+ }
+ function saveDeath(){
+  if(has(32)&&once('revive')){
+   p.bonusLife=16;p.limit+=16;p.apt=cap(p.apt+15);p.hurt=1;
+   return '「逆天改命」替你挡下死劫，延寿十六年，资质升至 '+p.apt+' 点。你还要养伤一年。';
+  }
+  const talent=has(16)&&!p.done.includes('save');once(talent?'save':'reborn');p.hurt=3;
+  return '你靠'+(talent?'「向死而生」':'长生修习')+'保住了性命，还需要养伤三年。';
+ }
+ return {offers,general,bonus,rate,award,study,schools,saveDeath};
+})();

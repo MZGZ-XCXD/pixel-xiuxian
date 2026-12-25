@@ -3,14 +3,16 @@ const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
 const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.22\.\d+$/.test(D.version))throw Error('Requires v0.22.x');
+ if(!/^0\.23\.\d+$/.test(D.version))throw Error('Requires v0.23.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
  function life(cfg){
   draft();const d=S.draft;
   const hist=cfg.all;const miss=(k,i)=>!S.book[k].includes(i);
-  const prefer=(a,b)=>Number(b===16)-Number(a===16)||Number(b===13)-Number(a===13)||Number(b===7)-Number(a===7);
+  const order=[32,16,30,27,13,7,26,24,58,57,50,51,28,0];
+  const weight=id=>order.includes(id)?order.indexOf(id):100;
+  const prefer=(a,b)=>flags.route==='talents'?weight(a)-weight(b):Number(b===16)-Number(a===16)||Number(b===13)-Number(a===13)||Number(b===7)-Number(a===7);
   if(hist||cfg.roll){
    for(let i=0;i<3;i++)roll();
    const score=(r)=>r[1]+r[2]+(hist&&miss('roots',r[0])?10000+D.roots[r[0]][1]*400:0);

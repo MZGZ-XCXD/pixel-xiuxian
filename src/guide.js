@@ -68,8 +68,8 @@ const guide=(()=>{
   if(Adventure.view==='forge'){
    const gear=has('[data-a^="xkeep:"]');
    if(step==='keep'||a==='xhone'||a==='xalign')return ['forgeKeep','[data-a^="xkeep:"]','舍不得这件？','花 3 点道痕就能传给后人。兵器和防具各留一件。要是写着「替换传世」，可得看清会换掉哪一件呀！'];
-   if(step==='gear'||a==='xmake'&&gear)return ['forgeGear','[data-a^="xhone:"]','再磨一磨吧！','精炼一次，兵器多 5 点攻击，防具多 5 点防御。旁边的「改铸」能换套系，穿齐同一套才有额外好处。',...follow('keep','怎么传世？')];
-   if(ask||a==='xforge')return ['forgeStart',gear?'.inventory [data-a="gOpen:3"]':target('xmake:0'),'百宝阁',gear?'传世库在这里！想给后人留件好东西，先看看下面的装备，挑一件来精炼或改铸吧。':'咱们先打把兵器吧！要用 2 份精铁。手里缺铁，就拿 3 两银子买一份。打好后，还能把它留给后人。',...(gear?follow('gear','怎么改装备？'):[])];
+   if(step==='gear'||a==='xmake'&&gear)return ['forgeGear','[data-a^="xhone:"]','再磨一磨吧！','喜欢这件装备，只嫌其中一条不好用？点那条旁边的「更换」，花一份精铁就能换成你挑的那条，别的都留着！「改铸」换的是套系哦。',...follow('keep','怎么传世？')];
+   if(ask||a==='xforge')return ['forgeStart',gear?'.inventory [data-a="gOpen:3"]':target('xmake:0'),'百宝阁',gear?'这里能看传世库！下面的装备也能单独换词条，点「更换」先看数值，选好再花精铁。':'咱们先打把兵器吧！要用 2 份精铁。手里缺铁，就拿 3 两银子买一份。打好后，还能把它留给后人。',...(gear?follow('gear','怎么改装备？'):[])];
   }
   if(Adventure.view==='tower'){
    if(step==='bosses')return ['towerBoss','.towerBosses','天涯三妖','这三位可得你亲自出招！每只妖每世能领一次奖励。打不过就下回再来，输了不耗年岁，用过的灵草可拿不回来。'];
@@ -135,7 +135,7 @@ const guide=(()=>{
   if(page==='draft'){
    if(!seen('legacy')&&a==='trait'&&S.draft.traits.length===3&&(S.learned.length||lineage().books.length))return ['legacy','.legacyTitle','带上传承','这几项本事是前人留下的，别落在山上啦！功法和学馆传承共用栏位。点一下选中，再点一下就能换。'];
    if(a==='trait'&&S.draft.traits.length===3&&lands().maps.some(z=>z.relic))return ['gift','[data-a^="gift:"]','随行法宝','瞧，工坊送来的宝贝！每世能带一件，不挤占传承的位置。'];
-   if(review||['depart','rDepart'].includes(a))return ['draft','.talentTitle','择命入世','九样天赋挑三样，哎，我也想全带走！命格不合心意就重掷，掷过的结果还能选回来。'];
+   if(review||['depart','rDepart'].includes(a))return ['draft','.talentTitle','择命入世','这九样能挑三样！想做散修就瞧瞧「孤身问道」，爱练剑就找剑招加成。骰子只换命格，选好的天赋不会丢哦！'];
   }
   if(page==='life'){
    if(['run','choose','attempt'].includes(a)&&lands().job&&canPlay(lands().job)&&lands().job.stage>0&&!seen('due'))return ['due','.routeMini','到约好的年岁啦','还记得上次没办完的事吗？时辰刚刚好，点这里就能回来接着办。','rJob','继续历练'];

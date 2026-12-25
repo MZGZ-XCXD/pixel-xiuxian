@@ -76,9 +76,9 @@ const Growth=(()=>{
   if(level(5)>=5)p.luck=Math.min(100,p.luck+Math.floor(level(5)/5));
   wearLegacy(g);
  }
- function speed(base){
+ function speed(base,rate=current()){
   if(base<=0)return;
-  const total=(p.extraExp||0)+base*(current()-100);p.exp+=Math.floor(total/100);p.extraExp=total%100;
+  const total=(p.extraExp||0)+base*(rate-100);p.exp+=Math.floor(total/100);p.extraExp=(total%100+100)%100;
  }
  function rarities(weights){
   const x=skill(5);return weights.map((w,i)=>i<3?w:w*(1+x*(i-2)/50));
@@ -153,7 +153,7 @@ const Growth=(()=>{
   const a=Arts.sheet();
   g.relics.forEach((item,j)=>{
    if(item&&g.wear[j]){
-    a.slots[j]=a.bag.length;a.bag.push({...item,heir:true});
+    a.slots[j]=a.bag.length;a.bag.push({...Affix.copy(item),heir:true});
     note('你带上了宗门传下的「'+Arts.forgeNames[item.kind]+'」。');
    }
   });
@@ -165,7 +165,7 @@ const Growth=(()=>{
   const j=o.kind>>2;
   if(op==='keep'){
    if(!pay([0,0,3]))return false;
-   g.relics[j]={kind:o.kind,quality:o.quality,lv:o.lv,mod:o.mod,refined:o.refined||0};
+   g.relics[j]={kind:o.kind,quality:o.quality,lv:o.lv,mod:o.mod,lines:Affix.copy(o).lines,refined:o.refined||0};
    g.wear[j]=true;o.heir=true;
   }else if(op==='hone'){
    const n=o.refined||0;if(n>=5||a.iron<2+n)return false;
@@ -180,7 +180,10 @@ const Growth=(()=>{
   const [w,c]=a.slots.map(i=>a.bag[i]);
   return {pair:w&&c&&w.kind%4===c.kind%4?w.kind%4:-1,weapon:w?.quality??-1,coat:c?.quality??-1};
  }
- const power=h=>h.atk*4+h.magic*4+h.def*3+h.res*3+h.hp+2*h.mp+h.crit*4+h.speed*2;
+ // 战力只估算斗法。修炼速度与破境胜算单独展示，避免换装造成虚高。
+ const combatWeights=[0,0,0,0,0,0,0,3,5,3,3,1,1,0,0,0,5,2];
+ const power=h=>h.atk*4+h.magic*4+h.def*3+h.res*3+h.hp+2*h.mp+h.crit*4+h.speed*2+
+  h.regen*5+h.dodge*6+Math.max(0,h.force-150)*2+(h.fx?.reduce((s,v,i)=>s+v*combatWeights[i],0)||0);
  function tally(){
   const n=power(Arts.stats()),g=get();
   p.peak=Math.max(p.peak||0,n);g.peak=Math.max(g.peak,n);return n;
@@ -273,7 +276,7 @@ const Growth=(()=>{
   if(g!=null){
    if(!list(g.xp,8,480)||!nat(g.focus,7)||typeof g.auto!=='boolean'||!list(g.stores,4,1e12)||!list(g.build,4,12)||!nat(g.clock,599999)||
     !list(g.study,6,15)||!list(g.work,2,5,-1)||g.work.some((id,j)=>id!==-1&&(!g.build[j]||!s.line?.members.some(m=>m.id===id&&m.post===-1)||g.work[1-j]===id)))return false;
-   if(!Array.isArray(g.relics)||g.relics.length!==2||g.relics.some((o,j)=>o!==null&&(!o||!nat(o.kind,7)||o.kind>>2!==j||!nat(o.quality,5)||!nat(o.lv,3)||!nat(o.mod,5)||!nat(o.refined,5)))||
+   if(!Array.isArray(g.relics)||g.relics.length!==2||g.relics.some((o,j)=>o!==null&&(!o||!nat(o.kind,7)||o.kind>>2!==j||!nat(o.quality,5)||!nat(o.lv,3)||!Affix.valid(o)||!nat(o.refined,5)))||
     !Array.isArray(g.wear)||g.wear.length!==2||!g.wear.every(x=>typeof x==='boolean'))return false;
    if(!['floor','seal','blow','peak','victories'].every(k=>nat(g[k],1e12))||!g.bests||typeof g.bests!=='object'||Array.isArray(g.bests)||
      !Object.entries(g.bests).every(([k,v])=>/^(T[1-9]\d*|B[123])_[012]$/.test(k)&&nat(v,24,1)))return false;
