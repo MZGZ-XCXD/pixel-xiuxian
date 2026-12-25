@@ -39,14 +39,15 @@ module.exports=async page=>{
  await click('close');await page.waitForFunction(()=>!!p.duel.result,null,{timeout:16000});await arena();await click('xsettle');
  console.log('Arena OK. Full art in lobby, duel, result and preview.');
  assert.equal(await run("p.arts.wins"),0);
- await run("queue('trial',0);render(true)");await click('choose:0');await click('xtreasure');await reload();
- assert.equal(await run("p.duel.treasure"),true);
+ await run("queue('trial',0);render(true)");await click('choose:0');assert.equal(await page.locator('[data-a=xtreasure],[data-a=xpet]').count(),0);await reload();
+ assert.equal(await run("p.duel.charm"),-1);
  for(let k=0;k<10&&await run('!p.duel.result');k++){
   await click("xselect:"+await run("Arts.auto(p.duel)"));await click("xstrike");
  }
  assert.equal(await run("p.duel.result"),"won");await reload();await click('xsettle');
  assert(await run("p.exp===6&&gear(1)&&p.arts.wins===1"));
- await click('xclans');await click('xrival:0');await click('xsiege');assert(await run("p.duel.boss&&document.querySelector('[data-a=xauto]').disabled"));
+ await click('xforge');await click('xequip:2');await click('xback');
+ await click('xclans');await click('xrival:0');await click('xsiege');await click('xtreasure');await reload();assert.equal(await run("p.duel.treasure"),true);assert(await run("p.duel.boss&&document.querySelector('[data-a=xauto]').disabled"));
  await click('xescape');await click('xquit');await click('xsettle');await click('xclans');await click('xpeace');await click('xback');
  assert(await run("!p.arts.feud"));
  await run("p.spells=indices(D.spells);p.arts.iron=22;p.age=49;p.rank=10;p.limit=200;p.bonds[2]=5;p.spouse=[2];p.pet=true;command('xstudy')");

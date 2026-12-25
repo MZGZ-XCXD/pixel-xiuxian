@@ -28,10 +28,10 @@ const Affix=(()=>{
   o.mod=o.lines[0][0];
   return o;
  }
- function drop(seed,kind,rank,luck){
+ function drop(seed,kind,rank,fortune,personal=0){
   const next=sequence(seed);
   const slot=kind==null?next(2):kind;
-  const type=slot*4+next(4),q=Math.min(5,Math.floor(rank/8)+Number(next(4)===0)+Number(next(100)<Math.floor(luck/2)));
+  const type=slot*4+next(4),q=Math.min(5,Math.floor(rank/8)+Number(next(100000)<Math.round(Potential.rare(personal)*1000))+Number(next(100)<Math.floor(fortune/2)));
   return fill({kind:type,quality:q,lv:0,lines:[]},next);
  }
  function lines(o){
@@ -151,7 +151,7 @@ const Arts=(()=>{
  const forgeNames=['松纹剑','伏波刀','奔雷剑','乌鳞枪','夜行衣','鱼鳞甲','云纹袍','赤铜铠'];
  const mods=Affix.names;
  const titles=['云门旧友','海堤护法','偃师学徒','观星使','执契者','掌灯人'];
- const fresh=()=>({main:-1,sub:[],exp:Array(21).fill(0),bar:[2,3,4,5,17,18],bag:[],slots:[-1,-1],owned:[0],charm:0,iron:2+Growth.boon('iron'),mirror:false,wins:0,ally:-1,rep:[0,0,0,0,0,0],enemy:-1,feud:0,merit:0,defence:0,lessons:0,polish:Array(8).fill(0),page:0,feed:[]});
+ const fresh=()=>({main:-1,sub:[],exp:Array(21).fill(0),bar:[2,3,4,5,17,18],bag:[],slots:[-1,-1],owned:[],charm:-1,iron:2+Growth.boon('iron'),mirror:false,wins:0,ally:-1,rep:[0,0,0,0,0,0],enemy:-1,feud:0,merit:0,defence:0,lessons:0,polish:Array(8).fill(0),page:0,feed:[]});
  function remember(a=p?.arts){
   if(!a)return;
   const shelf=S.armory??={charm:[],gear:[]};
@@ -207,7 +207,11 @@ const Arts=(()=>{
  function improve(){
   const a=sheet();
   for(const k of selected()){
-   const old=level(k);a.exp[k]=Math.min(10,a.exp[k]+1);
+   if(a.exp[k]>=10)continue;
+   const old=level(k),carry=a.insight??=Array(21).fill(0);
+   const gain=carry[k]+2*Potential.value(p.wit);
+   a.exp[k]=Math.min(10,a.exp[k]+1+Math.floor(gain/200));
+   carry[k]=a.exp[k]===10?0:gain%200;
    if(level(k)>old){
     note('《'+D.spells[k][0]+'》已练到'+levels[level(k)]+'。');
     if(level(k)===4){
@@ -217,7 +221,7 @@ const Arts=(()=>{
   }
  }
  function equipment(a,kind,seed){
-  const obj=Affix.drop(seed,kind,p.rank,Growth.level(5));
+  const obj=Affix.drop(seed,kind,p.rank,Growth.level(5),p.luck);
   kind=obj.kind>>2;
   if(a.bag.length>=18){a.iron+=3;return '行囊已满，新装备拆成了三份精铁。'}
   a.bag.push(obj);remember(a);if(a.slots[kind]<0)a.slots[kind]=a.bag.length-1;
@@ -228,14 +232,15 @@ const Arts=(()=>{
   const boost=i=>Growth.value(a.bag[a.slots[i]]);
   const {pair,weapon,coat}=Growth.equipInfo(a),b=Growth.boon;
   const r=p.rank,body=boost(1),bdy=p.blood,s=selected().reduce((v,i)=>v+level(i),0);
-  const hp=b('hp')+(pair===0?100:0)+600+r*46+p.apt+body*3+fx[1];
-  const atk=b('atk')+(pair===2?18:0)+91+r*10+Math.floor(p.apt*.2)+boost(0)+fx[0]+s*3;
-  const magic=b('magic')+(pair===1?18:0)+96+r*10+Math.floor(p.wit*.25)+boost(0)+s*3+fx[6];
-  return {fx,hp:Math.floor(hp*(100+12*has(38)+({5:8,10:12,15:24,21:32}[bdy]||0))/100),mp:b('mp')+170+Math.floor(p.wit*.5)+fx[2]+40*has(54)+20*Number(bdy===6)+60*Number(bdy===20),
-   atk:Math.floor(atk*(has(25)?110:100)/100),magic:Math.floor(magic*(has(37)?110:100)/100),
+  const apt=Potential.value(p.apt),wit=Potential.value(p.wit);
+  const hp=b('hp')+(pair===0?100:0)+600+r*46+body*3+fx[1];
+  const atk=b('atk')+(pair===2?18:0)+91+r*10+boost(0)+fx[0]+s*3;
+  const magic=b('magic')+(pair===1?18:0)+96+r*10+boost(0)+s*3+fx[6];
+  return {fx,hp:Math.floor(hp*(500+apt)/500*(100+12*has(38)+({5:8,10:12,15:24,21:32}[bdy]||0))/100),mp:b('mp')+170+Math.floor(wit*.5)+fx[2]+40*has(54)+20*Number(bdy===6)+60*Number(bdy===20),
+   atk:Math.floor(atk*(2000+3*apt)/2000*(has(25)?110:100)/100),magic:Math.floor(magic*(500+wit)/500*(has(37)?110:100)/100),
    def:b('def')+(pair===3?16:0)+24+r*3+body+12*(main===2),res:b('def')+(pair===3?16:0)+20+r*3+body+12*(main===1),
    speed:26+r*2+12*hasBook(1)+8*hasBook(19)+fx[3]+12*has(39)+16*Number(p.root===15)+10*Number(bdy===7),
-   mind:Math.floor(p.wit*.6)+s*2,crit:+((pair===2?6:0)+8+8*hasBook(13)+Math.floor(p.luck/10)+fx[4]+6*has(40)).toFixed(1),
+   mind:Math.floor(wit*.6)+s*2,crit:+((pair===2?6:0)+8+8*hasBook(13)+Potential.value(p.luck)/10+fx[4]+6*has(40)).toFixed(2),
    force:150+10*(main===0)+fx[15],regen:fx[5]+(pair===0?8:0)+(coat===5?12:0),
    dodge:2*hasBook(19)+2*Number(bdy===7)+Affix.dodge(a)+2*has(39)};
  }
@@ -298,12 +303,12 @@ const Arts=(()=>{
   const a=sheet(),h=stats(),rank=id<9?[1,4,7,10,14,18,23,27,32][id]:Math.max(0,p.rank+(id===11?1:id===9?-1:0));
   const boss=[5,7,8,11,14].includes(id), factor=id===9?.82:boss?1.45:id===12?.95:1;
   const hp=Math.round((460+rank*49)*factor);
-  const borrowed=id===0&&a.charm===0;
+  const charm=a.owned.includes(a.charm)?a.charm:-1;
   p.duel={id,origin,seed:Math.floor(Math.random()*1e6),rank,boss,max:hp,enemy:hp,hero:h.hp,mana:h.mp,
    hp:Math.max(1,h.hp-wound),mp:h.mp,round:1,result:'',intents:0,cool:Array(moves.length).fill(0),
    sword:Number(has(20)),swordUses:0,water:Number(has(46)),puppet:Number(has(48)),star:Number(has(49)),debt:0,soul:Number(hasBook(15))+Number(has(22)),wind:0,armor:0,stun:0,loss:0,
    locked:0,guard:0,last:-1,pet:0,potion:0,friend:0,treasure:false,fast:false,bonus:power,history:[],
-   charm:borrowed?2:a.charm,loan:borrowed,ward:0,extra:45*has(10)+(hasBook(5)?60:0)+(hasBook(8)?45:0)+a.polish[borrowed?2:a.charm]*25,
+   charm,ward:0,extra:45*has(10)+(hasBook(5)?60:0)+(hasBook(8)?45:0)+(a.polish[charm]||0)*25,
    objective:id===0||id===2?2:id===11?3:0,rescued:false,forms:[],ghost:id===3?1:0,text:'先看清对手的动作，再决定怎么出手。'};
   const t=training(),o=Growth.equipInfo(a);
   p.duel.sword+=Growth.boon('blade');p.duel.extra+=Growth.boon('ward')+(o.coat>=4?60:0)+(o.pair===3?80:0);
@@ -380,7 +385,7 @@ const Arts=(()=>{
   history.push(JSON.parse(JSON.stringify(snapshot)));if(history.length>3)history.shift();
  }
  function useTreasure(d,fire=false){
-  if(d.result||d.treasure||[0,7].includes(d.charm))return false;
+  if(d.result||d.treasure||!treasures[d.charm]||[0,7].includes(d.charm))return false;
   const e=intent(d);if(d.charm===5&&!e.magic)return false;
   d.treasure=true;
   switch(d.charm){
@@ -514,7 +519,7 @@ const Arts=(()=>{
     const s=D.trials[id][4],item=D.trials[id][5],v=6+id*3;
     p.exp+=v;reputation(s,1);
     line+='修为增加 '+v+' 点。';
-    if(gear(item)){p.money+=6;line+='得到六两银子。'}else{gain('gear',item);line+='收下了「'+D.gear[item][0]+'」。'}
+    if(gear(item)){p.money+=6;line+='得到六两银子。'}else{gain('gear',item);line+='收下了「'+D.gear[item][0]+'」。'+(item<4?'下次斗法前，可以去百宝阁携带这件灵宝。':'')}
    }
    line+=equipment(a,null,d.seed);
    if(id>=10){
@@ -534,17 +539,17 @@ const Arts=(()=>{
   const arr=(v,n,hi)=>Array.isArray(v)&&v.length===n&&v.every(x=>int(x,hi));
   const ids=(v,n,hi)=>Array.isArray(v)&&v.length<=n&&new Set(v).size===v.length&&v.every(x=>int(x,hi));
   if(a&&(!int(a.main,20,-1)||a.main>=0&&!l.spells.includes(a.main)||!ids(a.sub,2,20)||a.sub.some(n=>n===a.main||!l.spells.includes(n))||
-   !arr(a.exp,21,10)||!ids(a.bar,6,18)||a.bar.some(n=>n<2)||!Array.isArray(a.bag)||a.bag.length>18||
+   !arr(a.exp,21,10)||a.insight!=null&&!arr(a.insight,21,199)||!ids(a.bar,6,18)||a.bar.some(n=>n<2)||!Array.isArray(a.bag)||a.bag.length>18||
    !a.bag.every(x=>int(x?.kind,7)&&int(x.quality,5)&&int(x.lv,3)&&int(x.refined??0,5)&&Affix.valid(x))||
    !Array.isArray(a.slots)||a.slots.length!==2||!a.slots.every((k,i)=>k===-1||int(k,a.bag.length-1)&&Math.floor(a.bag[k].kind/4)===i)||
-   !ids(a.owned,8,7)||!a.owned.includes(a.charm)||!arr(a.polish,8,3)||!int(a.ally,5,-1)||!int(a.enemy,5,-1)||
+   !ids(a.owned,8,7)||a.charm!==-1&&!a.owned.includes(a.charm)||!arr(a.polish,8,3)||!int(a.ally,5,-1)||!int(a.enemy,5,-1)||
    !Array.isArray(a.rep)||a.rep.length!==6||a.rep.some(v=>!int(v,8,-5))||!Array.isArray(a.feed)||a.feed.some(x=>typeof x!=='string')||
    !['iron','wins','feud','merit','defence','lessons'].every(key=>int(a[key],1e8))))return false;
-  const frame=f=>int(f?.id,14)&&int(f.attacks??0,24)&&int(f.nextStrike??0,60)&&[f.reborn,f.burst,f.starUsed].every(v=>v==null||typeof v==='boolean')&&int(f.swordUses??0,24)&&[f.spring,f.fireLife].every(v=>v==null||typeof v==='boolean')&&int(f.round,25,1)&&int(f.charm,7)&&int(f.rank,50)&&int(f.seed,999999)&&int(f.last,18,-1)&&
+  const frame=f=>int(f?.id,14)&&int(f.attacks??0,24)&&int(f.nextStrike??0,60)&&[f.reborn,f.burst,f.starUsed].every(v=>v==null||typeof v==='boolean')&&int(f.swordUses??0,24)&&[f.spring,f.fireLife].every(v=>v==null||typeof v==='boolean')&&int(f.round,25,1)&&int(f.charm,7,-1)&&int(f.rank,50)&&int(f.seed,999999)&&int(f.last,18,-1)&&
     ['','lost','won','left'].includes(f.result)&&['','camp','job'].includes(f.origin)&&typeof f.text==='string'&&arr(f.cool,moves.length,9)&&ids(f.forms,5,6)&&
     ['enemy','hp','mp','hero','max','mana','guard','water','puppet','debt','star','soul','sword','intents','armor','bonus','stun','loss','extra','ward','ghost'].every(k=>int(f[k],1e7));
   if(a&&(a.feud&&a.enemy<0||a.ally>=0&&!l.spouse.includes(a.ally)||a.feed.length>8))return false;
-  if(d&&(!a||!['','job'].includes(d.origin)||!!d.origin!==[12,13,14].includes(d.id)||[10,11].includes(d.id)&&a.enemy<0))return false;
+  if(d&&(!a||(d.loan?d.id!==0||d.charm!==2:d.charm!==a.charm)||!['','job'].includes(d.origin)||!!d.origin!==[12,13,14].includes(d.id)||[10,11].includes(d.id)&&a.enemy<0))return false;
   return !d||!!a&&frame(d)&&Array.isArray(d.history)&&d.history.length<=3&&d.history.every(f=>frame(f)&&f.id===d.id&&f.origin===d.origin&&f.seed===d.seed&&f.charm===d.charm);
  }
  return {remember,training,waitTime,books,levels,moves,treasures,schools,foeNames,foeArts,forgeNames,mods,titles,sheet,selected,hasBook,family,level,skills,setManual,improve,stats,record,reputation,politics,forge,start,intent,actions,plan,useTreasure,act,aid,rewind,auto,settle,valid};

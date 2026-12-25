@@ -31,7 +31,7 @@ runCase('相同根骨连续转世，气血逐世增加，自动修习可停，�
 runCase('投入不可超支，主修满后溢出到下一门，已下山的属性不会追溯改变',({g,start,end})=>{
  start();const h=Arts.stats();S.res[2]=7;assert(!Growth.train(0,8));assert.equal(S.res[2],7);
  S.res[2]=1000;assert.equal(Growth.train(3,40),40);assert.deepEqual(Arts.stats(),h);end();start();
- assert.equal(Arts.stats().atk,h.atk+13);Arts.start(9);assert.equal(p.duel.sword,1);
+ assert.equal(Arts.stats().atk,h.atk+14);Arts.start(9);assert.equal(p.duel.sword,1);
  Growth.grant(442);assert.equal(g.xp[3],480);assert.equal(g.xp[4],2);
  const old=g.stores[3];g.xp.fill(480);Growth.grant(7);assert.equal(g.stores[3],old+7);
 });
@@ -46,9 +46,9 @@ runCase('道痕按按钮标出的数量扣除，零头可以补齐或另投整�
 });
 runCase('八门修习分别作用于气血、行程、破境、招式、品质、银两与寿元',({g,start})=>{
  g.xp.fill(160);start();const h=Arts.stats();
- assert.equal(h.hp,875);assert.equal(h.mp,252);assert.equal(h.atk,146);assert.equal(h.magic,157);
+ assert.equal(h.hp,920);assert.equal(h.mp,252);assert.equal(h.atk,145);assert.equal(h.magic,158);
  assert.equal(p.limit,96);assert.equal(p.money,13);assert.equal(p.herb,5);assert.equal(p.wit,84);
- assert(risk().shield);assert.equal(risk().mod,8);assert.equal(risk().pct,98);
+ assert(risk().shield);assert.equal(risk().mod,12.4);assert.equal(risk().pct,98);
  assert(Growth.rarities([1,1,1,1,1,1])[5]>2);assert.equal(Arts.waitTime(8),1);
  const x=p.exp;assert.equal(Growth.current(),122880);Growth.speed(5);assert.equal(p.exp,x+6139);
  p.curve=8;delete p.roots.pace;Growth.speed(5);assert.equal(p.exp,x+6140);
@@ -110,7 +110,7 @@ runCase('新旧档兼容，拒绝异常传承、越界等级及伪造高层挑�
 runCase('同一开局加攻击后仍能在高防敌人面前破甲，自动出招不会放着可用的保命招不选',({g,start,end})=>{
  const compare=[];
  for(let life=0;life<2;life++){
-  start();let wins=0;
+  start();const a=Arts.sheet();a.iron=3;Arts.forge('cast',0);Arts.forge('equip',0);let wins=0;
   for(let seed=10000;seed<10200;seed++){
    Arts.start(4);const d=p.duel;d.seed=seed;
    while(!d.result)assert(Arts.act(d,Arts.auto(d)));

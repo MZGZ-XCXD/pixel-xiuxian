@@ -78,6 +78,25 @@ function spellLine(i){
  const n=Innate.grade('spells',i);
  return '上阵后，'+(n?'出招伤害提高 '+n+'%，':'')+Arts.books[i]+'。';
 }
+function potentialInfo(i,n){
+ const v=Potential.value(n),fmt=x=>+x.toFixed(3);
+ if(!i)return '修炼速度提高 '+v/2+'%，气血上限提高 '+fmt(v/5)+'%，攻击提高 '+fmt(v*.15)+'%。';
+ if(i===1)return '破境成功率提高 '+v/10+' 个百分点，功法熟练度多得 '+v+'%，法强提高 '+fmt(v/5)+'%。悟性越高，授艺时越容易多看一门功法。';
+ return '新装备有 '+Potential.rare(n)+'% 的机会升一品。旅途奇遇有 '+fmt(Potential.boon(n))+'% 的机会多出一个选择。暴击率提高 '+v/10+' 个百分点，破境失败后遭遇死劫的几率降低 '+v/4+'%。气运也会增加你结识道侣和守桥成功的机会。';
+}
+function potentialRow(i,n,training){
+ const left=training?Potential.left():0,max=Potential.limit,name=Potential.names[i],to=Math.min(max,n+5);
+ const bar='<div class="stat potential"><b>'+name+'</b><meter max="'+(training?max:100)+'" value="'+n+'"></meter><b>'+n+'</b><strong>'+Potential.grade(i,n)+'</strong></div>';
+ const detail='<p>'+potentialInfo(i,n)+'</p>';
+ if(!training)return '<details class="originStat"><summary>'+bar+'</summary>'+detail+'</details>';
+ return '<div class="entry">'+bar+detail+(left?btn('shape:'+i,n>=max?'已达上限':'提升'+name+'至 '+to+' 点 · 用 1 次机会','wide',n<max):'')+'</div>';
+}
+function potentialPanel(){
+ return '<h3>本世培养 · 还可提升 '+Potential.left()+' 次</h3><p>每迈入一个大境界，就能挑一项属性提高 5 点。可以攒着以后再用，归山时清零。超过 100 点后，超出的部分效果减半，最多升到 150 点。</p>'+
+ Potential.keys.map((key,i)=>potentialRow(i,p[key],true)).join('')+
+ '<p>破境成功率最高为 98%。装备升品的基础几率为 25%，最高能升到红品。宗门福缘还会另外判定一次。</p>'+
+ (p.pet?noteBox('灵狐正跟着你。每年采药多得 1 株灵草，斗法时每场可以请它拦一次攻击。'):'');
+}
 function draftPage(){
  const d=S.draft,[r,a,w,l]=d.rolls[d.choice];
  return `<main class="scroll"><section class="frame destiny">
@@ -87,9 +106,9 @@ function draftPage(){
  <div class="line"><h3>先天命格</h3>${btn('roll',icon('dice')+'重掷 '+(4-d.rolls.length)+'/3','roll',d.rolls.length<4)}</div>
  <div class="line">${item('roots',r)}<span class="muted">灵根</span></div><p>${natureLine('roots',r)}</p>
  ${r===11?'<div class="innatePaths">'+Innate.paths.map((name,i)=>btn('pathway:'+i,name,(d.pathway??0)===i?'active':'')).join('')+'</div>':''}
- ${[a,w,l].map((v,i)=>`<div class="stat">${['资质','悟性','气运'][i]}<meter max="100" value="${v}"></meter><b>${v}</b></div>`).join('')}
+ ${[a,w,l].map((v,i)=>potentialRow(i,v,false)).join('')}
  <div class="row rolls">${d.rolls.map((_,i)=>btn('choice:'+i,i?'第 '+i+' 掷':'初始',d.choice===i?'active':'')).join('')}</div>
- <p>资质影响修炼速度，悟性有助于破境，气运影响你与他人相遇的机会。重掷后也能选回原来的结果。</p>${openItem('roots',11)?'<p>混元灵根已开放。若连续七世未曾掷出，下一世初掷必定出现。当前已连续 '+(S.unusual||0)+' 世未出现。</p>':''}
+ <p>点开属性可以查看加成。先天最高 100 点，下山后还能培养。重掷后也能选回原来的结果。</p>${openItem('roots',11)?'<p>混元灵根已开放。若连续七世未曾掷出，下一世初掷必定出现。当前已连续 '+(S.unusual||0)+' 世未出现。</p>':''}
  </aside><article>
  <div class="talentTitle">${heading('天赋九选三',d.traits.length+' / 3')}</div><p class="muted">基础修为会随修炼速度增加。重掷只换灵根、资质、悟性和气运。体质与天赋不变。</p>
  <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
@@ -115,6 +134,13 @@ function lifeGoal(){
  return '功成可归山，也可继续问道。每世结算都将留下道痕。';
 }
 
+function cultivationBar(exp,goal){
+ const full=exp>=goal,missing=goal-exp;
+ // 差一点时，百分比会在手机上舍入为满格。达标前始终留出能看清的缺口。
+ const units=full?10000:Math.floor(exp*10000/goal);
+ const label=full?'修为已足':'还差 '+missing.toLocaleString('zh-CN')+' 点修为';
+ return '<div class="bar cultivation'+(full?' complete':'')+'" role="progressbar" aria-label="修为" aria-valuemin="0" aria-valuemax="'+goal+'" aria-valuenow="'+Math.min(exp,goal)+'" aria-valuetext="'+label+'"><svg aria-hidden="true" viewBox="0 0 10000 10" preserveAspectRatio="none"><rect width="10000" height="10" fill="#07161e"/><rect width="'+units+'" height="10" fill="'+(full?'#ffda87':'#72d8b9')+'"/><path d="M2500 0v10M5000 0v10M7500 0v10" stroke="#213b42" stroke-width="40"/></svg></div>';
+}
 function lifePage(){
  const r=risk(),major=nextMajor(),t=target(),pills=D.pills[r.j],years=p.rank>=9?[1,3,6,24,60]:[1,3,6];
  const actions=['闭关','谋生','助人','静悟','养伤','云游','采药'];
@@ -136,12 +162,12 @@ function lifePage(){
  <div class="columns"><article>
  <div class="panorama">${Gallery.image('region'+p.where,D.regions[p.where],'viewPlace','place')}<div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
  </div>
- <div class="line paceTarget"><b>修为　${p.exp.toLocaleString('zh-CN')} / ${t.toLocaleString('zh-CN')}</b><span>下一境 · ${rankName(Math.min(36,p.rank+1))}</span></div>
- <div class="bar"><i style="width:${cap(p.exp/t*100)}%"></i></div>
- <div class="paceLine"><div class="xline"><b>修炼速度　${Growth.formatRate(rate)}</b><span>剩余寿元 ${Math.max(0,p.limit-p.age)} 年</span></div>${extra?`<small>宗门 ${Growth.formatRate(Growth.current())} · 本世加成 ${extra>0?'+':''}${extra}%</small>`:''}</div>
+ <div class="line paceTarget"><b>修为　${p.exp.toLocaleString('zh-CN')} / ${t.toLocaleString('zh-CN')}（${Math.min(100,Math.floor(p.exp*1000/t)/10)}%）</b><span>${p.rank===36?'渡劫大圆满':'下一境 · '+rankName(p.rank+1)}　${p.exp<t?'还差 '+(t-p.exp).toLocaleString('zh-CN')+' 点':'修为已足'}</span></div>
+ ${cultivationBar(p.exp,t)}
+ <div class="paceLine"><div class="xline"><b>修炼速度　${Growth.formatRate(rate)}</b><span>剩余寿元 ${Math.max(0,p.limit-p.age)} 年</span></div>${extra||Potential.speed()?`<small>宗门 ${Growth.formatRate(Growth.current())} · 资质 +${Potential.speed()}% · 其他加成 +${extra}%</small>`:''}</div>
  <p>${major?'破境的基础成功率是 '+r.base+'%。服用'+pills[0]+'后，本次胜算从 '+r.pct+'% 变为 '+risk(true).pct+'%。':'修为足够时，每年都会自动尝试突破小境界。当前成功率为 '+r.pct+'%。'}</p>
  <div class="row wide">${btn('break',ready()?'突破 '+D.realms[r.j][0]:'破境详情',ready()?'primary':'',major)}${btn('brew','炼丹 · '+p.pills[r.j])}</div>
- <div class="row tabs">${btn('hero','行囊')+btn('social','尘缘 '+p.spouse.length)+btn('journal','生平')+btn('retire','归隐','',p.age>=31)}</div>
+ <div class="row tabs">${btn('hero',Potential.left()?'<span>行囊<br>培养 ×'+Potential.left()+'</span>':'行囊')+btn('social','尘缘 '+p.spouse.length)+btn('journal','生平')+btn('retire','归隐','',p.age>=31)}</div>
  </article><article>
  <div class="line"><h2>安排行程</h2><select id="region" aria-label="选择地点">${D.regions.map((w,i)=>`<option value="${i}" ${i===p.where?'selected':''}>${w}</option>`).join('')}</select></div>
  ${noteBox(lifeGoal())}
@@ -172,7 +198,7 @@ function breakthrough(){
  <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+pill[0]+'（余 '+p.pills[j]+' 枚）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
  <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年，提高 12 个百分点',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
- <div>经脉受伤 ${r.hurt} 年　${65-r.death}%</div><div>损失 ${r.loss.toLocaleString('zh-CN')} 点修为　35%</div>
+ <div>经脉受伤 ${r.hurt} 年　${+(65-r.death).toFixed(2)}%</div><div>损失 ${r.loss.toLocaleString('zh-CN')} 点修为　35%</div>
  <div>${r.shield?'可挡一次死劫，改为养伤 '+(has(32)&&!p.done.includes('revive')?1:Innate.ward()||3)+' 年':'身死道消 · 本世结束'}　${r.death}%</div></div>
  <p>失败再试 +10 个百分点，最多叠加三次。寿元耗尽仍会离世。</p>
  ${btn('attempt',why||('确认破境 · '+r.pct+'%'+(usePill?' · 服丹':'')),'primary wide',!why)}`];
@@ -300,7 +326,7 @@ function overlay(){
  case 'record':return ['前尘录',historyInfo(S.history[idx])+btn('history','返回前尘录')];
  case 'end':return [S.end.first?'初登仙途 · 已通关':'一世落幕',historyInfo(S.end)];
  case 'event':return eventInfo();
- case 'hero':return ['修行行囊',`${p.gift!=null?noteBox(D.maps[p.gift].relic[0]+' · '+D.gifts[p.gift]):''}<p>资质 ${p.apt}　悟性 ${p.wit}　气运 ${p.luck}　${p.pet?'灵狐相伴':''}</p>
+ case 'hero':return ['修行行囊',`${p.gift!=null?noteBox(D.maps[p.gift].relic[0]+' · '+D.gifts[p.gift]):''}${potentialPanel()}
  <p>灵根与体质使修炼和出招伤害各提高 ${Innate.power()}%。天赋和装备另使当前修炼速度提高 ${+(Fate.bonus(p.act,p.act===0&&p.last===p.where?p.streak+1:1)-Innate.power()).toFixed(1)}%，上限 75%。${p.root===11?Innate.paths[p.pathway??0]:''}${has(31)?'万法归一已点亮 '+Fate.schools()+' / 3 层。':''}</p>
  ${['roots','blood','traits','spells','gear','skills'].map(k=>{
  const ids=k==='roots'?[p.root]:k==='blood'?[p.blood]:p[k];
@@ -401,6 +427,8 @@ function validate(s){
   for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:D.traits.length-1}))assert(valid(l[k],v));
   assert(l.traits.length<=3&&new Set(l.traits).size===l.traits.length&&num(l.setbacks??0,4)&&[0,16].includes(l.bonusLife??0));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
+  if(l.trainingEra!=null)assert(l.trainingEra===true);
+  assert(Potential.keys.every(k=>num(l[k],Potential.limit))&&num(l.trained??0,Potential.total(l)));
   if(l.newCore!=null)assert(l.newCore===true);
   if(l.practice!=null)assert(typeof l.practice==='object'&&!Array.isArray(l.practice)&&Object.entries(l.practice).every(([k,v])=>Practices.ids.map(String).includes(k)&&l.spells.includes(Number(k))&&typeof v==='boolean'));
   if(l.inherit!=null)assert(num(l.inherit,20));
@@ -412,6 +440,7 @@ function validate(s){
   if(l.duel?.origin)assert(s.rivers?.[l.duel.origin]?.board?.fighting);
   for(let e of l.events){
    const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,pursuit:5,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,learnMore:20,lantern:-1,debt:-1,return:-1}[e.type];
+   if(e.blessed!=null)assert(e.type==='trip'&&typeof e.blessed==='boolean');
    if(e.type==='learnMore')assert(l.traits.includes(23)&&!l.done.includes('genius')&&e.ids.length<=2&&e.ids.every(i=>!l.spells.includes(i)));
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
    else assert(Number.isInteger(max)&&valid(e.ids,max)&&(max===-1||e.ids.length>0));
@@ -462,6 +491,7 @@ function render(reset=false){
  const innerY=samePanel&&panel!=='event'&&panel!=='book'?root.querySelector('.inside')?.scrollTop:0;
  let offset=reset?0:root.querySelector('main.scroll')?.scrollTop||0;
  root.innerHTML=`<div class="game ${page==='map'?'':'inner'} screen-${page}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():p?.duel?Adventure.duel():page==='river'?riverPage():Adventure.view?Adventure.menu():lifePage()}</div>`+modal;
+ Gallery.hydrate();
  const land=root.querySelector('.land');
  if(land)land.scrollLeft=pan??(land.scrollWidth-land.clientWidth)/2;
  const main=root.querySelector('main.scroll');if(main)main.scrollTop=offset;
@@ -525,6 +555,7 @@ function command(code){
  case 'manual':if(!carryArt(i))toast('传承位已满，先点选一项已带的传承把它卸下。');break;
  case 'close':if(panel==='event'||panel==='end')return;panel=panel==='updates'?'options':'';break;
  case 'review':S.tips=[];panel='';a='review';break;
+ case 'shape':if(panel==='hero'&&Potential.train(i))toast(Potential.names[i]+'提高到了 '+p[Potential.keys[i]]+' 点。');break;
  case 'quiet':guide.toggle();break;
  case 'copyGroup':copyGroup();return;
  case 'sound':S.sound=!S.sound;toast(S.sound?'音效已开启':'音效已关闭');break;

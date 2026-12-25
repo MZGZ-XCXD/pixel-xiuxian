@@ -5,7 +5,7 @@ module.exports=async function wander(page,snapshot){
  const initial=page.viewportSize();
  const start=async(age,rank,tips=false)=>run(`(()=>{
  guide.skip();S=fresh();p=null;gotoMap();panel='';Adventure.reset();build(7);draft();
- S.draft.traits=S.draft.offers.slice(0,3);S.draft.name='秦不渡';begin();S.tips=${tips?'["life","retireOpen","cloud","riverEntry","schoolOpen","menuclans"]':'["*"]'};
+ S.draft.traits=S.draft.offers.slice(0,3);S.draft.name='秦不渡';begin();S.tips=${tips?'["life","shape","retireOpen","cloud","riverEntry","schoolOpen","menuclans"]':'["*"]'};
  Object.assign(p,{age:${age},rank:${rank},limit:${rank>12?780:150},exp:${rank>=25?32100:180},events:[],traits:[],money:45,apt:0,spouse:[]});
  if(p.rank>=9)medal(8);save();render(true)})()`);
  const fit=async label=>{

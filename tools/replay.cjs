@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
 const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.28\.\d+$/.test(D.version))throw Error('Requires v0.28.x');
+ if(!/^0\.29\.\d+$/.test(D.version))throw Error('Requires v0.29.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -92,6 +92,10 @@ function driver(N,flags){
   function nextAction(){
    if(p.duel){while(!p.duel.result){Arts.act(p.duel,Arts.auto(p.duel));stats.acts++}Arts.settle();return}
    if(p.events.length){chooseEvent();return}
+   if(Potential.left()>0){
+    const i=(p.trained||0)%3===2?1:0;
+    if(Potential.train(i)||Potential.train(1-i)||Potential.train(2)){stats.acts++;return}
+   }
    if(p.hurt){play(4,6);return}
    stats.peakHerb=Math.max(stats.peakHerb,p.herb);
    if(p.task>=3)stats.schoolDone=1;

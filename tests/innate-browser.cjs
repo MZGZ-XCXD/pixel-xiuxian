@@ -28,7 +28,7 @@ const [input='index.html',previous]=process.argv.slice(2),web=input.startsWith('
    old=await run(`(()=>{guide.skip();p=null;S=fresh();build(7);draft();Object.assign(S.draft,{blood:2,traits:S.draft.offers.slice(0,3),rolls:[[9,45,60,33]],choice:0});begin();p.events=[];gain('spells',12);p.money=29;S.tips=['*'];save();return JSON.parse(localStorage.getItem(KEY))})()`);
   }
   if(web)await ctx.setOffline(false);
-  await open(input);assert.equal(await run('D.version'),'0.28.0');
+  await open(input);assert.equal(await run('D.version'),'0.29.0');
   await require('./settings.cjs')(page);
   if(old){
    await run("guide.skip();command('options')");
@@ -39,7 +39,7 @@ const [input='index.html',previous]=process.argv.slice(2),web=input.startsWith('
   await run("guide.skip();p=null;S=fresh();S.tips=['*'];gotoMap();Adventure.reset();build(7);command('depart');Object.assign(S.draft,{blood:23,rolls:[[11,45,55,65]],choice:0,offers:[0,1,2,3,4,5,6,7,8]});render(true)");
   assert.match(await page.innerText('.draftbody'),/万劫神体/);await scan();await click('pathway:1');await click('roll');await click('choice:0');
   assert.equal(await run('S.draft.blood'),23);await click('trait:1');await click('trait:3');await click('trait:6');await click('begin');
-  assert.deepEqual(await run('[p.root,p.pathway,p.blood,target(12)]'),[11,1,23,470]);
+  assert.deepEqual(await run('[p.root,p.pathway,p.blood,target(12)]'),[11,1,23,620]);
   await run("p.events=[];for(const i of [0,4,12,18])gain('spells',i);p.money=20;save();render(true)");
   await scan();await click('switchArt:12');await click('switchArt:0');await click('switchArt:18');
   assert.deepEqual(await run('[forecast(0).loss,forecast(0).silver,p.cut]'),[2,0,0]);

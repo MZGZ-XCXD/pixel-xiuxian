@@ -73,7 +73,7 @@ check('白行脚、绿百工、蓝夺运的谋生收益，渡忘川的倍率和�
  const values=[19,6,13].map(id=>{init(0,0,[id]);years(1,12);return p.money-136});
  assert.deepEqual(values,[12,36,48]);
  for(const rate of [1,16,128,1024]){
-  init(0,0,[17]);p.roots.pace=100*rate;p.bonds[0]=4;queue('wish',0);decide(1);assert.equal(p.exp,6*rate);
+  init(0,0,[17]);p.apt=0;p.roots.pace=100*rate;p.bonds[0]=4;queue('wish',0);decide(1);assert.equal(p.exp,6*rate);
  }
  init(0,0,[5]);p.age=30;p.money=3;queue('exam',1,2);assert.match(situation().opt[0].hint,/3 两.*守住/);decide(0);
  assert(p.bridge);assert.equal(p.money,0);
@@ -94,8 +94,8 @@ check('体质专长分别作用于炼丹、破境、寿元、传功、护盾、�
  init(0,21);d=duel(7);d.hp=1;d.treasure=true;Arts.act(d,0);assert(d.reborn&&d.hp>0);
  d.hp=1;Arts.act(d,0);assert.equal(d.result,'lost');
 });
-check('途中角色继续走 430 点元婴门槛，以后入世改用 470 点',()=>{
- assert.equal(target(12),470);delete p.newCore;assert.equal(target(12),430);
+check('途中角色继续走 430 或 470 点元婴门槛，以后入世改用 620 点',()=>{
+ assert.equal(target(12),620);delete p.trainingEra;assert.equal(target(12),470);delete p.newCore;assert.equal(target(12),430);
  assert.equal(target(8),165);assert.equal(target(16),1560);assert.equal(target(35),2100000);
 });
 check('带小数会心和饮血的所有成色都能保存战力，归山后峰值仍可读',()=>{

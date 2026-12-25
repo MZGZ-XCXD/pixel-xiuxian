@@ -28,6 +28,7 @@ for(const [w,h] of sizes){
  job.phase=1;job.goals.fill(0);job.marks=job.need;render();guide.draw('zrow');check('reward');command('rResolve:1');check('wait');command('rLife');check('returnTrip');
  if(!guide.active()){
   p.age=deadline(lands().job);render();guide.draw('run');check('due');
+  p.rank=1;render();guide.draw('choose');check('shape');
   p.rank=9;render();guide.draw('choose');check('cloud');
   p.age=31;render();guide.draw('choose');check('retireOpen');
   lands().job=null;area(0).n=[4,4,4,0,0,0];area(0).lv=4;area(0).shop=2;

@@ -90,13 +90,13 @@ function begin(){
   trips:sample(indices(D.travel).slice(0,5),5).concat(sample(indices(D.travel).slice(5),7))};
  if(openItem('roots',11))S.unusual=d.rolls.some(r=>r[0]===11)?0:(S.unusual||0)+1;
  // 0 表示固定门槛。缺省、8、16、24 都保留在旧角色身上，直到这一世结束。
- p.curve=0;p.newCore=true;
+ p.curve=0;p.newCore=true;p.trainingEra=true;
  S.draft=null;enterSchool(d);
  if(d.gift!=null&&area(d.gift)?.relic>0){
   p.gift=d.gift;
   if(p.gift===0)p.boat=6;
-  if(p.gift===7)p.luck=cap(p.luck+18);
-  if(p.gift===10)p.wit=cap(p.wit+15);
+  if(p.gift===7)Potential.addPoint(2,18);
+  if(p.gift===10)Potential.addPoint(1,15);
   note('临行前，弟子送来「'+D.maps[p.gift].relic[0]+'」。'+D.gifts[p.gift]);
  }
  Growth.enter();p.limit+=Innate.longevity();
@@ -128,11 +128,12 @@ const costsFor=levels=>Array.from({length:37},(_,r)=>{
  const j=Math.min(8,r>>2),a=levels[j],b=levels[j+1];
  return Math.round(a+(b-a)*Math.min(1,(r-j*4)/(j===8?3:4)));
 });
-const rankCosts=costsFor(D.cultivation),oldCosts=costsFor(D.cultivation.map((n,i)=>i===3?430:n));
+const priorLevels=[9,54,165,470,1560,6800,32000,156000,790000,2100000];
+const rankCosts=costsFor(D.cultivation),priorCosts=costsFor(priorLevels),oldCosts=costsFor(priorLevels.map((n,i)=>i===3?430:n));
 const once=k=>{if(p.done.includes(k))return false;p.done.push(k);return true},
  queue=(type,...ids)=>p.events.push({type,ids}),
  rankName=r=>r?D.realms[(r-1)>>2][0]+['初期','中期','后期','大圆满'][(r-1)%4]:'凡人',
- target=(r=p.rank)=>p?.curve===0?(p.newCore?rankCosts:oldCosts)[r]:Math.round((r>=36?2160:D.realms[r>>2][1+r%4])*(1+(p?.curve||0)*Math.min(4,Math.max(0,(r>>2)-3))/400)),
+ target=(r=p.rank)=>p?.curve===0?(p.trainingEra?rankCosts:p.newCore?priorCosts:oldCosts)[r]:Math.round((r>=36?2160:D.realms[r>>2][1+r%4])*(1+(p?.curve||0)*Math.min(4,Math.max(0,(r>>2)-3))/400)),
  nextMajor=()=>p.rank%4===0&&p.rank<36,
  ready=()=>nextMajor()&&p.exp>=target(),
  alive=i=>p.bonds[i]>=0&&p.age<lastYear(i);
@@ -150,7 +151,7 @@ function gain(k,i){
 }
 function lesson(ids){
  const a=ids.filter(i=>!spell(i)&&openItem('spells',i,p.ach));
- const n=2+Number(p.gift===11||p.root===0&&ids[0]===18||has(11)||chance(p.wit/3));
+ const n=2+Number(p.gift===11||p.root===0&&ids[0]===18||has(11)||chance(Potential.value(p.wit)/3));
  if(a.length)queue('learn',...sample(a,n));
  else{p.exp+=6;note('你把旧招式又练了一遍，修为增加了 6 点。')}
 }
@@ -188,16 +189,18 @@ function checkLife(){
 function risk(use=false,focus=false){
  const j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
- let mod=Growth.boon('rate')+Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
+ let mod=Growth.boon('rate')+Potential.value(p.wit)/10+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
  mod+=Affix.total(p.arts,14);
  if(p.blood===22)mod+=8;
  if(!major)mod+=5*Number(p.root===16)+4*Number(p.blood===11);
  if(major)mod+=3*Number(p.blood===13)+Number(use)*(6*Number(p.blood===17)+7*Number(p.blood===19))+(has(57)?j>=4?6:3:0)+3*Wander.skill(1)+Number(use&&has(50))*4;
  else if(has(51))mod+=4;
- mod=+mod.toFixed(1);
- let pct=cap(+(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0)).toFixed(1),98);
+ mod=+mod.toFixed(2);
+ let pct=cap(+(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0)).toFixed(2),98);
  let shield=has(32)&&!p.done.includes('revive')||has(16)&&!p.done.includes('save')||!!Innate.ward()||Growth.protect();
- let death=[1,5,8,10,12,16,20,25,30][j],loss=major?Math.max(1,Math.ceil((target()-target(Math.max(0,p.rank-1)))*.55)):0;
+ let death=[1,5,8,10,12,16,20,25,30][j];
+ death=+(death*(1-Potential.value(p.luck)/400)).toFixed(2);
+ let loss=major?Math.max(1,Math.ceil((target()-target(Math.max(0,p.rank-1)))*.55)):0;
  if(p.rank===0)loss=4;
  return {j,base,mod,retry,pct,death,shield,loss,years:row[7]+Number(focus&&!p.calm),hurt:Math.max(1,2+(j>>1)-Number(p.gift===8)-Number(has(53))-Number(p.blood===17)-Number(has(57))-Math.floor(Growth.level(0)/20)),fatal:shield?0:Number(((100-pct)*death/100).toFixed(2))};
 }
@@ -279,14 +282,17 @@ function birthday(encounter){
   ties().river=p.bridge?1:p.trade?2:0;
   queue('return');
  }
- if([19,26,35,45,55,75,110,155,218,315,450,630].includes(a)&&p.trips.length)queue('trip',p.trips.shift());
+ if([19,26,35,45,55,75,110,155,218,315,450,630].includes(a)&&p.trips.length){
+  // 见到奇遇时就确定额外选项，查看、存读档都不重掷。
+  p.events.push({type:'trip',ids:[p.trips.shift()],blessed:chance(Potential.boon(p.luck))});
+ }
  if(a===92&&p.school>=0)teach(p.school);
  if(a===130&&p.school<0)lesson([18,19,20]);
  if(p.school>=0&&p.task<3&&a===p.due+1)note('师门约定的期限已经过了。学过的功法仍然能用。');
  D.friends.forEach((f,i)=>{
   if(p.bonds[i]>=4&&a===f[10]-1&&a<p.limit)queue('late',i);
   if(p.bonds[i]>=0&&a===lastYear(i))note(f[0]+'已经辞世。送信人捎来了最后一封信。');
-  if(encounter&&a>=f[3]&&a<=f[4]&&p.where===i&&p.bonds[i]===-1&&openItem('friends',i,p.ach)&&chance(28+p.luck/4+(p.done.includes("letter")?10:0))){
+  if(encounter&&a>=f[3]&&a<=f[4]&&p.where===i&&p.bonds[i]===-1&&openItem('friends',i,p.ach)&&chance(28+Potential.boon(p.luck)+(p.done.includes("letter")?10:0))){
    p.bonds[i]=0;discover('friends',i);queue('meet',i);
   }
  });
@@ -378,11 +384,7 @@ function actOne(act,friend=-1,preview=false){
  if(find&&act===find[0]&&n>=find[1]&&once('place'+w)){
   p[find[2]]+=find[3];note(find[4]+'你额外得到了 '+localGain(w)+'。');
  }
- if(act===0||act===2||act===5){
-  p.bonus+=p.apt;
-  if(p.bonus>=300){p.exp++;p.bonus-=300}
-  if(rt===11&&act!==5)p.exp++;
- }
+ if(rt===11&&(act===0||act===2))p.exp++;
  if(p.money===0&&has(2)&&(once('hungry')||once('hungry2')))p.money+=3;
  if(act===6&&once('pharmacy')&&!gear(4))queue('shop');
  if(p.school>=0&&p.age<p.due&&p.task<3&&w===jobPlace[p.school]&&act===jobAct[p.school]){
@@ -508,7 +510,7 @@ function bridgePlan(){
 function bridge(){
  discover('ways',0);p.pledge=true;
  const plan=bridgePlan();
- const odds=cap(30+p.rank*6+Math.floor(p.luck/5)+(skill(5)?15:0),95);
+ const odds=cap(30+p.rank*6+Math.floor(Potential.value(p.luck)/5)+(skill(5)?15:0),95);
  if(plan==='free')p.bridge=true;
  else if(plan==='canal'){p.money-=3;p.bridge=true}
  else p.bridge=chance(odds);
@@ -625,14 +627,19 @@ function situation(){
  }else if(type==='exam'){
   const first=p.age===30;
   title=first?'三十岁 · 一纸旧约':'山门再启';body=first?'阿禾把湿透的绳子塞进你手里。“你先替我拉着，桥那头还有两个孩子。”对岸的船夫已经在催了，错过这班船，你就赶不上今天的会试。':'两枚玉简落在窗前，门中人愿再给散修一次机会。';
-  const odds=cap(30+p.rank*6+Math.floor(p.luck/5)+(skill(5)?15:0),95);
+  const odds=cap(30+p.rank*6+Math.floor(Potential.value(p.luck)/5)+(skill(5)?15:0),95);
   if(first)choice('践诺守桥',bridgePlan()==='free'?'已有保桥之策 · 必成':bridgePlan()==='canal'?'用分水术花 3 两银子开渠，一定能守住旧桥。':'斗法保桥 '+odds+'% · 失手桥毁，可能受伤一年',bridge);
   ids.forEach(j=>choice('拜入'+D.schools[j][0],D.schools[j][1]+' · '+D.schools[j][2]+'三年。'+(Wander.hostile(j)?'要先和这家门派了结恩怨。':!p.rank||p.exp<18?'须先进入炼气期，修为达到 18 点。':p.rank<9?'拜师后，本世就不能以散修身份结丹了。':'拜师后，散修心得不再生效。'),()=>join(j),!!p.rank&&p.exp>=18&&!Wander.hostile(j)));
   choice('独行问道','以后仍可去「江湖」拜师。'+(first?'放弃守桥与会试 · ':'')+'你会学到辨路的本领，修为增加 '+(legacy(3)?9:6)+' 点。',()=>{p.exp+=6;p.bridge=first?false:p.bridge;if(has(1))p.money+=2;gain('skills',3);if(legacy(3))p.exp+=3});
  }else if(type==='trip'){
   const row=D.travel[i],v=4+(p.rank>>1);title=row[0];body=row[1];scene=i%2;
-  choice(row[2],i===1?'花 2 两银子救下灵狐后，每年采药可多得 1 株灵草。':'花 2 两银子，修为会增加 '+v+' 点。',()=>{p.money-=2;if(i===1)p.pet=true;else p.exp+=v},p.money>=2);
+  choice(row[2],i===1?'花 2 两银子治好小狐。它会跟你到这一世结束，每年采药多找 1 株灵草，每场斗法还能替你拦一次攻击。':'花 2 两银子，修为会增加 '+v+' 点。',()=>{p.money-=2;if(i===1){p.pet=true;note('小狐用脑袋蹭了蹭你的手。从此，采药和斗法都有它相伴。')}else p.exp+=v},p.money>=2);
   choice(row[3],i%2?'你会收到 2 株灵草。':'你会收到 3 两银子。',()=>{if(i%2)p.herb+=2;else p.money+=3});
+  const k=i%3;
+  if(p.events[0].blessed&&p[Potential.keys[k]]<Potential.limit){
+   const to=Math.min(Potential.limit,p[Potential.keys[k]]+2);
+   choice(['引灵气淬体','静心参悟','结一份善缘'][k],'这次你另有机缘。'+Potential.names[k]+'可以提高到 '+to+' 点。',()=>Potential.addPoint(k,2));
+  }
  }else if(type==='debt'){
   title='焚契留人';body='最后一张契据上按着小小的手印。账房说，花六两银子就能把它赎回来。';
   choice('撕毁旧契','花 6 两银子就能免去这笔债，学会改契。',()=>{p.money-=6;gain('skills',1);medal(9)},p.money>=6);
@@ -756,7 +763,7 @@ function enterSchool(d){
  p.inherit=b.id;gain('spells',b.id);
  if(b.chapter===0)p.calm=true;
  if(b.chapter===1){p.money+=4;p.herb+=2}
- if(b.chapter===2)p.wit=cap(p.wit+12);
+ if(b.chapter===2)Potential.addPoint(1,12);
  note('你带着前人留下的「'+D.spells[b.id][0]+'」下山。'+(b.chapter<0?'':'你还读了「'+D.guides[b.chapter][0]+'」。'));
 }
 function familyYear(a){
@@ -1085,7 +1092,7 @@ const Fate=(()=>{
     +(has(56)?5*Math.min(3,p.spouse.filter(alive).length):0)+(has(58)&&p.age>=60?12:0);
   return +(Innate.power()+Math.min(75,pct+Affix.total(p.arts,13))).toFixed(1);
  }
- const rate=(act,n)=>Math.round(Growth.current()*(100+bonus(act,n))/100);
+ const rate=(act,n)=>Math.round(Growth.current()*(100+bonus(act,n)+Potential.speed())/100);
  function award(base){p.exp+=base;Growth.speed(base,rate())}
  function study(id){
   gain('spells',id);
@@ -1094,7 +1101,7 @@ const Fate=(()=>{
  }
  function saveDeath(){
   if(has(32)&&once('revive')){
-   p.bonusLife=16;p.limit+=16;p.apt=cap(p.apt+15);p.hurt=1;
+   p.bonusLife=16;p.limit+=16;Potential.addPoint(0,15);p.hurt=1;
    return '「逆天改命」替你挡下死劫，延寿十六年，资质升至 '+p.apt+' 点。你还要养伤一年。';
   }
   if(Innate.ward()){
@@ -1178,3 +1185,29 @@ const Practices=(()=>{
  return {ids,active,toggle,text,cost};
 })();
 const collectionGoal=k=>({roots:12,blood:4,traits:24,cg:7}[k]??D[k].length);
+
+// 先天掷点仍为 1～100。过百后每点折半，所有计算和界面共用同一换算。
+const Potential=(()=>{
+ const keys=['apt','wit','luck'],names=['资质','悟性','气运'],limit=150;
+ const grades=[
+  ['根骨平庸','资质寻常','根骨尚佳','天资不凡','百年难遇','千年奇才','万古奇才','超凡入圣'],
+  ['愚钝','平平','聪慧','悟性过人','一点即通','过目通神','悟性逆天','道心通明'],
+  ['命途多舛','时运不济','福缘尚可','福星高照','气运昌隆','天命所归','天道眷顾','气运通天']
+ ];
+ const grade=(i,n)=>grades[i][[20,40,60,80,95,100,101].filter(v=>v<=n).length];
+ const value=n=>Math.min(n,100)+Math.max(0,Math.min(n,limit)-100)/2;
+ const speed=()=>value(p.apt)/2;
+ const rare=n=>25+value(n)/8;
+ const boon=n=>value(n)*.3;
+ const total=l=>Math.ceil(l.rank/4);
+ const left=(l=p)=>total(l)-(l.trained||0);
+ function addPoint(i,n){
+  const k=keys[i];p[k]=Math.min(limit,p[k]+n);
+ }
+ function train(i){
+  if(!p||p.duel||p.events.length||!Number.isInteger(i)||!keys[i]||left()<=0||p[keys[i]]>=limit)return false;
+  addPoint(i,5);p.trained=(p.trained||0)+1;
+  note('你潜心参悟，'+names[i]+'提升到了 '+p[keys[i]]+' 点。');return true;
+ }
+ return {keys,names,limit,grade,value,speed,rare,boon,total,left,addPoint,train};
+})();

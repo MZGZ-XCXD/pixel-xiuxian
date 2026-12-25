@@ -5,7 +5,7 @@ function game(){
  for(let k of ['content','engine','arts','realms','growth'])call(fs.readFileSync('src/'+k+'.js','utf8'));
  call(require('../tools/expedition.cjs').toString());
  call(require('../tools/tactics.cjs').toString());
- call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=15;p.root=0;');
+ call('draft();S.draft.traits=S.draft.offers.slice(0,3);begin();p.traits=[];p.wit=p.luck=0;p.root=0;');
  return call;
 }
 test('开局九选三、重掷回选、解锁隔世生效',()=>game()(`
@@ -78,7 +78,7 @@ test('同馆的传承不会重复占用两个起始位置',()=>game()(`
 test('历代成就开放鬼修，未达条件时不进池',()=>game()(`
  assert(!pool('schools').includes(5));medal(5);assert(!pool('schools').includes(5));medal(6);
  assert(pool('schools').includes(5));assert(!pool('schools',p.ach).includes(5));p.ach=S.medals.slice();
- p.age=40;p.rank=4;p.exp=44;join(5);decide(0);p.where=5;
+ p.age=40;p.rank=4;p.exp=24;join(5);decide(0);p.where=5;
  run(2,3);assert.equal(p.task,3);assert(S.medals.includes(10));assert(skill(0));assert(openItem('friends',5));
 `));
 test('大境界失败次数、服丹和静心的概率上限',()=>game()(`

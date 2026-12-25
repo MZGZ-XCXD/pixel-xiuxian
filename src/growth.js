@@ -71,9 +71,9 @@ const Growth=(()=>{
   const g=get(),b=bonus(S.count,g);
   p.roots={pace:pace(g).rate,levels:g.xp.map(x=>Math.floor(x/8)),sites:g.build.slice(),bonus:b};
   p.limit+=b.years;p.money+=b.cash;p.herb+=b.herb;
-  if(level(2)>=5)p.wit=Math.min(100,p.wit+Math.floor(level(2)/5));
+  if(level(2)>=5)Potential.addPoint(1,Math.floor(level(2)/5));
   if(level(1)>=5)p.exp+=Math.min(8,Math.floor(level(1)/5));
-  if(level(5)>=5)p.luck=Math.min(100,p.luck+Math.floor(level(5)/5));
+  if(level(5)>=5)Potential.addPoint(2,Math.floor(level(5)/5));
   wearLegacy(g);
  }
  function speed(base,rate=current()){

@@ -108,6 +108,9 @@ b[class^=q] small{font-size:.7em;color:inherit;border:1px solid;border-radius:3p
 .columns{grid-template-columns:45fr 55fr;padding-top:1.25em;gap:2em}
 .bar{height:.6em;border-radius:5px;overflow:hidden;background:#07161e}
 .bar i{display:block;height:100%}
+.life .cultivation{position:relative;height:.72em}
+.life .cultivation svg{display:block;width:100%;height:100%;filter:none}
+.life .cultivation:not(.complete)::after{content:"";position:absolute;inset:0 0 0 auto;width:6px;background:#07161e}
 .tabs,.actions{margin:.95em 0}
 .tabs button{padding:.53em .7em}
 .columns .line:first-child{margin-top:0}
@@ -591,3 +594,10 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 .practiceBar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .practiceBar button,.bookSwitch button{font-size:13px;white-space:normal;line-height:1.5;overflow-wrap:anywhere;max-width:100%}
 .life .actions button small{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+.originStat summary{cursor:pointer;display:flex;align-items:center;gap:.35em}
+.originStat summary::before{content:"▸";color:var(--gold)}
+.originStat[open] summary::before{content:"▾"}
+.potential.stat{flex:1;gap:.5em;min-width:0;font-variant-numeric:tabular-nums}
+.potential.stat strong{font-size:.9em;color:var(--gold);min-width:4.5em;text-align:right}
+.potential.stat meter{min-width:0;width:2em}
+.hero .entry .potential{padding-bottom:.2em}

@@ -88,3 +88,5 @@ dialog.artViewer{
  .artBar button{padding-inline:.58em}
  .artBar h2{font-size:1em}
 }
+.artViewer .artRetry{align-self:center;min-height:28px;padding:.18em 1em;font-size:.92em;margin:.15em}
+.artViewer .artRetry[hidden]{display:none}

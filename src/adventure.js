@@ -78,10 +78,10 @@ const Adventure=(()=>{
   else if(view==='study'){
    body+=picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);
    const list=p.spells.map(i=>{
-    const n=A.level(i),on=lib.includes(i);
-    return card(line(item('spells',i),tag(A.levels[n])+' '+a.exp[i]+'/10')+'<p>'+D.spells[i][2]+'</p>'+tip(spellLine(i))+(Practices.ids.includes(i)?row(action('toggleBook:'+i,Practices.text(i),i!==12||!p.done.includes('borrow'),Practices.active(i)?'active':''),'bookSwitch'):'')+row(action('main:'+i,a.main===i?'当前主修':'设为主修',a.main!==i,active(a.main===i))+action('sub:'+i,a.sub.includes(i)?'卸下辅修':'设为辅修',a.main!==i&&(on||a.sub.length<2),active(a.sub.includes(i)))));
+    const n=A.level(i),on=lib.includes(i),progress=(a.exp[i]*200+(a.insight?.[i]||0))/200;
+    return card(line(item('spells',i),tag(A.levels[n])+' '+progress+'/10')+'<p>'+D.spells[i][2]+'</p>'+tip(spellLine(i))+(Practices.ids.includes(i)?row(action('toggleBook:'+i,Practices.text(i),i!==12||!p.done.includes('borrow'),Practices.active(i)?'active':''),'bookSwitch'):'')+row(action('main:'+i,a.main===i?'当前主修':'设为主修',a.main!==i,active(a.main===i))+action('sub:'+i,a.sub.includes(i)?'卸下辅修':'设为辅修',a.main!==i&&(on||a.sub.length<2),active(a.sub.includes(i)))));
    }).join('');
-   body+='<h3>修行中的功法</h3>'+tip('本世学到的功法照常影响修炼。参战的三卷还会提供额外本领。斗法得胜或办妥山河差事就有心得。熟练度达到 1、3、6、10 时进阶，每阶各加三点攻击和法强。主修小成后，本门第一招的冷却少一轮。大成时开场多一层本门蓄力，圆满时第二招伤害提高两成。出神入化后若留下传承，后人带它下山便从小成练起。')+
+   body+='<h3>修行中的功法</h3>'+tip('本世学到的功法照常影响修炼。参战的三卷还会提供额外本领。斗法得胜或办妥山河差事，主修和辅修的熟练度各增加 '+(1+Potential.value(p.wit)/100)+' 点。不足一点的部分会留到下次。熟练度达到 1、3、6、10 时进阶，每阶各加三点攻击和法强。主修小成后，本门第一招的冷却少一轮。大成时开场多一层本门蓄力，圆满时第二招伤害提高两成。出神入化后若留下传承，后人带它下山便从小成练起。')+
     (list?grid(list,2,'tiles'):card('还没有学过功法。二十岁有游师传艺，此后还能拜入门派。先用下方的基础招式就能对敌。'));
    body+='<h3>随身招式　'+a.bar.length+'/6</h3>'+tip('基础的拔剑斩和固守一直可用。更换主修时会带上本门招式，失去师承的招式暂时收起。')+
     grid(A.skills().map(k=>{const [name,cost,,text]=A.moves[k],cd=A.waitTime(k),on=a.bar.includes(k);return action('slot:'+k,small((on?'✓ ':'')+name+' · '+cost+' 灵力',text+(cd?' 冷却 '+cd+' 轮。':'')),on||a.bar.length<6,active(on))}).join(''),2,'tiles');
@@ -98,7 +98,7 @@ const Adventure=(()=>{
       inscribe(g,j,a.iron)+
       row(action('wear:'+j,on?'已穿戴':'换上',!on)+action('temper:'+j,'温养 · 2 铁',g.lv<3&&a.iron>=2)+action('raise:'+j,'升阶 · 4 铁',g.lv>=2&&g.quality<5&&a.iron>=4)+action('salvage:'+j,g.heir?'舍弃副本':'拆解得 '+(1+g.lv)+' 精铁',!on))+Hill.extras(g,j));
     }).join(''),2,'tiles');
-   body+='<h3>灵宝 · 每战一件</h3>'+tip('认主后每级多带 25 点开场护盾。原有装备仍保留生活效果。')+grid(A.treasures.map(([t,info],k)=>{
+   body+='<h3>灵宝 · 每战一件</h3>'+tip('炼成或获赠灵宝后，点「携带」才能在斗法中使用。认主后每级多带 25 点开场护盾。原有装备仍保留生活效果。')+grid(A.treasures.map(([t,info],k)=>{
     const have=a.owned.includes(k),now=a.charm===k;
     return card(line(t,now?'正在携带':have?'认主 '+a.polish[k]+'/3':'未炼成')+'<p>'+info+'</p>'+
      row(have?action('equip:'+k,now?'已装备':'携带',!now)+action('bind:'+k,'认主 · 2 铁',a.polish[k]<3&&a.iron>=2):action('cast:'+k,'炼制 · '+(3+k)+' 铁 · 需胜 '+Math.max(0,k-2)+' 场',a.iron>=3+k&&a.wins>=k-2)),active(now))
@@ -145,7 +145,7 @@ const Adventure=(()=>{
   if(d.id===3&&d.ghost)intent+='　照妖镜或破甲可破除幻身。';
   const statuses=[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
   const title=d.tower?Growth.modes[d.tower.diff]+' · '+A.foeNames[d.id]:d.id<9?D.trials[d.id][0]:d.origin?'山河遭遇':'演武与纷争';
-  const tool=!d.treasure&&![0,7].includes(d.charm)?action('treasure','催动'+charm[0],d.charm!==5||e.magic)+(d.charm===2?action('blade','匣中飞剑'):''):'';
+  const tool=charm&&!d.treasure&&![0,7].includes(d.charm)?action('treasure','催动'+charm[0],d.charm!==5||e.magic)+(d.charm===2?action('blade','匣中飞剑'):''):'';
   return wrap(picture(A.foeArts[d.id],line(tag(title),tag('第 '+d.round+' 轮'))+
     '<h2>'+name+'</h2>'+line(rankName(Math.min(36,d.rank)),d.enemy+' / '+d.max)+bar(d.enemy,d.max,'enemyBar'),'enemy')+
    (d.tower?tip(Growth.traits[Growth.enemy(d).type]):'')+card('<b>敌方意图</b>　'+intent+(d.id===0||d.id===2||d.id===11?'<br>'+obj+'还能承受 '+Math.max(0,d.objective)+' 次袭击。再多一次就会失手。':'')+
@@ -161,7 +161,7 @@ const Adventure=(()=>{
    row(main('strike','施展'+m[0],!u.reason&&!automatic)+action('auto',automatic?'停止自动':'自动出招',!d.boss||automatic)+action('escape','撤离')),'preview')+
    (confirmExit?card('撤离会放弃本场奖赏。'+row(main('quit','确认撤离')+action('cancel','再战一轮')),'riskBox'):'')+
    row(tool+(p.pet?action('pet','灵狐截击',!d.pet&&d.support!==d.round):'')+(a.ally>=0&&alive(a.ally)?action('partner',D.friends[a.ally][0]+'协战',!d.friend&&d.support!==d.round):'')+action('pill',d.id===9?'试用灵草':'止血 · 1 株灵草',(d.id===9||p.herb>0)&&!d.potion&&d.support!==d.round))+
-   '<details><summary>灵宝与战斗规则</summary><p>'+charm[0]+' · '+charm[1]+(d.loan?' 这次由剑宗借给你试用。':'')+'</p><p>每轮选一招。灵宝每战至多一次，可额外使用。协战、灵狐、止血每种限一次，一轮只能用其中一种。首领战要亲自指挥，二十四轮仍未取胜就要撤退。</p>'+statList(h)+'</details>','fight');
+   '<details><summary>斗法规则</summary>'+(charm?'<p>'+charm[0]+' · '+charm[1]+(d.loan?' 这是剑宗借给你的，打完这一场就要归还。':'')+'</p>':'')+'<p>每轮选一招。'+(charm?'灵宝每战至多用一次。':'')+(p.pet?'灵狐每战能拦下一次攻击。':'')+(a.ally>=0&&alive(a.ally)?'道侣每战能协助一次。':'')+'每战能止血一次。同一轮只能选一种援助。首领战要亲自指挥，二十四轮仍未取胜就要撤退。</p>'+statList(h)+'</details>','fight');
  }
  function field(q){
   const b=q.board,i=q.i,m=D.maps[i],h=b.hard;

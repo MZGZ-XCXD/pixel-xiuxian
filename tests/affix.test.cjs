@@ -57,7 +57,7 @@ check('闭关叠层、散修入门、云游心得、百岁前后和速度上限'
 check('破境死劫优先逆天改命，延寿带到下一境，保命次数分别消耗',()=>{
  p.traits=[16,27,32];p.exp=1000;p.wit=0;p.apt=98;
  const fail=()=>{let n=0;Math.random=()=>n++===0?.999:0;attempt(false,false,0)};
- fail();assert.equal(p.setbacks,1);assert.equal(p.bonusLife,16);assert.equal(p.apt,100);assert(p.done.includes('revive'));
+ fail();assert.equal(p.setbacks,1);assert.equal(p.bonusLife,16);assert.equal(p.apt,113);assert(p.done.includes('revive'));
  p.hurt=0;p.events=[];Math.random=()=>0;attempt(false,false,0);
  assert.equal(p.limit,76);p.rank=4;p.events=[];fail();assert(p.done.includes('save'));assert.equal(p.hurt,3);
  assert.equal(risk().shield,false);

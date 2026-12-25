@@ -45,11 +45,11 @@ game('旧版场次按旧规则结清，领完和重试都切到新河道',({scen
 });
 game('救人、迎战、撤离分支独立，守势和破甲都能取胜，存档不重掷',({win})=>{
  const old=p.money;queue('trial',0);decide(1);assert.equal(p.money,old+3);assert(!p.duel);
- queue('trial',0);decide(0);const d=p.duel;assert(d.loan);
- assert(Arts.useTreasure(d));assert(!Arts.useTreasure(d));assert(Arts.act(d,1));assert(d.armor);
+ queue('trial',0);decide(0);const d=p.duel;assert.equal(d.charm,-1);assert(!d.loan);assert(!Arts.useTreasure(d));
+ assert(Arts.act(d,1));assert(d.armor);
  const restore=JSON.parse(JSON.stringify(d));assert.deepEqual(Arts.plan(d,2),Arts.plan(restore,2));
  assert.equal(run(1,1),0);win();assert.equal(p.exp,6);assert(gear(1));
- const money=p.money;Arts.start(0);assert(Arts.act(p.duel,4));assert.equal(p.duel.hp,p.duel.hero);win();
+ const money=p.money;Arts.forge('equip',2);Arts.start(0);assert(Arts.useTreasure(p.duel));assert(!Arts.useTreasure(p.duel));assert(Arts.act(p.duel,4));assert.equal(p.duel.hp,p.duel.hero);win();
  assert.equal(p.money,money+6);Arts.start(0);p.duel.result='left';assert(Arts.settle());assert.equal(p.exp,12);
 });
 game('六门主修各有两招可配合，六个招式位之外保留基础攻防，满级可传心得',()=>{

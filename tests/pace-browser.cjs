@@ -18,19 +18,19 @@ module.exports=async function pace(page){
  assert.match(await page.innerText('.growUI .paceLine'),/1.12 倍/);
  await read(`command('close');command('depart')`);
  assert.match(await page.innerText('.heritage .paceLine'),/1.12 倍/);
- await read(`S.draft.blood=0;S.draft.rolls[S.draft.choice][0]=0;S.draft.offers=[26,3,5,6,7,9,11,13,15];S.draft.traits=[26,3,5];command('begin');p.events=[];save()`);
+ await read(`S.draft.blood=0;S.draft.rolls[S.draft.choice][0]=0;S.draft.rolls[S.draft.choice][1]=50;S.draft.offers=[26,3,5,6,7,9,11,13,15];S.draft.traits=[26,3,5];command('begin');p.events=[];save()`);
  assert.equal(await read('Growth.current()'),112);
  await page.reload({waitUntil:'load',timeout:90000});
  await read("command('depart')");
  assert.equal(await read('Growth.current()'),112);
- assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.15 倍.*宗门 1\.12 倍.*本世加成 \+3%/s);
+ assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.43 倍.*宗门 1\.12 倍.*资质 \+25%.*其他加成 \+3%/s);
  await read("command('act:1')");
- assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.12 倍/);
+ assert.match(await page.innerText('.life .paceLine'),/修炼速度\s+1\.4 倍/);
  await read(`const high=Growth.get();high.xp.fill(480);high.build.fill(12);finish('归隐山林');S.end=null;gotoMap();command('depart');
  S.draft.traits=S.draft.offers.slice(0,3);command('begin');
- Object.assign(p,{age:1601,rank:35,limit:1608,exp:2099999,events:[]});render(true);save();`);
+ Object.assign(p,{age:1601,rank:35,limit:1608,exp:2999999,events:[]});render(true);save();`);
  assert.equal(await read('Growth.current()'),188416);
- assert.match(await page.innerText('.paceTarget'),/2,099,999.*2,100,000/);
+ assert.match(await page.innerText('.paceTarget'),/2,999,999.*3,000,000/);
  const saved=await read('validate(JSON.parse(JSON.stringify(S))).life.age');assert.equal(saved,1601);
  for(const [width,height] of [[320,568],[390,844],[568,320],[844,390],[1280,800]]){
   await page.setViewportSize({width,height});
