@@ -42,7 +42,8 @@ test('两名道侣、心愿、解锁及回看',()=>game()(`
  p.age=26; for(let i of [0,1]){p.bonds[i]=1;bond(i,3);decide(1);marry(i);decide(0)}
  assert.equal(p.spouse.length,2);assert(S.medals.includes(19));assert.equal(S.book.cg.join(),'0,1');
 `));
-test('完整经历三十六阶段、过关与归山',()=>game()(`
+test('在途旧角色仍可完整经历三十六阶段、过关与归山',()=>game()(`
+ p.curve=24;delete p.roots.pace;
  Math.random=()=>.01;
  let ranks=new Set(),n=0;
  while(p&&n++<3000){

@@ -29,7 +29,7 @@ const guide=(()=>{
      if(a==='gSelect'&&has(target('gFocus')))return ['trainFocus',target('gFocus'),'想换一门主修？','点这里才算换好。以后飞升、试炼和山河历练攒下的进度，就记在新主修上。原来练的还在，放心吧！'];
      if(ask||a==='gOpen'){
       const chosen=root.querySelector(select+' b').textContent,main=Growth.names[g.focus];
-      const text=chosen===main?'八门都能练。咱们现在主修'+main+'，试炼赢来的进度会记在这一门。想换？点别的功课，再选「改为主修」就行啦！':
+      const text=chosen===main?'八门的进度都能帮后人提速。咱们现在主修'+main+'，试炼赢来的进度会记在这一门。想换？点别的功课，再选「改为主修」就行啦！':
        '你挑了'+chosen+'，主修还是'+main+'。道痕能直接投给'+chosen+'。想把试炼进度也算过来？点「改为主修」就好！';
       return ['trainPath',select,'先挑一门功课',text,...follow('pay','道痕怎么花？')];
      }
@@ -95,7 +95,7 @@ const guide=(()=>{
     case 'end':
      if(S.end?.growth){
       if(step==='returnTrain')return ['trainBack',target('gobackTrain'),'带着道痕回山','点「回山修习」就能去选主修、花道痕。先回宗门也行，东西我都收好啦！','gobackTrain','回山修习'];
-      return ['trainGain','.growthResult .growthValues','这趟没白跑！','瞧，箭头右边是下次入世的加成。每过一世，气血就会多一点。就算没能飞升，咱们的功夫也没白费！','?returnTrain','去哪儿修习？'];
+      return ['trainGain','.growthResult .growthValues','这趟没白跑！','瞧，箭头右边是下回的加成！历代带回的前 300 点道痕，花了也算。再拿去修习，下回闭关就更划算啦！','?returnTrain','去哪儿修习？'];
      }
      return ['end',target('return'),'这一世结束了','回来就好！宗门、道痕和已经解开的成就都还在。下回换副灵根，咱们再试一次。'];
     case 'site':if(idx>=4&&idx<=6)return ['school','.site .cap','学馆传承','先修好学馆，再花道痕参悟。下回择命时就能带走啦！同一座学馆一次只能带一项。'];
@@ -135,7 +135,7 @@ const guide=(()=>{
   if(page==='life'){
    if(['run','choose','attempt'].includes(a)&&lands().job&&canPlay(lands().job)&&lands().job.stage>0&&!seen('due'))return ['due','.routeMini','到约好的年岁啦','还记得上次没办完的事吗？时辰刚刚好，点这里就能回来接着办。','rJob','继续历练'];
    if(a==='rLife'&&lands().job&&!seen('returnTrip'))return ['returnTrip','.routeMini','接着办差','回来先修行，到了约好的年岁，再点这里接着办。做到哪儿我都记着呢！'];
-   if(review||a==='begin'||a==='depart')return ['life',target('run'),'安排行程','修行要攒修为，闯过九个大境界！先选闭关，再选三年，点金色按钮就出发。没盘缠了就去谋生。'];
+   if(review||a==='begin'||a==='depart')return ['life',target('run'),'安排行程','先闭关三年试试！点金色按钮就能出发。要是寿元不够闯下一关，咱们就把道痕带回山，下回能练得更快！'];
    if(ready()&&!seen('break'))return ['break',target('break'),'突破大境界','修为攒够啦！点这里先看胜算。大境界没闯过去会受伤，重了还会丢命，别急着按确认哦。'];
    if(p.rank>=9&&!seen('cloud'))return ['cloud',target('act:5'),'金丹云游','金丹在手，能出远门啦！云游能攒修为，连续十五年还有一株灵草。'];
    if(p.age>=31&&!seen('retireOpen'))return ['retireOpen',target('retire'),'归隐已开放','想换个活法？现在可以归隐，结算道痕再过下一世。只想回宗门，可别点这个呀。'];

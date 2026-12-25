@@ -23,6 +23,21 @@ const Growth=(()=>{
    iron:Math.floor(mine/3),ward:8*t(0)+tower*4};
  }
  const boon=k=>p?.roots?.bonus[k]||0;
+ // 宗谱保留超过八十世的记录。归山奖励只读一次，仓库余额、香火和离线产出不算归山所得。
+ function pace(g=get(),pending=0){
+  let home=pending;
+  for(const e of lineage().elders){
+   home+=e.dao;
+   if(home>=300){home=300;break}
+  }
+  const study=sumBy(g.xp),built=g.build.reduce((n,lv)=>n+lv*(lv+1),0);
+  const points=home+study+built,extra=2**Math.min(10,points/48);
+  const base=100+skill(1,g)+2*g.build[2];
+  return {home,study,built,points,base,extra,rate:Math.round(base*extra)};
+ }
+ // 用百分之一倍保存入世时的速度。途中回山投入道痕不改变当世收益。
+ const current=()=>p?.curve===0?p.roots.pace:100+boon('exp');
+ const formatRate=rate=>Number((rate/100).toFixed(2)).toLocaleString('zh-CN')+' 倍';
  function invest(g,i,amount){
   const n=Math.min(480-g.xp[i],amount);
   if(n<1||!pay([0,0,n]))return 0;
@@ -47,12 +62,14 @@ const Growth=(()=>{
   let consumed=0;
   if(g.auto)consumed=invest(g,g.focus,Math.max(0,S.res[2]-72));
   const now=bonus(row.no,g);
-  row.growth={hp:now.hp-before.hp,atk:now.atk-before.atk,magic:now.magic-before.magic,won:wins,asc:achieved,road,spent:consumed,
+  // 本世记录还未写入宗谱，计入本次道痕后再保存下一世的速度。
+  const nextRate=pace(g,row.dao).rate;
+  row.growth={startRate:current(),nextRate,hp:now.hp-before.hp,atk:now.atk-before.atk,magic:now.magic-before.magic,won:wins,asc:achieved,road,spent:consumed,
    overflow:g.stores[3]-saved,delta:g.xp.map((x,i)=>x-old[i]),to:g.xp.slice(),damage:p.bestStrike||0,power:p.peak||0};
  }
  function enter(){
   const g=get(),b=bonus(S.count,g);
-  p.roots={levels:g.xp.map(x=>Math.floor(x/8)),sites:g.build.slice(),bonus:b};
+  p.roots={pace:pace(g).rate,levels:g.xp.map(x=>Math.floor(x/8)),sites:g.build.slice(),bonus:b};
   p.limit+=b.years;p.money+=b.cash;p.herb+=b.herb;
   if(level(2)>=5)p.wit=Math.min(100,p.wit+Math.floor(level(2)/5));
   if(level(1)>=5)p.exp+=Math.min(8,Math.floor(level(1)/5));
@@ -60,8 +77,8 @@ const Growth=(()=>{
   wearLegacy(g);
  }
  function speed(base){
-  if(base<=0||!boon('exp'))return;
-  const total=(p.extraExp||0)+base*boon('exp');p.exp+=Math.floor(total/100);p.extraExp=total%100;
+  if(base<=0)return;
+  const total=(p.extraExp||0)+base*(current()-100);p.exp+=Math.floor(total/100);p.extraExp=total%100;
  }
  function rarities(weights){
   const x=skill(5);return weights.map((w,i)=>i<3?w:w*(1+x*(i-2)/50));
@@ -262,10 +279,13 @@ const Growth=(()=>{
      !Object.entries(g.bests).every(([k,v])=>/^(T[1-9]\d*|B[123])_[012]$/.test(k)&&nat(v,24,1)))return false;
   }
   for(const e of [...s.history,s.first,s.end]){
-   const x=e?.growth;if(x!=null&&(!list(x.delta,8,480)||!list(x.to,8,480)||!['hp','atk','magic','won','asc','road','spent','overflow','damage','power'].every(k=>nat(x[k]))))return false;
+   const x=e?.growth;
+   if(x&&[x.startRate,x.nextRate].some(n=>n!=null&&!nat(n,188416,100)))return false;
+   if(x!=null&&(!list(x.delta,8,480)||!list(x.to,8,480)||!['hp','atk','magic','won','asc','road','spent','overflow','damage','power'].every(k=>nat(x[k]))))return false;
   }
   if(!l)return true;
   const b=l.roots;
+  if(l.curve===0&&!nat(b?.pace,188416,100))return false;
   if(b&&(!g||!list(b.levels,8,60)||!list(b.sites,4,12)||!b.bonus||!Object.keys(bonus(0,g)).every(k=>nat(b.bonus[k]))))return false;
   if(!optional(l,['tests','peak','bestStrike','extraExp'])||l.bossLoot!=null&&(!Array.isArray(l.bossLoot)||!l.bossLoot.every(k=>nat(k,3,1))))return false;
   if(l.arts?.bag.some(o=>o.refined!=null&&!nat(o.refined,5)||o.heir!=null&&typeof o.heir!=='boolean'))return false;
@@ -281,7 +301,7 @@ const Growth=(()=>{
   }
   return true;
  }
- return {get,names,skill,level,site,bonus,boon,invest,train,grant,trials,finishLife,enter,speed,rarities,protect,levelsDetail,
+ return {get,names,skill,level,site,bonus,boon,pace,current,formatRate,invest,train,grant,trials,finishLife,enter,speed,rarities,protect,levelsDetail,
   sites,stones,realms,school,realm,aptitude,output,produce,receipt,allowed,canPay,expand,mill,assignJob,teach,series,sets,value,treasure,equipInfo,power,tally,damage,record,
   bosses,modes,mult,challenge,traits,climb,enemy,strength,rankFactor,damageFactor,reward,settle,sealPrice,temper,valid};
 })();

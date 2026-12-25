@@ -80,3 +80,8 @@
 }
 @media(max-width:365px){.inventory .barTabs{grid-template-columns:repeat(3,minmax(0,1fr))}.restoreSites.growthEntry svg{display:none}}
 @media(max-height:500px){.growUI .growthSwitch{position:static}.screen-map .restoreSites.growthEntry{font-size:12px}}
+.paceLine{color:#a4e7d2;margin:.55em 0;font-size:.95em;font-variant-numeric:tabular-nums}
+.paceLine .xline,.life .paceTarget{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25em .65em}
+.paceLine .xline span{color:#fad891;font-weight:bold}
+.life .paceTarget b,.paceLine span{overflow-wrap:anywhere}
+.life .actions small{line-height:1.4;white-space:normal;overflow-wrap:anywhere}

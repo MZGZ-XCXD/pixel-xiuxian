@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
 const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.19\.\d+$/.test(D.version))throw Error('Requires v0.19.x');
+ if(!/^0\.21\.\d+$/.test(D.version))throw Error('Requires v0.21.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -221,6 +221,27 @@ function driver(N,flags){
   }while(lands().job);
   todo=null;
  }
+ if(flags.route){
+  seed(N);
+  metrics={times:{ascend:[],retire:[],other:[]},turns:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,invested:0};
+  const rows=[],mode=flags.route;
+  for(let j=0;j<flags.lives;j++){
+   const g=Growth.get(),before=Growth.pace();
+   const row=life({school:true,focus:true,pill:true,supply:true,roll:true,risky:mode==='risk'});
+   const snap=S.history[0].growth;
+   if(snap.startRate!==before.rate||snap.nextRate!==Growth.pace().rate)throw Error('归山速度与下一世不符');
+   rows.push({rank:row.rank,asc:row.end==='渡尽天劫',rate:before.rate});
+   if(mode==='none')continue;
+   if(mode==='build'){
+    collect(S.at+900000);
+    if(!g.build[0])Growth.expand(0);
+    if(!g.build[1])Growth.expand(1);
+    if(g.build[2]<4)Growth.expand(2);
+   }
+   Growth.train(1,mode==='half'?Math.floor(row.dao/2):Math.min(480,S.res[2]));
+  }
+  return rows;
+ }
  seed(N);enroll(0);assign(0,0);
  metrics={times:{ascend:[],retire:[],other:[]},byArea:Array(12).fill(0),battle:0,retries:0,grades:[0,0,0],combos:0,turns:0,posts:0,delivery:0,scenes:0,acts:0,attempts:0,events:0,confirms:0,pills:0,supplies:0};
  const gates=[];
@@ -255,6 +276,8 @@ function driver(N,flags){
  }
  return {lifeNo,gates,...metrics,classic,story,breakEven:(360000-active)/(turns+posts),quick:active+4*(turns+posts),seconds:active+12*(turns+posts),fast:active+8*(turns+posts),slow:active+16*(turns+posts),ending:lands().end,dao:S.res[2],photos:lands().photos.length};
 }
+module.exports=simulate;
+if(require.main===module){
 let result=[];
 const n=Number(process.argv[2]||1);
 for(let seed=1;seed<=n;seed++)result.push(simulate(Object.create(Math),seed,{minutes:+(process.argv[3]??15),auto:process.argv[5]==='auto'}));
@@ -262,4 +285,5 @@ if(process.argv[4])fs.writeFileSync(process.argv[4],JSON.stringify(result,null,2
 console.log(JSON.stringify(result[0]));
 for(let k of ['lifeNo','classic','turns','posts','combos','supplies','quick','seconds','fast','slow','breakEven','invested','lateGain','every','dao']){
  const a=result.map(r=>r[k]).sort((a,b)=>a-b);console.log(k,[.1,.5,.9].map(q=>a[Math.ceil(n*q)-1]));
+}
 }

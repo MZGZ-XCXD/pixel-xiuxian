@@ -89,7 +89,8 @@ function begin(){
   gear:[],skills:[],spells:[],done:[],ach:S.medals.slice(),old:S.medals.slice(),events:[],notes:[],remember:false,
   trips:sample(indices(D.travel).slice(0,5),5).concat(sample(indices(D.travel).slice(5),7))};
  if(openItem('roots',11))S.unusual=d.rolls.some(r=>r[0]===11)?0:(S.unusual||0)+1;
- p.curve=doneAll()===0?24:doneAll()===1?16:8;
+ // 0 表示固定门槛。缺省、8、16、24 都保留在旧角色身上，直到这一世结束。
+ p.curve=0;
  S.draft=null;enterSchool(d);
  if(d.gift!=null&&area(d.gift)?.relic>0){
   p.gift=d.gift;
@@ -122,10 +123,14 @@ function storyYear(a){
  if(a===180)queue('river',ties().river);
  if(a===122&&ties().gifts.length)queue('oldBox');
 }
+const rankCosts=Array.from({length:37},(_,r)=>{
+ const j=Math.min(8,r>>2),a=D.cultivation[j],b=D.cultivation[j+1];
+ return Math.round(a+(b-a)*Math.min(1,(r-j*4)/(j===8?3:4)));
+});
 const once=k=>{if(p.done.includes(k))return false;p.done.push(k);return true},
  queue=(type,...ids)=>p.events.push({type,ids}),
  rankName=r=>r?D.realms[(r-1)>>2][0]+['初期','中期','后期','大圆满'][(r-1)%4]:'凡人',
- target=(r=p.rank)=>Math.round((r>=36?2160:D.realms[r>>2][1+r%4])*(1+(p?.curve||0)*Math.min(4,Math.max(0,(r>>2)-3))/400)),
+ target=(r=p.rank)=>p?.curve===0?rankCosts[r]:Math.round((r>=36?2160:D.realms[r>>2][1+r%4])*(1+(p?.curve||0)*Math.min(4,Math.max(0,(r>>2)-3))/400)),
  nextMajor=()=>p.rank%4===0&&p.rank<36,
  ready=()=>nextMajor()&&p.exp>=target(),
  alive=i=>p.bonds[i]>=0&&p.age<lastYear(i);
@@ -174,7 +179,7 @@ function checkLife(){
 
 // 先算本次成功率，再对失败样本做一次互斥的后果判定。
 function risk(use=false,focus=false){
- let j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
+ const j=Math.min(p.rank>>2,8),row=D.realms[j],pill=D.pills[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
  let mod=Growth.boon('rate')+Math.floor(p.wit/20)+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
  let pct=cap(base+mod+retry+(major&&use?pill[2]:0)+(major&&(focus||p.calm)?12:0),98);

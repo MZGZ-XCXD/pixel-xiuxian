@@ -10,20 +10,31 @@ const Hill=(()=>{
  const pick=(k,t,on)=>btn(k,t,on?'active':'');
  const fields=[['hp','气血'],['atk','攻击'],['magic','法强']];
  const trio=b=>grid(3,fields.map(([k,t])=>'<div><small>'+t+'</small><b>+'+b[k]+'</b></div>').join(''),'growthValues');
- const cardStats=(n,g)=>{const b=G.bonus(n,g);return trio(b)+hint('下山时灵力 +'+b.mp+'，寿元 +'+b.years+' 年。行程修为增加 '+b.exp+'%，破境率提高 '+b.rate+' 个百分点。')};
+ function paceLine(g){
+  const v=G.pace(g);
+  return '<div class="paceLine">'+line('下次下山的修炼速度',G.formatRate(v.rate))+'</div>';
+ }
+ function cardStats(n,g){
+  const b=G.bonus(n,g),v=G.pace(g);
+  const more=v.points>=480?'传承带来的加速已满。':'再攒 '+(48-v.points%48)+' 点，就到下一档。';
+  return trio(b)+paceLine(g)+hint('历代归山带回 '+v.home+' / 300 点道痕，八门修习累积 '+v.study+' 点进度，四处扩建投入 '+v.built+' 点道痕。')+
+   hint('每一点都能提速。合计每 48 点翻一倍，最多翻十次。'+more+'聚气与聚灵阵另加 '+b.exp+'%，已计入上面的速度。')+
+   hint('下山时灵力增加 '+b.mp+' 点，寿元延长 '+b.years+' 年，破境率提高 '+b.rate+' 个百分点。');
+ }
  function result(e){
   const r=e.growth;if(!r)return '';
   const gains=r.delta.map((n,i)=>n?G.names[i]+' +'+n+' 点'+(Math.floor(r.to[i]/8)>Math.floor((r.to[i]-n)/8)?'，升至 '+Math.floor(r.to[i]/8)+' 级':''):'').filter(Boolean);
   const total=G.bonus(e.no,{xp:r.to,build:[0,0,0,0]});
+  const speeds=r.startRate&&r.nextRate?'<div class="paceLine">'+line('修炼速度',G.formatRate(r.startRate)+' → '+G.formatRate(r.nextRate))+'</div>':'';
   const change=grid(3,fields.map(([k,t])=>'<div><small>'+t+(r[k]?' +'+r[k]:'')+'</small><b>'+(total[k]-r[k])+' → '+total[k]+'</b></div>').join(''),'growthValues');
-  return '<div class="xp growthResult">'+box(line('下山加成 · 归山前后','第 '+e.no+' 次归山')+change+
+  return '<div class="xp growthResult">'+box(line('下山加成 · 归山前后','第 '+e.no+' 次归山')+change+speeds+
    (gains.length?'<p class="goldline">'+gains.join('。')+'。</p>':'')+
    hint('试炼胜了 '+r.won+' 场，获得 '+Math.min(3,r.won>>1)+' 点修习进度。'+(r.asc?'飞升再得 6 点。':'')+(r.road?'山河历练再得 '+r.road+' 点。':'')+(r.spent?'自动投入了 '+r.spent+' 点道痕。':'')+(r.overflow?'修习已满，余下进度换成了 '+r.overflow+' 份星髓。':''))+
    line('本世最高战力 '+r.power,'最高伤害 '+r.damage),'growthHero')+'</div>';
  }
  function intro(){
   const g=G.get(),b=G.bonus(S.count,g),items=g.relics.filter((r,i)=>r&&g.wear[i]).map(r=>Arts.forgeNames[r.kind]);
-  return '<div class="heritage">'+line('历代传承 · '+S.count+' 世',btn('gOpen:0','查看修习'))+trio(b)+
+  return '<div class="heritage">'+line('历代传承 · '+S.count+' 世',btn('gOpen:0','查看修习'))+trio(b)+paceLine(g)+
    (items.length?line(items.join('、'),btn('gOpen:3','选传世装备')):'')+'</div>';
  }
  function training(g){
@@ -51,8 +62,8 @@ const Hill=(()=>{
   const [a,b,c,d]=g.build;
   const titles=['每十分钟可采灵砂 '+G.output(0)+' 份。','每十分钟可采玄铁 '+G.output(1)+' 份。每三级，下山多带一份精铁。','每级多得 2% 行程修为。每四级，凝炼时多得一份灵晶。','每级增加 4 点开场护盾。挑战时每级提高 3% 伤害，并减轻敌人的攻击。'];
   const todo=['先修好祖师殿。','先开辟灵脉。','先开采玄铁矿。','先把聚灵阵升到二级。'];
-  return box(line('宗门 '+G.school(g)+' 级','木材 '+S.res[0]+' · 青石 '+S.res[1]+' · 道痕 '+S.res[2])+stock(g)+
-   hint('每扩建四级，宗门升一级。下山时每升一级多带 1 两银子。矿场和灵脉按宗门离线时限生产，也可以立刻派人采集。'),'growthHero')+
+  return box(line('宗门 '+G.school(g)+' 级','木材 '+S.res[0]+' · 青石 '+S.res[1]+' · 道痕 '+S.res[2])+stock(g)+paceLine(g)+
+   hint('用在这四处的道痕也能提高后人的修炼速度。每扩建四级，宗门升一级。下山时每升一级多带 1 两银子。矿场和灵脉按宗门离线时限生产，也可以立刻派人采集。'),'growthHero')+
    row(btn('gMill:0','采集一轮 · 4 木材、2 青石','',a>0&&affordable([4,2,0]))+
    btn('gMill:1','炼 '+(1+Math.floor(c/4))+' 份灵晶','',b>0&&g.stores[0]>=6&&g.stores[1]>=4)+
    btn('gMill:2','修炼塔传功 +'+(2+Math.floor(d/3))+' 点','',d>0&&g.stores[2]>=2))+

@@ -50,7 +50,8 @@ runCase('八门修习分别作用于气血、行程、破境、招式、品质�
  assert.equal(p.limit,96);assert.equal(p.money,13);assert.equal(p.herb,5);assert.equal(p.wit,84);
  assert(risk().shield);assert.equal(risk().mod,8);assert.equal(risk().pct,98);
  assert(Growth.rarities([1,1,1,1,1,1])[5]>2);assert.equal(Arts.waitTime(8),1);
- const x=p.exp;Growth.speed(5);assert.equal(p.exp,x+1);
+ const x=p.exp;assert.equal(Growth.current(),122880);Growth.speed(5);assert.equal(p.exp,x+6139);
+ p.curve=8;delete p.roots.pace;Growth.speed(5);assert.equal(p.exp,x+6140);
  gain('spells',0);assert.equal(Arts.level(0),1);
  Arts.start(9);p.duel.round=3;assert.equal(Arts.plan(p.duel,0).hits.length,2);
 });
@@ -100,7 +101,8 @@ runCase('高阶妖王落败和轮回镜回溯不发奖，试炼和登塔分别�
  assert.equal(p.hurt,0);assert.equal(p.tests,1);assert.equal(g.stores[3],0);
 });
 runCase('新旧档兼容，拒绝异常传承、越界等级及伪造高层挑战',({g,start})=>{
- start();let clone=structuredClone(S);delete clone.hill;delete clone.life.roots;assert(Growth.valid(clone));
+ start();let clone=structuredClone(S);delete clone.hill;delete clone.life.roots;assert(!Growth.valid(clone));
+ clone.life.curve=8;assert(Growth.valid(clone));
  g.xp[1]=481;assert(!Growth.valid(S));g.xp[1]=0;
  g.relics[1]={kind:1,mod:0,lv:0,refined:0,quality:0};assert(!Growth.valid(S));g.relics[1]=null;
  Growth.climb(0,1,1);assert(Growth.valid(S));p.duel.tower.n=99;assert(!Growth.valid(S));
