@@ -18,6 +18,14 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});
   assert.equal(await run('D.version'),'0.30.3');
   await run("guide.skip();S.tips=['*'];save()");
+  // 在线版先用小图，原图解码后才会切换到 blob 地址。刷新前后都要验证切换成功。
+  const checkArt=async()=>{
+   if(web)await tab.waitForFunction(()=>{
+    const style=document.documentElement.style;
+    return ['--faces','--map'].every(k=>style.getPropertyValue(k).includes('blob:'))&&
+     document.querySelector('.panorama img')?.src.startsWith('blob:');
+   },null,{timeout:90000});
+  };
   const key=a=>tab.locator('[data-a="'+a+'"]').last(),tap=a=>key(a).tap();
   async function size(width,height,t=0,b=0,l=0){
    await tab.setViewportSize({width,height});
@@ -62,7 +70,9 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   for(const i of await run('S.draft.offers.slice(0,3)'))await tap('trait:'+i);
   await tap('begin');await tap('act:1');await tap('nextYear');
   assert.deepEqual(await run('[p.name,p.age,p.years]'),['江照月',17,3]);
+  await checkArt();
   await tab.reload({timeout:90000});await tap('depart');assert.deepEqual(await run('[p.name,p.age]'),['江照月',17]);
+  await checkArt();
   await tap('brew');await size(667,285);await tap('close');await size(390,844,47,34);
   await tap('hero');await tap('close');await tap('break');await tap('close');
   assert.deepEqual(errors,[]);
