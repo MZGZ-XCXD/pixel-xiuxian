@@ -1,8 +1,8 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.30.2
+原创像素修仙人生游戏 · v0.30.3
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.3/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.3)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
@@ -180,7 +180,7 @@ v0.19.1 修复慢速网络下战斗计时器提前启动的问题。v0.19.0 的�
 
 ## 在手机上游玩
 
-建议直接用手机浏览器打开在线版。滑动山门地图或点两侧箭头查看各处建筑。竖屏时可在底部直接进入「传道」，在择命页点下方的「天赋」或「传承」跳到对应位置。修行中一边看生平，一边在下方选择年数并执行行程。打开弹窗后可以上下滑动查看全部内容。
+建议直接用手机浏览器打开在线版。滑动山门地图或点两侧箭头查看各处建筑。手机横屏时，在下方菜单旁可以找到「修复三坊」，修好后这里会换成「宗门修习」。竖屏时可在底部直接进入「传道」，在择命页点下方的「天赋」或「传承」跳到对应位置。修行中一边看生平，一边在下方选择年数并执行行程。打开弹窗后可以上下滑动查看全部内容。
 
 ### 验证一世回望
 
@@ -287,7 +287,7 @@ node tools/build.cjs
 
 浏览器场景检查位于 `tests/adventure-browser.cjs`，传入打开游戏的独立 Playwright 页面即可验证斗法、读档、四种视口的十二域及守城暂停。它还会运行 `tests/gallery.cjs`，检查 18 处看图操作，本地另逐张解码并比对 201 张独立画卷的显示比例。请使用空白测试档，脚本会重置测试进度。
 
-另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口和首次飞升记录。这些测试不替代手机真机体验。执行 `node tests/clear-save.cjs` 可在独立的临时浏览器中验证清空、取消、恢复备份、写入失败和多窗口冲突。
+另有独立的移动端回归脚本。安装 Playwright 和对应的 Chromium 后执行 `node tests/mobile.cjs`，也可以用 `CHROME_PATH` 指定本机 Chrome。它使用触控模拟检查 14 个视口、27 组引导布局和首次飞升记录。另可运行 `node tests/phone-browser.cjs index.html chromium`，以按钮中心为触点，检查宗门建筑、看图、转屏、弹窗、改名、入世、推进一年与刷新。首参数可换为 `dist/pixel-xiuxian.html`，第二个参数可选 `webkit` 或 `firefox`，需事先安装对应的 Playwright 浏览器。这些测试不替代手机真机体验。执行 `node tests/clear-save.cjs` 可在独立的临时浏览器中验证清空、取消、恢复备份、写入失败和多窗口冲突。
 
 执行 `node tests/guide.cjs` 可在独立存档中从迎新走到第一场结算，验证暂停、重看和刷新。移动端脚本还会单独检查 9 种视口下的引导位置以及新地图、云游、到达约定年龄时的提示。
 

@@ -37,7 +37,7 @@ const mock=input==='index.html',live=input.startsWith('https:');
   }
   await ctx.setOffline(!mock&&!live);
   await page.goto(mock?'http://localhost/index.html':live?input:pathToFileURL(input).href,{timeout:100000});
-  assert.equal(await run('D.version'),'0.30.2');
+  assert.equal(await run('D.version'),'0.30.3');
   if(old){
    await run("guide.skip();command('options')");
    await page.locator('#import').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(old))});

@@ -3,14 +3,18 @@ const assert=require('node:assert/strict');
 module.exports=async page=>{
 
 const issues=[];
-const sizes=[[320,568],[390,844],[430,932],[568,320],[667,375],[844,390],[768,1024],[1024,768],[1366,768]];
-for(const [w,h] of sizes){
+const sizes=[[320,568],[390,844],[430,932],[568,320],[667,375],[844,390],[768,1024],[1024,768],[1366,768],
+ [320,448],[375,560,44,34],[393,710,59,34],[390,844,47,34],[540,510],[600,560],[740,554],[768,1024,24,20],
+ [568,265],[667,285],[720,316],[740,360,0,21,44],[780,320,0,21,44],[844,330,0,21,47],[844,390,0,21,47],[932,430,0,21,59],[480,260],[320,300]];
+for(const [w,h,top=0,bottom=0,side=0] of sizes){
  await page.setViewportSize({width:w,height:h});
+ await page.evaluate(([t,b,l])=>document.documentElement.style.cssText='--cut-t:'+t+'px;--cut-b:'+b+'px;--cut-l:'+l+'px;--cut-r:'+l+'px',[top,bottom,side]);
  const problems=await page.evaluate(`(()=>{
  const bad=[];const check=(name)=>{
   const t=document.getElementById('tour');if(!t){bad.push([name,'absent']);return}
   const rect=s=>document.querySelector(s).getBoundingClientRect(),a=rect('.guideArt'),b=rect('.tourCard'),q=rect(t.dataset.target+(t.dataset.focus==='name'?' b':'')),s=rect('.spot');
-  const card=document.querySelector('.tourCard');
+  const card=document.querySelector('.tourCard'),limits=rect('.guideLimits');
+  if(b.top<limits.top-10||b.bottom>limits.bottom+10||b.left<limits.left-10||b.right>limits.right+10)bad.push([name,'unsafe']);
   if(t.dataset.key!==name||q.top<-3||q.bottom>innerHeight+3||q.left<-3||q.right>innerWidth+3||
     a.left< -2||b.left<0||b.right>innerWidth||b.top<0||b.bottom>innerHeight+3||
     !(b.bottom<=s.top||b.top>=s.bottom||b.right<=s.left||b.left>=s.right)||
@@ -36,7 +40,7 @@ for(const [w,h] of sizes){
   command('rAtlas');check('zone1');command('rAtlas');if(guide.active())bad.push(['zone1','repeated']);
  }
  return bad;
- })()`);if(problems.length)issues.push([w,problems]);
+ })()`);if(problems.length)issues.push([w,h,problems]);
 }
 assert.deepEqual(issues,[]);console.log('Guide layout OK.',sizes.length,'viewports');
 };

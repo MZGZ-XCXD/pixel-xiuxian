@@ -36,7 +36,7 @@ const input=process.argv[2]||'index.html',previous=process.argv[3],web=input.sta
     return JSON.parse(localStorage.getItem(KEY));
    })()`);
   }
-  await open(input);assert.equal(await read('D.version'),'0.30.2');
+  await open(input);assert.equal(await read('D.version'),'0.30.3');
   if(old){
    await read("guide.skip();command('options')");
    await page.locator('#import').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(old))});

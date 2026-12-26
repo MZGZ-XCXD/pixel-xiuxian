@@ -42,7 +42,7 @@ button.artOpen[data-ratio],.sheetView{
 #tour button.guideArt{outline:none;background-color:transparent;min-height:0;align-self:center}
 button.artOpen.mapPeek{position:absolute;z-index:3;right:2.6vw;top:clamp(84px,12vh,140px);width:clamp(82px,7.6vw,122px);box-shadow:0 2px 7px #041721}
 .mapPeek:after{content:"全景";position:absolute;right:0;top:100%;padding:.15em .5em;border-radius:0 0 4px 4px;background:#0b242bd9;font-size:12px;line-height:1.15;color:#f6dfaa}
-@media(max-width:740px) and (orientation:portrait),(max-aspect-ratio:1/1){
+@media(max-width:740px) and (min-height:551px),(max-aspect-ratio:1/1){
  button.artOpen.mapPeek{top:calc(111px + var(--cut-t));right:3.5vw;width:74px}
 }
 @media(orientation:landscape) and (max-height:550px){

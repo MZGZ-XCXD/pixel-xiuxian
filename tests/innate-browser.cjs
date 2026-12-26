@@ -28,7 +28,7 @@ const [input='index.html',previous]=process.argv.slice(2),web=input.startsWith('
    old=await run(`(()=>{guide.skip();p=null;S=fresh();build(7);draft();Object.assign(S.draft,{blood:2,traits:S.draft.offers.slice(0,3),rolls:[[9,45,60,33]],choice:0});begin();p.events=[];gain('spells',12);p.money=29;S.tips=['*'];save();return JSON.parse(localStorage.getItem(KEY))})()`);
   }
   if(web)await ctx.setOffline(false);
-  await open(input);assert.equal(await run('D.version'),'0.30.2');
+  await open(input);assert.equal(await run('D.version'),'0.30.3');
   await require('./settings.cjs')(page);
   if(old){
    await run("guide.skip();command('options')");

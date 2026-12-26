@@ -2,6 +2,20 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0303"></a>
+
+## 2026-12-26 · 一山百世 v0.30.3 · 手机上的宗门地图
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.3/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.3)
+
+- 手机横屏时，「修复三坊」和「宗门修习」移到了底部菜单旁，不再挡住采石场。
+- 窗口接近方形时，调整了宗门全景的位置，避免点全景时误开宗门产出。地图两侧的箭头也更容易点到了。
+- 横屏空间较小时，阿铃的历练引导会给下方的确认按钮留出位置。
+
+老存档可以接着玩，不用清档。换网址或离线文件前，请先在设置里导出存档备份。
+
+关联问题　[PX-049](问题日志.md#px049)、[PX-050](问题日志.md#px050)。
+
 <a id="v0302"></a>
 
 ## 2026-12-26 · 一山百世 v0.30.2 · 下一年

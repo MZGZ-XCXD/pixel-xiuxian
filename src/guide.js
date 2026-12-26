@@ -262,6 +262,8 @@ const guide=(()=>{
   if(target.matches('.regionCard')&&innerHeight<480){target=target.querySelector('b')||target;el.dataset.focus='name'}else el.dataset.focus='whole';
   const card=el.querySelector('.tourCard'),spot=el.querySelector('.spot');
   const limits=el.querySelector('.guideLimits').getBoundingClientRect();
+  card.style.width='';card.style.maxHeight='';
+  const gap=innerHeight<360?10:16,pad=4;
   const scroll=target.closest('main.scroll,.inside');
   if(scroll){
    const m=scroll.getBoundingClientRect(),t=target.getBoundingClientRect();
@@ -273,13 +275,18 @@ const guide=(()=>{
    if((t.top<top+4||t.bottom>bottom-4||innerHeight<=500||Math.min(t.top-limits.top,limits.bottom-t.bottom)>190)&&!(dock?.contains(target)&&['fixed','sticky'].includes(getComputedStyle(dock).position))){
     const y=innerHeight<=500?top+12:top+Math.max(10,(Math.max(bottom,top+120)-top-t.height)*.34);
     scroll.scrollTop+=t.top-y;
+    // 短横屏滑到底时，把目标往下挪，给上方的整张引导卡让出位置。
+    const r=target.getBoundingClientRect(),room=card.offsetHeight+gap+pad+1;
+    const move=limits.top+room-r.top;
+    if(move>0&&move<=scroll.scrollTop&&limits.bottom-r.bottom<room&&r.bottom+move<=bottom-2){
+     scroll.scrollTop-=move;
+    }
    }
   }
-  const t=target.getBoundingClientRect(),pad=4;
+  const t=target.getBoundingClientRect();
   const x=Math.max(2,t.left-pad),y=Math.max(2,t.top-pad),right=Math.min(innerWidth-2,t.right+pad),bottom=Math.min(innerHeight-2,t.bottom+pad);
   Object.assign(spot.style,{left:x+'px',top:y+'px',width:Math.max(1,right-x)+'px',height:Math.max(1,bottom-y)+'px'});
-  const fit=(v,min,max)=>Math.max(min,Math.min(max,v)),gap=innerHeight<360?10:16;
-  card.style.width='';card.style.maxHeight='';
+  const fit=(v,min,max)=>Math.max(min,Math.min(max,v));
   let w=card.offsetWidth,h=card.offsetHeight;
   const above=y-limits.top-gap,below=limits.bottom-bottom-gap;
   const left=x-limits.left-gap,side=limits.right-right-gap;

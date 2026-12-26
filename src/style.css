@@ -341,7 +341,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .hall .tabs{position:sticky;top:0;z-index:3;background:#112b32;padding-block:.35em}
  #toast{top:calc(var(--cut-t) + 9px)}
 }
-@media (max-width:740px) and (orientation:portrait),(max-aspect-ratio:1/1){
+@media (max-width:740px) and (min-height:551px),(max-aspect-ratio:1/1){
  .pocket{display:inline-flex}
  header,.inner header{height:calc(60px + var(--cut-t));padding:calc(8px + var(--cut-t)) 3.5vw 8px;align-items:center}
  .inner header{border-bottom:1px solid #bb995465}
@@ -357,7 +357,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .game.screen-map{background:#102832ec}
  .mark{font-size:clamp(13px,3.8vw,17px)}
  .pan-arrows{z-index:3}
- .pan-arrows button{min-width:32px;min-height:52px}
+ .pan-arrows button{min-width:40px;min-height:52px}
  footer{padding:0 3.5vw calc(var(--cut-b) + 8px);gap:9px;background:linear-gradient(transparent,#102734 48%)}
  footer nav{padding:0}
  .navbtn{font-size:14px;letter-spacing:0;flex-direction:column;gap:2px;padding:6px 0;min-height:56px}
@@ -423,7 +423,10 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .screen-map footer{padding:0 calc(var(--cut-r) + 10px) calc(var(--cut-b) + 7px) calc(var(--cut-l) + 10px);flex-direction:row;align-items:center}
  .screen-map nav{padding:0;width:auto}
  .navbtn{padding:0 7px;font-size:13px}
- .restoreSites{left:auto;right:calc(var(--cut-r) + 12px);bottom:calc(var(--cut-b) + 60px);padding-inline:.45em}
+ /* 将三坊和修习放进底部导航，给右侧采石场留出点击空间。 */
+ .screen-map .restoreSites{position:static;padding-inline:.45em;font-size:13px}
+ .screen-map .journey{align-self:center}
+ .screen-map .go{padding-inline:.6em}
  .scroll{inset:calc(54px + var(--cut-t)) calc(var(--cut-r) + 10px) var(--cut-b) calc(var(--cut-l) + 10px);padding:9px 0 16px}
  .world{width:100%;top:0;height:100%}.world .mark{font-size:13px}
  .life .columns{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
@@ -446,8 +449,12 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 }
 @media(orientation:landscape) and (max-height:550px){
  header .row .square{min-width:44px}
- .world .b0{top:79%}
- .world .b4,.world .b6{top:70%}
+ .world .b0{top:min(79%,100% - 85px)}
+ .world .b4,.world .b6{top:min(70%,100% - 88px)}
+ .world .b1,.world .b2{top:min(var(--y),100% - 99px)}
+ .screen-map .building:before{inset:-1vh -.6vw 3px}
+ .screen-map .world{min-width:520px}
+ .screen-map .land{overflow-x:auto;touch-action:pan-x pinch-zoom}
  .world .b3{top:36%}
  .screen-map .land{inset:var(--cut-t) var(--cut-r) var(--cut-b) var(--cut-l)}
 }
@@ -515,9 +522,17 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .routeMini{font-size:.95em;padding:.6em}
  .regionCard{font-size:.94em}
 }
-@media(orientation:landscape) and (max-height:550px) and (max-width:720px){
+@media(orientation:landscape) and (max-height:550px) and (max-width:810px){
  .screen-map nav .navbtn{font-size:12px;padding:0 .42em}
  .screen-map nav .navbtn span{display:none}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:530px){
+ .screen-map nav{flex:1;max-width:200px;padding:0}
+ .screen-map nav .navbtn{padding:0;font-size:12px;letter-spacing:0}
+ .screen-map footer{gap:5px}
+ .screen-map .go,.screen-map .restoreSites{font-size:13px;padding:.35em}
+ .screen-map footer svg,.screen-map footer b{display:none}
+ .screen-map .restoreSites{min-width:0}
 }
 .omens{display:flex;justify-content:space-between;gap:.6em;color:#d5e4d6;font-size:.92em}.omens span:last-child{color:#ffda90;white-space:nowrap}.paceRow button{padding:.42em .15em}.river .roadDetails{margin:.4em 0}.river .hint,.river .roadchoices,.river .line{margin:.56em 0}.river .roadDetails p{margin:.4em 0 0}
 .linkHint{border-left:3px solid #e3b868;padding:.46em .76em;background:#203c40;color:#f0ebd8;font-size:.94em}.linkHint b{color:#ffdf92}
