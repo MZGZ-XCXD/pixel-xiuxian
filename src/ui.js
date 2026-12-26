@@ -175,11 +175,12 @@ function lifePage(){
  <div class="line"><h2>安排行程</h2><select id="region" aria-label="选择地点">${D.regions.map((w,i)=>`<option value="${i}" ${i===p.where?'selected':''}>${w}</option>`).join('')}</select></div>
  ${noteBox(lifeGoal())}
  ${p.age>=30?'<div class="ties">白芦渡 · '+['旧桥已毁','长桥仍在','有船往来'][ties().river]+(ties().school?'　师门护法':'')+(ties().gifts.length?'　故人信物 × '+ties().gifts.length:'')+'</div>':''}
- <p class="muted">下方显示下一年的收支，不含途中奇遇。</p>
+ <div class="line yearPreview"><span class="muted">下方显示一年的收支，不含途中奇遇。</span>
+ ${btn('nextYear',actions[p.act]+' · 下一年 ›','oneYear')}</div>
  ${Practices.ids.some(i=>spell(i))?'<div class="practiceBar">'+Practices.ids.filter(i=>spell(i)).map(i=>btn('switchArt:'+i,Practices.text(i),Practices.active(i)?'active':'',i!==12||!p.done.includes('borrow'))).join('')+'</div>':''}
  <div class="actions">${[0,1,2,6,p.hurt?4:3,5].map(a=>btn('act:'+a,actions[a]+'<small>'+yields[a]+'</small>',p.act===a?'active':'',(!p.hurt||a===4)&&(a!==5||p.rank>=9),a===5?'金丹起可云游':actions[a])).join('')}</div>
  <div class="line planDock"><div class="row years">${years.map(y=>btn('years:'+y,y+'年',y===p.years?'active':'',p.act!==3||y===1)).join('')}</div>
- ${btn('run',actions[p.act]+'<span class="pocket">'+p.years+' 年</span> ›','primary')}</div>
+ ${btn('run',actions[p.act]+' '+p.years+' 年 ›','primary')}</div>
  <div class="ledger">${log(p.notes.slice(0,5))}</div>
  </article></div></section></main>`;
 }
@@ -440,7 +441,7 @@ function overlay(){
  <p>在宗门修习、百宝阁和通天塔里点「问阿铃」，她就会指给你看。即使暂停了引导，也能单独问她。</p>
  <h3>天门借名</h3><p>下山后点「山河」，进入白芦水乡。每一世可以亲历一回。在河道上点相邻的地方，先到渔村，再去沉船遗址接人。回到白芦渡记得点「上岸交付」。每座地图都有自己的规矩。失败只需重试这一场，办得好能多拿奖励。做完四场算一回。无法按时赴约也没关系，下一世可以接手。</p><p>在工坊加工原料、升级技艺、铸造法宝。每地完成六条故事和六处驻地后进入绝境。三地合建一项工程。人间篇百世圆满并建成四项工程以后，去无名天都决定最终结局。</p><p>游玩时长只存在本机，按前台相邻操作的间隔累计，每段最多计入 30 秒。计时不影响结局。</p><h3>传道院</h3><p>金色银杏树下的传道院可以收徒。弟子能管理林场、采石场或祖师殿。修复藏经阁后，每世可从新学的功法里挑一门传给后人。传世功法和学馆传承共用栏位。</p>
  <h3>天赋与装备</h3><p>每世从九项天赋中挑三项。骰子只重掷先天命格。天赋奖励的基础修为会随修炼速度增加。额外速度加成相加，最高 75%。在百宝阁点词条旁的「更换」可预览新数值，选定后花 1 份精铁。改过传世副本，记得重新传世。</p>
- <h3>十六岁下山</h3><p>选好三项天赋后，先试试闭关三年。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示下一年的收支，已计入修炼速度和功法。未满一点的修为会攒到下一年。改变地点或行动会中断连续修行。</p>
+ <h3>十六岁下山</h3><p>选好三项天赋下山后，先选「闭关」，再点「下一年」就能修炼一年。想连着修炼几年，选好年数再点金色按钮。修为达到 9 点就可以尝试进入炼气期。静悟用一年为下次破境做准备，不能与破境时的静心重复使用。行程卡片显示下一年的收支，已计入修炼速度和功法。未满一点的修为会攒到下一年。改变地点或行动会中断连续修行。</p>
  <h3>错过会试还能拜师吗？</h3><p>可以。满 31 岁后，进入「江湖」拜访已解锁的门派。进入炼气期、修为达到 18 点，声望攒到 2 点或收到请帖就能申请。若正被该派追杀，先了结恩怨。拜入一派后，本世不能再改投别派。</p>
  <p>年满 31 岁的散修结丹或突破更高的大境界时，有六成机会收到一封拜师帖。每派本世只寄一封。过了五十岁，仍未收过帖的金丹及以上散修会收到首封。散修还可以在六地各云游三年，去「江湖」参悟心得。拜师后心得失效，成就保留。</p>
  <h3>寿元不够怎么办？</h3><p>归山带回的前 300 点道痕，花掉了也算。把道痕用来修习，或是扩建灵脉、玄铁矿、聚灵阵和修炼塔，下次出发还能练得更快。到「宗门修习」就能查看加成。修炼速度影响行程和天赋奖励的基础修为，普通奇遇和试炼的奖励照原数领取。</p>
@@ -614,6 +615,8 @@ function startBreak(){
  panel='break';pathway=0;focusYear=false;usePill=!!p.pills[p.rank>>2];
 }
 function command(code){
+ const singleYear=code==='nextYear';
+ if(singleYear)code='run';
  if(code==='enterLife')code='begin';
  if(code==='arenaView'||code==='place'){Gallery.open(root.querySelector('[data-a="'+code+'"]'));return}
  if(Gallery.active()){if(code==='close')Gallery.close();return}
@@ -681,7 +684,7 @@ function command(code){
  case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
  case 'switchArt':Practices.toggle(i);break;
- case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}if(!run(p.act,p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
+ case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}if(!run(p.act,singleYear?1:p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
  case 'choose':decide(i);afterStep();if(p?.duel)reset=true;break;
  case 'brew':if(Alchemy.free()){furnaceTab=0;panel='brew'}break;
  case 'doseTab':if(panel==='brew'&&sections[i]){furnaceTab=i;reset=true}break;

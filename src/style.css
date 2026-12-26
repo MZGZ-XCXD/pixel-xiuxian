@@ -120,6 +120,9 @@ select{width:auto;padding:.36em 1em}
 .actions small{font-size:.81em}
 .years{gap:.4em}.years button{padding:.46em .63em}
 .ledger{max-height:10em;overflow:auto}
+.life .line.yearPreview{flex-wrap:nowrap}
+.yearPreview .muted{font-size:.93em}
+.yearPreview .oneYear{flex:none;min-height:44px;white-space:nowrap;color:var(--gold);padding:.48em .7em}
 .log{display:flex;gap:.85em;font-size:.93em;border-bottom:1px solid var(--rule);padding:.48em 0;color:#e2e1d3}
 .log b{min-width:4em;flex:none}
 
@@ -362,7 +365,11 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .restoreSites{left:3.5vw;bottom:calc(var(--cut-b) + 76px);font-size:14px}
  .go{font-size:clamp(16px,4.6vw,21px);padding:.55em .85em}
  .scroll{top:calc(var(--cut-t) + 60px);bottom:var(--cut-b);padding:10px 2.5vw 14px;scroll-padding:10px}
- .screen-life .scroll,.screen-draft .scroll{bottom:calc(70px + var(--cut-b))}
+ /* 操作栏留在滚动区域内。浏览器裁掉视口外的内容时，仍能在天赋和行程下方找到它。 */
+ .screen-life .scroll,.screen-draft .scroll{scroll-padding-bottom:74px}
+ .life .columns,.life .columns>article:last-child,.draftbody,.draftbody>article{display:contents}
+ .life .columns>article:first-child{margin:1em 0}
+ .draftbody aside{margin-bottom:1.2em}
  .frame:not(.modal){padding:.95em;width:100%;margin:0 auto}
  .life .bio{gap:.45em .65em}
  .bio>div:not(.face){min-width:0}
@@ -376,7 +383,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .actions small{font-size:12px}
  .life .tabs button{padding:.36em .1em;min-width:0}
  .life .hint{font-size:13px}
- .frame .line.planDock,.frame .line.draftDock{position:fixed;z-index:5;inset:auto 0 0;display:flex;align-items:center;flex-wrap:nowrap;gap:7px;min-height:calc(68px + var(--cut-b));padding:9px 3vw calc(10px + var(--cut-b));background:#102933;border-top:1px solid #906e41;box-shadow:0 -4px 18px #06131da6;margin:0}
+ .frame .line.planDock,.frame .line.draftDock{position:sticky;z-index:5;bottom:0;display:flex;align-items:center;flex-wrap:nowrap;gap:7px;min-height:64px;padding:8px .5em 10px;background:#102933;border-block:1px solid #906e4180;box-shadow:0 -4px 12px #06131d66;margin:.55em -.5em 0}
  .planDock .years,.draftDock .pocket{flex:1;gap:4px;font-size:14px}
  .planDock .years button,.draftDock .pocket button{flex:1;font-size:14px;padding:.4em .08em;white-space:nowrap}
  .draftDock>span{display:none}
@@ -397,6 +404,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .wealth b{display:block}
  .frame .line.planDock .primary{font-size:14px;padding-inline:.35em}
  .planDock .years button{font-size:12px}
+ .yearPreview .oneYear{padding-inline:.45em}
  .planDock .years,.draftDock .pocket{gap:3px}
  .restoreSites{font-size:13px;padding-inline:.4em}
  .go{padding-inline:.55em}

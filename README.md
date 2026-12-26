@@ -1,8 +1,8 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.30.1
+原创像素修仙人生游戏 · v0.30.2
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.2/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.2)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
@@ -12,7 +12,11 @@
 
 选好三项天赋就能点「下山入世」。宗门传承可以不带。手机竖屏时可以点底栏，也可以点最后一张天赋牌旁的「下山入世」。如果旧版改名后找不到按钮，先点一下姓名框外的空白处，收起键盘，再找「开启此生」。
 
-老存档可以接着玩。换网址或换离线文件前，请先在原来的游戏里打开「设置」，导出存档备份。 在正式版的「设置」里导入后，点「继续择命」即可。导入会覆盖当前进度，已有其他存档时请先分别备份。
+老存档可以接着玩。换网址或换离线文件前，请先在原来的游戏里打开「设置」，导出存档备份。在正式版的「设置」里导入后，点「继续择命」即可。导入会覆盖当前进度，已有其他存档时请先分别备份。
+
+## 安排行程
+
+在「安排行程」里选一项行动，点「下一年」就只做一年。比如十六岁时选「闭关」，点「闭关 · 下一年」就能过到十七岁。要连做几年，在行程卡片下方选好年数，再点金色按钮。遇到奇遇、修为已够突破或盘缠用尽等情况时，行程可能提早停下，没过完的年份不会扣掉。
 
 ## 丹炉百味
 
@@ -263,6 +267,8 @@ v0.19.0 用相同的 60 组种子分别测试自动投入开关，共 120 档。
 新地图的测试走法见 `tools/expedition.cjs`。自动测试会跑 3,240 场，涵盖十二域九种任务入口。旧档仍可按原规则结算正在进行的那一场，用 `node tools/balance.cjs 200` 另跑 12,000 场旧规则对照。两个走法脚本都不随游戏打包。
 
 日常构建用 Node.js 22 或更新版本，无需安装第三方依赖。仅在更换 WebP 原画时需要 sharp（本次使用 0.35.5），先运行 `node tools/previews.cjs` 重建 `assets/previews.json`。构建会校验各图的内容指纹并检查脚本语法。
+
+`node tests/year-browser.cjs index.html` 模拟滚动区裁剪，复测行程和择命、单年和多年行动、刷新、养伤、静悟、奇遇及盘缠不足。首参数也可用 `dist/pixel-xiuxian.html`。第二个参数可传入 v0.30.1 离线版复现修复前的问题并导入旧存档。
 
 `node tests/entry-browser.cjs index.html` 检查六组视口下的改名、天赋选择、两处入世入口与刷新。首参数可换成 `dist/pixel-xiuxian.html` 断网复测，第二个参数可传入 v0.19.2 离线版来验证旧版择命存档。
 

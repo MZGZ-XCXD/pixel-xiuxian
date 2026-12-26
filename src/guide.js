@@ -152,7 +152,7 @@ const guide=(()=>{
    if(a==='rLife'&&lands().job&&!seen('returnTrip'))return ['returnTrip','.routeMini','接着办差','回来先修行，到了约好的年岁，再点这里接着办。做到哪儿我都记着呢！'];
    if(Wander.invites().length&&!seen('newPost'))return ['newPost',target('xclans'),'山下有人找你！','我替你收了封拜师帖，拆开看看吧！就算已经结了金丹，照样能去拜师。','xclans','去江湖看看'];
    if(Wander.eligible()&&Wander.points(Wander.data())&&!seen('roamPoint'))return ['roamPoint',target('xclans'),'这趟没白走！','你攒下散修心得啦！来江湖看看，想练吐纳、定心还是拆招？','xclans','去参悟'];
-   if(review||a==='begin'||a==='depart')return ['life',target('run'),'安排行程','先闭关三年试试！点金色按钮就能出发。要是寿元不够闯下一关，咱们就把道痕带回山，下回能练得更快！'];
+   if(review||a==='begin'||a==='depart')return ['life',target('nextYear'),'安排行程','先选件事，再点这里，咱们就过一年啦！想连着闭关几年，就在下方选好年数，点金色按钮。'];
    if(ready()&&!seen('break'))return ['break',target('break'),'突破大境界','修为攒够啦！点这里先看胜算。大境界没闯过去会受伤，重了还会丢命，别急着按确认哦。'];
    if(Potential.left()&&!seen('shape'))return ['shape',target('hero'),'又能长本事啦！','每进一个大境界，就能在行囊里挑一样加五点。想练得快，选资质。想学功法，选悟性。想多碰上好事，就选气运！','hero','去培养'];
    if(p.rank>=9&&!seen('cloud'))return ['cloud',target('act:5'),'金丹云游','金丹在手，能出远门啦！云游能攒修为，连续十五年还有一株灵草。'];
