@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.30.0
+原创像素修仙人生游戏 · v0.30.1
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.1/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.1)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 择命入世
+
+选好三项天赋就能点「下山入世」。宗门传承可以不带。手机竖屏时可以点底栏，也可以点最后一张天赋牌旁的「下山入世」。如果旧版改名后找不到按钮，先点一下姓名框外的空白处，收起键盘，再找「开启此生」。
+
+老存档可以接着玩。换网址或换离线文件前，请先在原来的游戏里打开「设置」，导出存档备份。 在正式版的「设置」里导入后，点「继续择命」即可。导入会覆盖当前进度，已有其他存档时请先分别备份。
 
 ## 丹炉百味
 
@@ -59,7 +65,7 @@
 
 统计访问次数、页面可见时长和打开、离开、全屏切换。服务会收到公开页面地址、标题、来源、设备信息、访客与会话标识，以及平台提供的账号标识。统计不读取游戏存档、存档码和玩家输入。含陌生参数、片段或可疑来源的入口跳过统计。设置里能查看说明。离线版构建时即排除加载器，本地、预览和自动化也不启用。
 
-[备用镜像](https://pixel-xiuxian.g8hh.com.cn/)由平台维护。2026-12-25 核对时仍为 v0.19.2，由平台单独加载统计。作者后台归属待核对，详见 [PX-031](问题日志.md#px031)。
+[备用镜像](https://pixel-xiuxian.g8hh.com.cn/)由平台维护。2026-12-26 核对时仍为 v0.19.2，由平台单独加载统计。作者后台归属待核对，详见 [PX-031](问题日志.md#px031)。
 
 运行 `node tools/build.cjs` 后，执行 `node --test tests/visits.test.cjs` 和 `node tests/visits-browser.cjs`。后者在断网环境中模拟正式地址和统计服务，也可把站长脚本的本地快照路径作为唯一参数，核对脚本实际生成的请求。测试请求不会进入正式统计。
 
@@ -257,6 +263,8 @@ v0.19.0 用相同的 60 组种子分别测试自动投入开关，共 120 档。
 新地图的测试走法见 `tools/expedition.cjs`。自动测试会跑 3,240 场，涵盖十二域九种任务入口。旧档仍可按原规则结算正在进行的那一场，用 `node tools/balance.cjs 200` 另跑 12,000 场旧规则对照。两个走法脚本都不随游戏打包。
 
 日常构建用 Node.js 22 或更新版本，无需安装第三方依赖。仅在更换 WebP 原画时需要 sharp（本次使用 0.35.5），先运行 `node tools/previews.cjs` 重建 `assets/previews.json`。构建会校验各图的内容指纹并检查脚本语法。
+
+`node tests/entry-browser.cjs index.html` 检查六组视口下的改名、天赋选择、两处入世入口与刷新。首参数可换成 `dist/pixel-xiuxian.html` 断网复测，第二个参数可传入 v0.19.2 离线版来验证旧版择命存档。
 
 `node --test tests/alchemy.test.cjs` 检查所有丹药、限量、药效和奖励。`node tests/alchemy-browser.cjs index.html` 通过五种视口检查十个分页、培养、战斗中存档和超过 1,640 岁的存档。首参数也可用 `dist/pixel-xiuxian.html`，第二个参数可用 v0.29.0 单文件验证迁移。
 

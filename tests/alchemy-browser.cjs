@@ -19,7 +19,7 @@ const [input='index.html',previous]=process.argv.slice(2),web=input.startsWith('
    assert.equal(old.life.pills.length,9);
   }
   if(web)await ctx.setOffline(false);
-  await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});assert.equal(await run('D.version'),'0.30.0');
+  await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});assert.equal(await run('D.version'),'0.30.1');
   await run('guide.skip()');
   if(old){
    await run('command("options")');await tab.locator('#import').setInputFiles({name:'old.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(old))});

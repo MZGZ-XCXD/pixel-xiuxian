@@ -2,6 +2,20 @@
 
 [游戏说明](README.md) · [问题日志](问题日志.md)
 
+<a id="v0301"></a>
+
+## 2026-12-26 · 一山百世 v0.30.1 · 择命入世
+
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[下载本版离线文件](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.30.1/pixel-xiuxian.html)　·　[更新公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.30.1)
+
+- 修复了手机竖屏改名时，底部的入世按钮会消失的问题。
+- 选满三项天赋后，点「下山入世」就能出发。竖屏时，最后一张天赋牌旁也有同样的按钮。
+- 宗门传承已标明「可选」。没学过传承也能下山。
+
+老存档可以接着玩。换网址或换离线文件前，请先在原来的游戏里打开「设置」，导出存档备份。
+
+关联问题　[PX-047](问题日志.md#px047)。
+
 <a id="v0300"></a>
 
 ## 2026-12-26 · 一山百世 v0.30.0 · 丹炉百味

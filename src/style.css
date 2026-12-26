@@ -384,6 +384,7 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
  .planDock .primary{min-width:30%}
  .draftbody .card{padding:.65em;min-height:6.75em}
  .talentTitle,.legacyTitle{scroll-margin-top:4px}
+ .talents .entryShortcut{place-self:center;min-height:44px;color:var(--gold);font-weight:bold;padding:.5em .65em;gap:.3em}
  .hall .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
  .hall .tabs button{padding:.32em .08em;font-size:14px}
  .hall .log{gap:.55em}
@@ -431,8 +432,6 @@ button.eraseBtn{background:#502c2c;color:#ffb5a5;border-color:#bd725f}
 @media(orientation:portrait) and (max-width:740px){
  .life .actions button small{max-width:98%}
  .planDock .years button{min-width:0}
- .game.screen-draft:has(#name:focus) .draftDock{display:none}
- .game.screen-draft:has(#name:focus) .scroll{bottom:var(--cut-b)}
  .game .row .square{min-width:44px}
  .inside .line>span{overflow-wrap:anywhere}
  .draftbody .pocket:not(div){margin-bottom:.3em}

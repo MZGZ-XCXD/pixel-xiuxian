@@ -98,10 +98,11 @@ function potentialPanel(){
  (p.pet?noteBox('灵狐正跟着你。每年采药多得 1 株灵草，斗法时每场可以请它拦一次攻击。'):'');
 }
 function draftPage(){
- const d=S.draft,[r,a,w,l]=d.rolls[d.choice];
+ const d=S.draft,[r,a,w,l]=d.rolls[d.choice],ready=d.traits.length===3;
+ const entry=icon('sword')+'下山入世';
  return `<main class="scroll"><section class="frame destiny">
  <div class="line title"><h1>择命入世</h1><span>第 ${S.count+1} 世</span>${btn('home','返回宗门')}</div>
- <div class="draftbody"><aside><div class="person">${face(d.face)}<div><input aria-label="姓名" maxlength="10" id="name" value="${esc(d.name)}">
+ <div class="draftbody"><aside><div class="person">${face(d.face)}<div><input aria-label="姓名" maxlength="10" id="name" enterkeyhint="done" value="${esc(d.name)}">
  <div class="row">${[0,1].map(i=>btn('face:'+i,i?'女':'男',d.face===i?'active':'')).join('')}</div>先天体质　${item('blood',d.blood)}</div></div><p class="constitution">${natureLine('blood',d.blood)}</p>
  <div class="line"><h3>先天命格</h3>${btn('roll',icon('dice')+'重掷 '+(4-d.rolls.length)+'/3','roll',d.rolls.length<4)}</div>
  <div class="line">${item('roots',r)}<span class="muted">灵根</span></div><p>${natureLine('roots',r)}</p>
@@ -111,13 +112,14 @@ function draftPage(){
  <p>点开属性可以查看加成。先天最高 100 点，下山后还能培养。重掷后也能选回原来的结果。</p>${openItem('roots',11)?'<p>混元灵根已开放。若连续七世未曾掷出，下一世初掷必定出现。当前已连续 '+(S.unusual||0)+' 世未出现。</p>':''}
  </aside><article>
  <div class="talentTitle">${heading('天赋九选三',d.traits.length+' / 3')}</div><p class="muted">基础修为会随修炼速度增加。重掷只换灵根、资质、悟性和气运。体质与天赋不变。</p>
- <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}</div>
- ${Hill.intro()}<div class="line legacyTitle"><h3>宗门传承</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
- ${S.learned.length?'<div class="row wrap manuals">'+S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join('')+'</div>':lineage().books.length?'':'<p>你还没有学会传承。先下山历练，攒够道痕再回山参悟吧。</p>'}
+ <div class="talents">${d.offers.map(i=>btn('trait:'+i,item('traits',i)+'<p>'+D.traits[i][2]+'</p>','card '+(d.traits.includes(i)?'active':''))).join('')}
+ ${ready?btn('enterLife',entry,'pocket entryShortcut'):''}</div>
+ ${Hill.intro()}<div class="line legacyTitle"><h3>宗门传承 · 可选</h3><span>${d.legacy.length+Number(d.manual!=null)} / ${S.level[0]}</span></div>
+ ${S.learned.length?'<div class="row wrap manuals">'+S.learned.map(i=>btn('legacy:'+i,D.legacy[i].join(' · '),d.legacy.includes(i)?'active':'')).join('')+'</div>':lineage().books.length?'':'<p>选好三项天赋就能下山。攒够道痕后，再回山参悟传承吧。</p>'}
  ${lineage().books.length?'<p>传世功法限带一卷，和学馆传承共用栏位。点选已带的传承即可卸下。</p><div class="folio">'+lineage().books.map(legacyCard).join('')+'</div>':''}
  ${lands().maps.some(z=>z.relic)?'<h3>随行法宝 · 至多一件</h3><p>随行法宝另有位置，点选已带的法宝即可卸下。</p>'+lands().maps.map((z,i)=>z.relic?btn('gift:'+i,'<b>'+D.maps[i].relic[0]+'</b><span>'+D.gifts[i]+'</span>','option '+(d.gift===i?'active':'')):'').join(''):''}
  <p class="pocket">你十六岁下山，带着${(writing(d.manual)?.chapter===1?10:6)+Growth.bonus(S.count,Growth.get()).cash} 两银子和 ${(writing(d.manual)?.chapter===1?3:1)+Growth.bonus(S.count,Growth.get()).herb} 株灵草。</p>
- <div class="line draftDock"><div class="pocket">${btn('jump:0','天赋 '+d.traits.length+'/3')}${btn('jump:1','传承 '+(d.legacy.length+Number(d.manual!=null))+'/'+S.level[0])}</div><span>你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</span>${btn('begin',icon('sword')+'开启此生','primary',d.traits.length===3)}</div>
+ <div class="line draftDock"><div class="pocket">${btn('jump:0','天赋 '+d.traits.length+'/3')}${btn('jump:1','传承 '+(d.legacy.length+Number(d.manual!=null))+'/'+S.level[0])}</div><span>你十六岁下山，带着${writing(d.manual)?.chapter===1?'十两银子和三株灵草':'六两银子和一株灵草'}。</span>${btn('begin',entry,'primary',ready)}</div>
  </article></div></section></main>`;
 }
 function log(entries){return entries.map(([a,t])=>`<div class="log"><b>${a} 岁</b><span>${esc(t)}</span></div>`).join('')}
@@ -612,6 +614,7 @@ function startBreak(){
  panel='break';pathway=0;focusYear=false;usePill=!!p.pills[p.rank>>2];
 }
 function command(code){
+ if(code==='enterLife')code='begin';
  if(code==='arenaView'||code==='place'){Gallery.open(root.querySelector('[data-a="'+code+'"]'));return}
  if(Gallery.active()){if(code==='close')Gallery.close();return}
  $('toast').classList.remove('up');
@@ -674,7 +677,7 @@ function command(code){
  case 'pathway':if(S.draft&&Innate.paths[i])S.draft.pathway=i;break;
  case 'trait':toggle('traits',i);if(!S.draft.traits.includes(i)&&S.draft.traits.length===3)toast('已选满三项，点击已选项可取消');break;
  case 'legacy':{const had=S.draft.legacy.includes(i);toggle('legacy',i);if(!had&&!S.draft.legacy.includes(i))toast('请先卸下同一学馆的传承，或腾出一个传承位。');break}
- case 'begin':begin();page='life';reset=true;break;
+ case 'begin':if(S.draft?.traits.length!==3)return;begin();page='life';reset=true;break;
  case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
  case 'switchArt':Practices.toggle(i);break;
@@ -726,6 +729,9 @@ root.addEventListener('click',e=>{
  if(e.target.classList.contains('world')){Gallery.open(root.querySelector('.mapPeek'));return}
  const b=e.target.closest('button[data-a]');if(b&&!b.disabled)command(b.dataset.a);
  else if(e.target.classList.contains('shade'))command('close');
+});
+root.addEventListener('keydown',e=>{
+ if(e.target.id==='name'&&e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)e.target.blur();
 });
 root.addEventListener('input',e=>{if(e.target.id==='name'){S.draft.name=e.target.value;save()}});
 root.addEventListener('change',e=>{
