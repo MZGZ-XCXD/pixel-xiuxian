@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),test=require('node:test'),assert=require('node:assert/strict');
-const engine=['content','engine','arts','realms','growth'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n');
+const engine=['content','engine','arts','realms','growth','paths'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n');
 function check(title,fn){
  test(title,()=>Function('assert','Math',engine+`
  let rng=23;

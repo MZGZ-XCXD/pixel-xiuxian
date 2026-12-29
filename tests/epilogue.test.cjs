@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const src=['content','engine','arts','realms','growth','epilogue'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const src=['content','engine','arts','realms','growth','paths','epilogue'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 function check(name,fn){
  test(name,()=>Function('assert',src+`
   S=fresh(0);build(7);draft();S.draft.traits=S.draft.offers.slice(0,3);begin();

@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('node:fs');
 const read=k=>fs.readFileSync('src/'+k+'.js','utf8');
-const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
+const simulate=Function('Math','N','flags',read('content')+'\n'+read('engine')+'\n'+read('arts')+'\n'+read('realms')+'\n'+read('growth')+'\n'+read('paths')+'\n'+require('./expedition.cjs').toString()+'\n'+require('./tactics.cjs').toString()+'\n'+driver.toString()+'\nreturn driver(N,flags)');
 function driver(N,flags){
- if(!/^0\.30\.\d+$/.test(D.version))throw Error('Requires v0.30.x');
+ if(!/^0\.35\.\d+$/.test(D.version))throw Error('Requires v0.35.x');
  let rng=1;
  Math.random=()=>{rng=(Math.imul(1664525,rng)+1013904223)>>>0;return rng/4294967296};
  function seed(i){rng=(0xa141965d+Math.imul(i,0x9e3779b9))>>>0;S=fresh(0);build(7)}
@@ -168,6 +168,12 @@ function driver(N,flags){
     if(p.age>36&&p.school<0&&!S.medals.includes(18)&&p.pledge&&!p.trade){play(1,6);return}
     if(miss('gear',0)&&p.age>=54&&p.age<60&&p.herb<3){play(6,1);return}if(miss('skills',2)&&p.age>40){play(2,3);return}
     if(miss('skills',4)&&p.age>40){play(1,1,1);return}
+   }
+   if(flags.route==='paths'&&!p.hurt){
+    const list=Paths.offers().sort((a,b)=>D.spells[b][1]-D.spells[a][1]);
+    if(list.length&&Paths.study(list[0]))Arts.setManual(list[0],true);
+    const x=Paths.life(),j=p.rank>>2;
+    if(Paths.preparing()&&p.age+8<p.limit&&(j<=2?x.polish<2:!x.choice)&&Paths.polish(j===5?2:0))return;
    }
    if(ready()){
     const j=p.rank>>2,r=risk();

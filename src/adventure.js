@@ -28,9 +28,10 @@ const Adventure=(()=>{
   const lines=Affix.lines(g);
   return '<div class="inscriptions">'+lines.map((t,n)=>{
    const code=j*10+n,open=editing===code;
-   const change=action('inscribe:'+code,open?'收起':'更换',true,active(open));
+   const locked=g.locks?.includes(n);
+   const change=btn('vLock:'+code,locked?'解锁':'锁定')+action('inscribe:'+code,open?'收起':'更换',!locked,active(open));
    let html='<div class="insLine"><span>'+Affix.describe(g,t)+'</span>'+change+'</div>';
-   if(open){
+   if(open&&!locked){
     const list=indices(A.mods).filter(id=>!lines.some(row=>row[0]===id));
     html+='<div class="insChoices">'+tip('将替换「'+A.mods[t[0]]+'」。选中下方一项就会花 1 份精铁，其余词条和成色不变。')+
      grid(list.map(id=>action('refine:'+(code*100+id),Affix.describe(g,[id,t[1]<0?100:t[1]]),iron>0)).join(''),2)+
@@ -76,7 +77,7 @@ const Adventure=(()=>{
    row(action('back','‹ 回去修行')+(['tower','forge','clans'].includes(view)?guide.askButton():'')+tag('银两 '+p.money)+tag('精铁 '+a.iron)+tag('本世胜场 '+a.wins));
   if(view==='tower'){body+=Hill.tower()}
   else if(view==='study'){
-   body+=picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);
+   body+=btn('vOpen:0','参悟新卷 · 常驻心法','wide')+picture('TE'+(1+Math.min(5,f)),tag(A.schools[f])+'<h2>'+(a.main<0?'散修 · 自学成才':D.spells[a.main][0])+'</h2>主修一门，辅修两门。随时可以改。')+statList(stats);
    const list=p.spells.map(i=>{
     const n=A.level(i),on=lib.includes(i),progress=(a.exp[i]*200+(a.insight?.[i]||0))/200;
     return card(line(item('spells',i),tag(A.levels[n])+' '+progress+'/10')+'<p>'+D.spells[i][2]+'</p>'+tip(spellLine(i))+(Practices.ids.includes(i)?row(action('toggleBook:'+i,Practices.text(i),i!==12||!p.done.includes('borrow'),Practices.active(i)?'active':''),'bookSwitch'):'')+row(action('main:'+i,a.main===i?'当前主修':'设为主修',a.main!==i,active(a.main===i))+action('sub:'+i,a.sub.includes(i)?'卸下辅修':'设为辅修',a.main!==i&&(on||a.sub.length<2),active(a.sub.includes(i)))));
@@ -87,16 +88,16 @@ const Adventure=(()=>{
     grid(A.skills().map(k=>{const [name,cost,,text]=A.moves[k],cd=A.waitTime(k),on=a.bar.includes(k);return action('slot:'+k,small((on?'✓ ':'')+name+' · '+cost+' 灵力',text+(cd?' 冷却 '+cd+' 轮。':'')),on||a.bar.length<6,active(on))}).join(''),2,'tiles');
    body+='<h3>门派绝学</h3>'+grid(A.schools.slice(0,6).map((s,f)=>card('<b>'+D.schools[f][0]+'</b><p>'+(f?[A.moves[5+f*2][0],A.moves[6+f*2][0]].join(' · '):'御剑术 · 万剑归宗')+'</p><small>拜入本派或装入该派功法即可习得。</small>')).join(''),2,'tiles');
   }else if(view==='forge'){
-   body+=picture('land1_0',tag('工坊')+'<h2>百宝阁</h2>铁匠说：“刃口卷了，带回来我再替你磨。”')+statList(stats)+
+   body+=btn('vOpen:1','配饰、套装与传世宝物','wide')+picture('land1_0',tag('工坊')+'<h2>百宝阁</h2>铁匠说：“刃口卷了，带回来我再替你磨。”')+statList(stats)+
    row(main('make:0','锻打兵器 · 2 精铁',a.iron>=2&&a.bag.length<18)+main('make:1','缝制防具 · 2 精铁',a.iron>=2&&a.bag.length<18)+action('smelt','买精铁 · 3 两',p.money>=3));
-   body+=line('战力 '+Growth.tally(),btn('gOpen:3','传世库 · 道痕 '+S.res[2]))+tip((Growth.equipInfo(a).pair>=0?'已穿齐'+Growth.series[Growth.equipInfo(a).pair]+'套装。':'同系兵器与防具一起穿戴即可激活套装。')+'点词条旁的「更换」先看数值。同一件装备不会出现重复词条。白、绿、蓝、紫、橙、红品依次有 1、1～2、2、2～3、3～4、4～5 条。温养两次后可升阶。行囊最多放十八件。')+
+   body+=line('战力 '+Growth.tally(),btn('gOpen:3','传世库 · 道痕 '+S.res[2]))+tip((Growth.equipInfo(a).pair>=0?'已穿齐'+Growth.series[Growth.equipInfo(a).pair]+'套装。':'同系兵器与防具一起穿戴即可激活套装。')+'锁定词条可防止误换或拆解。点「更换」先看数值。同一件装备不会出现重复词条。白、绿、蓝、紫、橙、红品依次有 1、1～2、2、2～3、3～4、4～5 条。温养两次后可升阶。行囊最多放十八件。')+
     grid(a.bag.map((g,j)=>{
      const kind=Math.floor(g.kind/4),on=a.slots[kind]===j,prev=a.bag[a.slots[kind]],val=Growth.value;
      return card(line('<b class="q'+g.quality+'">'+rr[g.quality]+' · '+A.forgeNames[g.kind]+'</b>',Affix.lines(g).length+' 条 · 温养 '+g.lv)+
       (g.quality>=4?tip(kind?'开场护盾 +60。'+(g.quality===5?'每轮额外恢复 12 点气血。':''):'首轮增伤 18%。'+(g.quality===5?'对已破甲的目标再增伤 20%。':'')):'')+
       '<p>'+['基础攻击与法强','基础防御与灵抗'][kind]+' +'+val(g)+(on?'　已穿戴':'　基础值变化 '+num(val(g)-val(prev)))+'。</p>'+
       inscribe(g,j,a.iron)+
-      row(action('wear:'+j,on?'已穿戴':'换上',!on)+action('temper:'+j,'温养 · 2 铁',g.lv<3&&a.iron>=2)+action('raise:'+j,'升阶 · 4 铁',g.lv>=2&&g.quality<5&&a.iron>=4)+action('salvage:'+j,g.heir?'舍弃副本':'拆解得 '+(1+g.lv)+' 精铁',!on))+Hill.extras(g,j));
+      row(action('wear:'+j,on?'已穿戴':'换上',!on)+action('temper:'+j,'温养 · 2 铁',g.lv<3&&a.iron>=2)+action('raise:'+j,'升阶 · 4 铁',g.lv>=2&&g.quality<5&&a.iron>=4)+action('salvage:'+j,g.locks?.length?'请先解锁':g.heir?'舍弃副本':'拆解得 '+(1+g.lv)+' 精铁',!on&&!g.locks?.length))+Hill.extras(g,j));
     }).join(''),2,'tiles');
    body+='<h3>灵宝 · 每战一件</h3>'+tip('炼成或获赠灵宝后，点「携带」才能在斗法中使用。认主后每级多带 25 点开场护盾。原有装备仍保留生活效果。')+grid(A.treasures.map(([t,info],k)=>{
     const have=a.owned.includes(k),now=a.charm===k;
@@ -127,15 +128,16 @@ const Adventure=(()=>{
  }
  function duel(){
   const d=p.duel,a=A.sheet(),h=A.stats(),e=A.intent(d);
-  const name=d.tower?Growth.enemy(d).title:A.foeNames[d.id],charm=A.treasures[d.charm],obj=['孩子','守护','绳索'][d.id]||'山门';
+  const art=d.wild?Paths.art(Paths.cave().id,d.wild===6):A.foeArts[d.id];
+  const name=d.wild?Paths.enemy(d):d.tower?Growth.enemy(d).title:A.foeNames[d.id],charm=A.treasures[d.charm],obj=['孩子','守护','绳索'][d.id]||'山门';
   if(d.result){
    const won=d.result==='won';
    const item=d.id<9?D.trials[d.id][5]:-1;
    const loot=d.id<9?'修为增加 '+(6+3*d.id)+' 点，另得'+(gear(item)?'六两银子':'「'+D.gear[item][0]+'」')+'。':d.id===11?'守住山门，宗门可得三点道痕。':'追兵已退，宗门可得一点道痕。';
-   return wrap(picture(A.foeArts[d.id],tag('第 '+Math.max(1,d.round-1)+' 轮')+'<h2>'+(won?'胜负已分':d.result==='left'?'暂避锋芒':'负伤退下')+'</h2>'+name)+
-    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6))+Number(p.blood===12))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+(won&&Alchemy.spoils(d)?tip(Alchemy.spoils(d)):'')+
+   return wrap(picture(art,tag('第 '+Math.max(1,d.round-1)+' 轮')+'<h2>'+(won?'胜负已分':d.result==='left'?'暂避锋芒':'负伤退下')+'</h2>'+name)+
+    card(Hill.feats(d)+'<p>'+esc(d.text)+'</p>'+tip(d.wild?Pavilion.outcome(d):d.tower?Hill.outcome(d):d.origin?(won?'回到地图后接着走。':'本场失手，可以回到地图重试。'):d.id===9?'这是切磋，胜负不影响本世进度。':won?loot+'还有 '+(2+Number(A.hasBook(6))+Number(p.blood===12))+' 份精铁和一件装备。':d.result==='left'?'撤离不会得到战利品。':'本世需要多养伤一年。')+(won&&Alchemy.spoils(d)?tip(Alchemy.spoils(d)):'')+
     row(d.result==='lost'&&d.charm===7&&!a.mirror&&d.history.length?main('rewind','催动轮回镜 · 每世一次'):'')+
-    row(main('settle',d.origin?'回到历练':won&&d.id!==9?'收下战利品':'结束斗法'))),'fight');
+    row(main('settle',d.wild?'返回秘境':d.origin?'回到历练':won&&d.id!==9?'收下战利品':'结束斗法'))),'fight');
   }
   if(!A.actions(d).includes(selected))selected=0;
   const u=A.plan(d,selected),m=A.moves[selected];
@@ -143,10 +145,10 @@ const Adventure=(()=>{
   if(d.star||A.hasBook(9)||A.hasBook(11)||h.mind>=70)intent+='　下轮将用「'+A.intent(d,1).name+'」。'+(d.star?'再下一轮是「'+A.intent(d,2).name+'」。':'');
   if(d.id===0&&!d.armor)intent+='　石甲尚在，挡住重击或用破甲一剑。';
   if(d.id===3&&d.ghost)intent+='　照妖镜或破甲可破除幻身。';
-  const statuses=(d.medicine?tag(Alchemy.name(d.medicine.id,d.medicine.best)):'')+[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
-  const title=d.tower?Growth.modes[d.tower.diff]+' · '+A.foeNames[d.id]:d.id<9?D.trials[d.id][0]:d.origin?'山河遭遇':'演武与纷争';
+  const statuses=(d.medicine?tag(Alchemy.name(d.medicine.id,d.medicine.best)):'')+[['磨锋',A.hasBook(2)?((d.attacks||0)%3)+'/3':0],['下次攻击',d.nextStrike?'+'+d.nextStrike+'%':0],['引雷进度',(has(59)||p.root===22||h.fx[11])?((d.swordUses||0)%3)+'/3':0],['余毒',d.venom],['雷霆',d.charge],['剑意',d.sword],['水印',d.water],['木甲',d.puppet],['魂灯',d.soul],['血契',d.debt],['星位',d.star],['踏风',d.wind],['幻身',d.ghost],['破甲',d.armor],['护盾',d.extra]].filter(x=>x[1]).map(x=>tag(x.join(' '))).join('');
+  const title=d.wild?Paths.realms[Paths.cave().id].name:d.tower?Growth.modes[d.tower.diff]+' · '+A.foeNames[d.id]:d.id<9?D.trials[d.id][0]:d.origin?'山河遭遇':'演武与纷争';
   const tool=charm&&!d.treasure&&![0,7].includes(d.charm)?action('treasure','催动'+charm[0],d.charm!==5||e.magic)+(d.charm===2?action('blade','匣中飞剑'):''):'';
-  return wrap(picture(A.foeArts[d.id],line(tag(title),tag('第 '+d.round+' 轮'))+
+  return wrap(picture(art,line(tag(title),tag('第 '+d.round+' 轮'))+
     '<h2>'+name+'</h2>'+line(rankName(Math.min(36,d.rank)),d.enemy+' / '+d.max)+bar(d.enemy,d.max,'enemyBar'),'enemy')+
    (d.tower?tip(Growth.traits[Growth.enemy(d).type]):'')+card('<b>敌方意图</b>　'+intent+(d.id===0||d.id===2||d.id===11?'<br>'+obj+'还能承受 '+Math.max(0,d.objective)+' 次袭击。再多一次就会失手。':'')+
    (d.id===14?'<br>用三种不同剑招拆阵，已使出 '+d.forms.length+' 种。':''),'foretell')+
@@ -157,10 +159,10 @@ const Adventure=(()=>{
     const v=A.plan(d,k),[name]=A.moves[k],cost=v.mp;
     return action('select:'+k,small(name,v.reason|| (cost?'灵力 −'+cost:'不耗灵力')),true,active(k===selected)+(v.reason?' dormant':''));
    }).join(''),4,'hotkeys')+
-   card('<b>'+m[0]+'</b>　'+m[3]+'<br>'+(u.reason||((u.fast?'我方先手':'敌方先手')+' · 招式伤害 '+u.dmg+(u.hits.length>1?'（分段 '+u.hits.join('、')+'）':'')+(u.leech?' · 吸血 '+u.leech:'')+(u.thunder?' · 引雷 '+u.thunder:'')+(u.combo?' · 连击 '+u.combo:'')+' · 预计受击 '+u.hit+(u.fast&&u.stop?' · 打断来招':'')+(u.failAim?' · 有失守风险':'')))+
+   card('<b>'+m[0]+'</b>　'+m[3]+'<br>'+(u.reason||((u.fast?'我方先手':'敌方先手')+' · 招式伤害 '+u.dmg+(u.hits.length>1?'（分段 '+u.hits.join('、')+'）':'')+(u.leech?' · 吸血 '+u.leech:'')+(u.thunder?' · 引雷 '+u.thunder:'')+(u.combo?' · 连击 '+u.combo:'')+(u.art.cost?' · 献出气血 '+u.art.cost:'')+' · 预计受击 '+u.hit+(u.fast&&u.stop?' · 打断来招':'')+(u.failAim?' · 有失守风险':'')))+
    row(main('strike','施展'+m[0],!u.reason&&!automatic)+action('auto',automatic?'停止自动':'自动出招',!d.boss||automatic)+action('escape','撤离')),'preview')+
-   (confirmExit?card('撤离会放弃本场奖赏。'+row(main('quit','确认撤离')+action('cancel','再战一轮')),'riskBox'):'')+
-   row(tool+(p.pet?action('pet','灵狐截击',!d.pet&&d.support!==d.round):'')+(a.ally>=0&&alive(a.ally)?action('partner',D.friends[a.ally][0]+'协战',!d.friend&&d.support!==d.round):'')+action('pill',d.id===9?'试用灵草':'止血 · 1 株灵草',(d.id===9||p.herb>0)&&!d.potion&&d.support!==d.round))+
+   (confirmExit?card((d.wild?'撤出秘境只能带回一半收获，本世不能再来。':'撤离会放弃本场奖赏。')+row(main('quit','确认撤离')+action('cancel','再战一轮')),'riskBox'):'')+
+   row(tool+(p.pet?action('pet','灵狐截击',!d.pet&&d.support!==d.round):'')+(a.ally>=0&&alive(a.ally)?action('partner',D.friends[a.ally][0]+'协战',!d.friend&&d.support!==d.round):'')+action('pill',d.id===9&&!d.wild?'试用灵草':'止血 · 1 株灵草',(d.id===9&&!d.wild||p.herb>0)&&!d.potion&&d.support!==d.round))+
    '<details><summary>斗法规则</summary>'+(charm?'<p>'+charm[0]+' · '+charm[1]+(d.loan?' 这是剑宗借给你的，打完这一场就要归还。':'')+'</p>':'')+'<p>每轮选一招。'+(charm?'灵宝每战至多用一次。':'')+(p.pet?'灵狐每战能拦下一次攻击。':'')+(a.ally>=0&&alive(a.ally)?'道侣每战能协助一次。':'')+'每战能止血一次。同一轮只能选一种援助。首领战要亲自指挥，二十四轮仍未取胜就要撤退。</p>'+statList(h)+'</details>','fight');
  }
  function field(q){
@@ -322,7 +324,7 @@ const Adventure=(()=>{
     if(!A.settle())return;
     reset();top=true;
     if(d.origin){page='river';roadView=d.origin;resetHand(activeRoad())}
-    else{page='life';if(d.tower)view='tower';afterStep()}
+    else{page='life';if(d.tower)view='tower';afterStep();if(d.wild&&p)Pavilion.show(5)}
    }else if(op==='rewind'){if(A.rewind()){reset();top=true}}
    else if(!d.result){
     switch(op){

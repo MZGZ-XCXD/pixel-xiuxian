@@ -160,7 +160,7 @@ function lifePage(){
  ${[['年岁',p.age+' / '+p.limit],['银两',p.money+' 两'],['灵草',p.herb+' 株']].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}</div>
  ${btn('home','返回宗门')}</div>
  ${roadEntry()}
- ${Adventure.dock()}${Hill.summary()}
+ ${Adventure.dock()}${Pavilion.dock()}${Hill.summary()}
  <div class="columns"><article>
  <div class="panorama">${Gallery.image('region'+p.where,D.regions[p.where],'viewPlace','place')}<div><small>第 ${S.count+1} 世 · ${D.regions[p.where]}</small><h1>${rankName(p.rank)}</h1></div>
  </div>
@@ -289,6 +289,7 @@ function breakthrough(){
  <p>基础成功率为 ${r.base}%。悟性、天赋和装备等加成提高 ${r.mod} 个百分点，重试提高 ${r.retry} 个百分点。服用${Alchemy.name(j,Alchemy.fine(j))}时，胜算从 ${risk(false,focusYear).pct}% 变为 ${risk(true,focusYear).pct}%，最高 98%。</p>
  <div class="line">${btn('pill',(usePill?'已选 · ':'服用 ')+Alchemy.name(j,Alchemy.fine(j))+'（余 '+p.pills[j]+' 枚）',usePill?'active':'',p.pills[j]>0)}${btn('brew','去炼丹')}</div>
  <div class="line">${btn('focus',p.calm?'已静悟，胜算提高 12 个百分点':(focusYear?'已选 · ':'')+'静心一年，提高 12 个百分点',p.calm||focusYear?'active':'',!p.calm)}<span>共耗时 ${r.years} 年</span></div>
+ ${Pavilion.prep(j)}
  <div class="warning"><b>本次身死风险 ${r.fatal}%</b><p>若破境失败，将随机承受一项后果。</p>
  <div>经脉受伤 ${r.hurt} 年　${+(65-r.death).toFixed(2)}%</div><div>损失 ${r.loss.toLocaleString('zh-CN')} 点修为　35%</div>
  <div>${r.shield?'可挡一次死劫，改为养伤 '+(has(32)&&!p.done.includes('revive')?1:Innate.ward()||((has(16)&&!p.done.includes('save')||Growth.protect())?3:1))+' 年':'身死道消 · 本世结束'}　${r.death}%</div></div>
@@ -338,6 +339,7 @@ function codex(){
  }
  const d=D[tab][i],locked=!openItem(tab,i);
  if(locked)return noteBox('尚未解锁 · '+condition(tab,i));
+ if(!seen&&tab==='spells'&&i>=21)return noteBox(Paths.schools[Paths.path[i]]+' · 到「功法参悟」挑选新卷。');
  if(!seen&&tab!=='friends'&&tab!=='schools')return noteBox('可遇见 · 尚未收录');
  return `<div class="entry">${tab==='friends'?((seen?face(i+2):'')+'<b>'+(seen?d[0]:d[1])+'</b><p>'+d[2]+' '+d[3]+'～'+d[4]+' 岁</p>'):tab==='schools'?'<b>'+d[0]+' · '+d[1]+'</b><p>'+d[2]+(seen?' · 已拜师':' · 尚未拜入')+'</p>':item(tab,i)+'<p>'+(['roots','blood'].includes(tab)?natureLine(tab,i):d[2]+(tab==='spells'?spellLine(i):''))+'</p>'}</div>`;
  }).join('')}</div>`];
@@ -401,9 +403,10 @@ async function copyGroup(){
 }
 function overlay(){
  switch(panel){
+ case 'pavilion':return Pavilion.open();
  case 'schoolInvite':return schoolInvite(idx);
  case 'growth':return Hill.open();
- case 'all':return ['宗门营造',btn('gOpen:1','宗门扩建 · 灵脉与修炼塔','wide')+btn('gOpen:0','宗门修习 · 投入道痕','wide')+btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
+ case 'all':return ['宗门营造',btn('vOpen:3','宗门后山 · 八座建筑与弟子差事','wide')+btn('gOpen:1','宗门扩建 · 灵脉与修炼塔','wide')+btn('gOpen:0','宗门修习 · 投入道痕','wide')+btn('hall:1','传道院 · 祖师与弟子','wide')+D.buildings.map(([name,t],i)=>btn('site:'+i,'<b>'+name+'</b><span>'+t+'</span><small>'+(S.level[i]?S.level[i]+' 级':'待修复')+' ›</small>','option')).join('')];
  case 'supply':return ['宗门产出',production()+noteBox('自动入库，离线累计上限 '+(S.level[0]===1?8:12)+' 小时。每世结算时会带回 6 单位木材、4 单位青石和 1～10 点道痕。')+btn('all','前往营造','wide')];
  case 'pupil':return pupilInfo();
  case 'archive':return archiveInfo(sourceNo);
@@ -490,7 +493,7 @@ function validate(s){
  assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
- assert(Growth.valid(s)&&Wander.valid(s.life));
+ assert(Paths.valid(s)&&Growth.valid(s)&&Wander.valid(s.life));
  for(const k of Object.keys(fresh().book))assert(valid(s.book[k],(D[k]?.length??7)-1));
  s.pictures??=[];
  assert(Array.isArray(s.pictures)&&s.pictures.every(id=>D.art.some(a=>a[0]===id)));
@@ -501,15 +504,15 @@ function validate(s){
  assert(s.unusual==null||num(s.unusual,7));
  const tree=lineage(s);
  const distinct=(arr,key)=>Array.isArray(arr)&&new Set(arr.map(a=>a[key])).size===arr.length;
- assert(valid(tree.old,20)&&Array.isArray(tree.events)&&tree.events.every(r=>arr(r,2)&&num(r[0])&&typeof r[1]==='string'));
- assert(distinct(tree.elders,'no')&&tree.elders.every(a=>num(a.no,s.count,1)&&num(a.rank,36)&&num(a.school,5,-1)&&num(a.face,1)&&num(a.age,1700)&&num(a.dao,10)&&valid(a.arts,20)&&num(a.river,2)&&typeof a.name==='string'&&typeof a.reason==='string'));
+ assert(valid(tree.old,D.spells.length-1)&&Array.isArray(tree.events)&&tree.events.every(r=>arr(r,2)&&num(r[0])&&typeof r[1]==='string'));
+ assert(distinct(tree.elders,'no')&&tree.elders.every(a=>num(a.no,s.count,1)&&num(a.rank,36)&&num(a.school,5,-1)&&num(a.face,1)&&num(a.age,1700)&&num(a.dao,10)&&valid(a.arts,D.spells.length-1)&&num(a.river,2)&&typeof a.name==='string'&&typeof a.reason==='string'));
  assert(num(tree.patron,s.count)&&(!tree.patron||tree.elders.some(a=>a.no===tree.patron)));
  assert(distinct(tree.members,'id')&&tree.members.every(m=>num(m.id,5)&&num(m.post,2,-1)&&num(m.teacher,s.count)&&num(m.xp,6))&&distinct(tree.members.filter(m=>m.post>=0),'post'));
- assert(distinct(tree.books,'id')&&tree.books.every(b=>num(b.id,20)&&num(b.no,s.count)&&num(b.chapter,2,-1)&&num(b.author,5,-1)&&(b.chapter<0||b.author>=0)));
+ assert(distinct(tree.books,'id')&&tree.books.every(b=>num(b.id,D.spells.length-1)&&num(b.no,s.count)&&num(b.chapter,2,-1)&&num(b.author,5,-1)&&(b.chapter<0||b.author>=0)));
  const d=s.draft,l=s.life;
  if(s.activity!=null)assert(arr(s.activity,15)&&valid(s.activity,1e10));
  if(s.armory!=null)assert(valid(s.armory.gear,7)&&valid(s.armory.charm,7));
- if(s.inscriptions!=null)assert(valid(s.inscriptions,20));
+ if(s.inscriptions!=null)assert(valid(s.inscriptions,D.spells.length-1));
  assert(Number(!!d)+Number(!!l)+Number(!!s.end)<=1);
  if(d){
   assert(typeof d.name==='string'&&num(d.face,1)&&num(d.blood,D.blood.length-1)&&num(d.pathway??0,2)&&arr(d.offers,9)&&valid(d.offers,D.traits.length-1)&&new Set(d.offers).size===9&&valid(d.traits,D.traits.length-1)&&d.traits.length<=3&&new Set(d.traits).size===d.traits.length&&d.traits.every(t=>d.offers.includes(t))&&valid(d.legacy,5));
@@ -520,14 +523,14 @@ function validate(s){
   for(let k of 'apt wit luck exp limit cut bonus fails hurt money herb streak boat help job task due trial'.split(' '))assert(num(l[k]));
   assert(num(l.age,1700,16)&&typeof l.name==='string'&&num(l.rank,36)&&num(l.school,5,-1)&&num(l.where,5)&&num(l.act,6)&&num(l.years,60,1));
   assert(num(l.face,1)&&num(l.root,D.roots.length-1)&&num(l.blood,D.blood.length-1)&&num(l.pathway??0,2)&&num(l.last,80,-1)&&arr(l.bonds,6)&&valid(l.bonds,5,-2)&&notes(l.notes)&&valid(l.pills));
-  for(const [k,v] of Object.entries({trips:11,gear:5,spells:20,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:D.traits.length-1}))assert(valid(l[k],v));
+  for(const [k,v] of Object.entries({trips:11,gear:5,spells:D.spells.length-1,skills:5,spouse:5,wish:5,ach:20,old:20,legacy:5,traits:D.traits.length-1}))assert(valid(l[k],v));
   assert(l.traits.length<=3&&new Set(l.traits).size===l.traits.length&&num(l.setbacks??0,4)&&[0,16].includes(l.bonusLife??0));
   assert(Array.isArray(l.done)&&Array.isArray(l.events));
   if(l.trainingEra!=null)assert(l.trainingEra===true);
   assert(Potential.keys.every(k=>num(l[k],Potential.limit))&&num(l.trained??0,Potential.total(l)));
   if(l.newCore!=null)assert(l.newCore===true);
   if(l.practice!=null)assert(typeof l.practice==='object'&&!Array.isArray(l.practice)&&Object.entries(l.practice).every(([k,v])=>Practices.ids.map(String).includes(k)&&l.spells.includes(Number(k))&&typeof v==='boolean'));
-  if(l.inherit!=null)assert(num(l.inherit,20));
+  if(l.inherit!=null)assert(num(l.inherit,D.spells.length-1));
   if(l.insights)assert(valid(l.insights,5));
   if(l.storm)assert(Array.isArray(l.storm.ways)&&l.storm.ways.length<=3&&l.storm.ways.every(w=>typeof w==='string'));
   if(l.ties)assert(num(l.ties.river,2)&&valid(l.ties.extended,5)&&valid(l.ties.gifts,5));
@@ -535,10 +538,11 @@ function validate(s){
   if(arr(l.pills,9)&&l.alchemy==null){
    l.pills.push(...Array(D.pills.length-9).fill(0));l.alchemy=Alchemy.fresh();
   }
+  for(const list of [l.arts?.exp,l.arts?.insight])if(Array.isArray(list)&&list.length===21)while(list.length<D.spells.length)list.push(0);
   assert(Arts.valid(l)&&Alchemy.valid(l));
   if(l.duel?.origin)assert(s.rivers?.[l.duel.origin]?.board?.fighting);
   for(let e of l.events){
-   const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,pursuit:5,trip:11,exam:5,meet:5,wish:5,vow:5,learn:20,learnMore:20,lantern:-1,debt:-1,return:-1}[e.type];
+   const max={ancestor:-1,student:5,storm:-1,stay:-1,heaven:-1,passage:5,late:5,duty:5,river:2,oldBox:-1,lanternPair:-1,shop:-1,echo:-1,trial:8,pursuit:5,trip:11,exam:5,meet:5,wish:5,vow:5,learn:D.spells.length-1,learnMore:D.spells.length-1,lantern:-1,debt:-1,return:-1}[e.type];
    if(e.blessed!=null)assert(e.type==='trip'&&typeof e.blessed==='boolean');
    if(e.type==='learnMore')assert(l.traits.includes(23)&&!l.done.includes('genius')&&e.ids.length<=2&&e.ids.every(i=>!l.spells.includes(i)));
    if(e.type==='result')assert(typeof e.ids[0]==='boolean'&&typeof e.ids[1]==='string'&&!/[<>]/.test(e.ids[1]));
@@ -583,11 +587,11 @@ function render(reset=false){
  let forced=['end','event'].includes(panel),modal='';
  if(panel){
   const [title,body]=overlay();
-  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${panel==='growth'?guide.askButton():panel==='end'?btn('plans','看下世目标','jumpPlans'):''}${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div>${panel==='end'?'<div class="leaveLife">'+btn('gobackTrain','回山修习')+btn('return','携道痕归山','primary')+'</div>':''}</section></div>`;
+  modal=`<div class="shade"><section role="dialog" aria-modal="true" aria-label="${title}" class="frame modal ${panel}"><div class="cap"><h2>${title}</h2>${['growth','pavilion'].includes(panel)?guide.askButton():panel==='end'?btn('plans','看下世目标','jumpPlans'):''}${forced?'':bicon('close','close','关闭')}</div><div class="inside">${body}</div>${panel==='end'?'<div class="leaveLife">'+btn('gobackTrain','回山修习')+btn('return','携道痕归山','primary')+'</div>':''}</section></div>`;
  }
  const prev=root.querySelector('.land'),pan=prev&&prev.scrollWidth>prev.clientWidth?prev.scrollLeft:null;
  const samePanel=panel&&root.querySelector('.modal')?.classList.contains(panel);
- const innerY=samePanel&&!(reset&&panel==='brew')&&panel!=='event'&&panel!=='book'?root.querySelector('.inside')?.scrollTop:0;
+ const innerY=samePanel&&!(reset&&['brew','pavilion'].includes(panel))&&panel!=='event'&&panel!=='book'?root.querySelector('.inside')?.scrollTop:0;
  let offset=reset?0:root.querySelector('main.scroll')?.scrollTop||0;
  root.innerHTML=`<div class="game ${page==='map'?'':'inner'} screen-${page}" ${panel?'inert':''}>${topBar()}${page==='map'?mapPage():page==='hall'?hallPage():page==='draft'?draftPage():p?.duel?Adventure.duel():page==='river'?riverPage():Adventure.view?Adventure.menu():lifePage()}</div>`+modal;
  Gallery.hydrate();
@@ -627,6 +631,7 @@ function command(code){
   const head=$('nextHead');head.focus({preventScroll:true});head.parentElement.scrollIntoView({block:'start'});return;
  }
  if(a==='askGuide'){guide.draw('ask');return}
+ if(/^v[A-Z]/.test(a)){Pavilion.command(a,i);return}
  if(/^g[A-Z]/.test(a)){Hill.command(a,i);return}
  if(/^[xz]/.test(a)){Adventure.command(a,i);return}
  if(['home','accept','depart','erase','return','hall'].includes(a)||/^r[A-Z]/.test(a))Adventure.reset();
@@ -782,9 +787,10 @@ function tick(){
  if(blocked)return;
  const check=()=>S.rivers?.maps.map(x=>x.raw).join();
  const prior=check();
- if(collect().some(Boolean)||check()!==prior){
+ const turn=S.estates?.turn;
+ if(collect().some(Boolean)||turn!==S.estates?.turn||check()!==prior){
   save();S.res.forEach((v,i)=>{if($('rs'+i))$('rs'+i).textContent=v});
-  if(!Gallery.active()&&!guide.active()&&(page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel))render();
+  if(!Gallery.active()&&!guide.active()&&(panel==='pavilion'||page==='map'&&(!panel||panel==='site')||page==='river'&&roadView==='detail'&&!panel))render();
  }
 }
 setInterval(tick,5000);

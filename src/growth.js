@@ -138,6 +138,7 @@ const Growth=(()=>{
  }
  function assignJob(id,j){
   const m=member(id),g=get();if(!m||![0,1].includes(j)||!g.build[j])return false;
+  if(S.estates)S.estates.jobs[id]=-1;
   if(g.work[j]===id){g.work[j]=-1;return true}
   if(m.post>=0)m.post=-1;
   if(g.work[1-j]===id)g.work[1-j]=-1;
@@ -165,7 +166,7 @@ const Growth=(()=>{
   const j=o.kind>>2;
   if(op==='keep'){
    if(!pay([0,0,3]))return false;
-   g.relics[j]={kind:o.kind,quality:o.quality,lv:o.lv,mod:o.mod,lines:Affix.copy(o).lines,refined:o.refined||0};
+   g.relics[j]={kind:o.kind,quality:o.quality,lv:o.lv,mod:o.mod,lines:Affix.copy(o).lines,...(o.locks?{locks:o.locks.slice()}:{}),refined:o.refined||0};
    g.wear[j]=true;o.heir=true;
   }else if(op==='hone'){
    const n=o.refined||0;if(n>=5||a.iron<2+n)return false;
@@ -256,7 +257,7 @@ const Growth=(()=>{
   p.duel=null;
   if(d.result==='won'){
    if(better)g.bests[q.key]=turns;
-   const medicine=Alchemy.spoils(d,true);
+   const medicine=Alchemy.spoils(d,true)+(q.k&&drop?Paths.reward(8+q.k,d.seed):'');
    if(q.k)add(p.bossLoot??=[],q.k);else g.floor=Math.max(q.n,g.floor);
    g.stores[3]+=drop;
    if(drop)Arts.sheet().iron+=1+q.diff;

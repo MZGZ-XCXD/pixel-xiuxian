@@ -1,7 +1,7 @@
 'use strict';
 // 在内存中用固定角色比较各档和各流派，避免读写玩家存档。
 const test=require('node:test'),fs=require('node:fs'),assert=require('node:assert/strict');
-const code=['content','engine','arts','realms','growth'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const code=['content','engine','arts','realms','growth','paths'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 function check(title,fn){
  test(title,()=>Function('assert','Math',code+`
  let seed=19;Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32);

@@ -34,7 +34,7 @@ function medal(n){add(S.medals,n)}
 function discover(k,i){add(S.book[k],i)}
 function collect(now=Date.now()){
  const delta=cap(Math.max(0,now-S.at),(S.level[0]>1?12:8)*3600000);
- S.at=Math.max(now,S.at);supplyLands(delta);Growth.produce(delta);
+ S.at=Math.max(now,S.at);supplyLands(delta);Growth.produce(delta);Paths.produce(delta);
  return rates().map((minutes,j)=>{
   let lv=S.level[j+1];if(!lv)return 0;
   let ms=minutes*60000, t=S.carry[j]+delta, value=Math.floor(t/ms)*outputAt(j);
@@ -99,7 +99,7 @@ function begin(){
   if(p.gift===10)Potential.addPoint(1,15);
   note('临行前，弟子送来「'+D.maps[p.gift].relic[0]+'」。'+D.gifts[p.gift]);
  }
- Growth.enter();p.limit+=Innate.longevity();
+ Growth.enter();Paths.enter();p.limit+=Innate.longevity();
  if(p.root===1&&p.inherit<3&&once('sword'))Fate.award(3);
  discover('roots',root);discover('blood',p.blood);p.traits.forEach(i=>discover('traits',i));
  note('十六岁那年，你带着 '+p.money+' 两银子和 '+p.herb+' 株灵草下了山。临走前，你答应阿禾，三十岁一定回来帮她守桥。');
@@ -190,7 +190,7 @@ function risk(use=false,focus=false){
  const j=Math.min(p.rank>>2,8),row=D.realms[j],major=nextMajor();
  let base=major?row[6]:[0,92,86,80][p.rank%4],retry=cap(p.fails,3)*10;
  let mod=Growth.boon('rate')+Potential.value(p.wit)/10+(p.gift===6&&major&&p.fails?5:0)+(has(13)?3:0)+(gear(3)?3:0)+(!major&&spell(9)?7:0);
- mod+=Affix.total(p.arts,14);
+ mod+=Affix.total(p.arts,14)+Paths.chanceBonus();
  if(p.blood===22)mod+=8;
  if(!major)mod+=5*Number(p.root===16)+4*Number(p.blood===11);
  if(major)mod+=3*Number(p.blood===13)+Number(use)*(6*Number(p.blood===17)+7*Number(p.blood===19))+(has(57)?j>=4?6:3:0)+3*Wander.skill(1)+Number(use&&has(50))*4;
@@ -222,7 +222,7 @@ function attempt(use,focus,path){
  const ok=chance(pct);let msg='',fatal=false;
  p.last=-1;p.streak=0;
  if(ok){
-  p.rank++;p.limit=D.realms[j][5]+Growth.boon('years')+Innate.longevity()+(p.bonusLife||0)+p.alchemy.life-p.cut;p.fails=0;
+  Paths.advance(j);p.rank++;p.limit=D.realms[j][5]+Growth.boon('years')+Innate.longevity()+(p.bonusLife||0)+p.alchemy.life-p.cut;p.fails=0;
   if(!j&&legacy(2))p.exp+=3;
   if(j===2&&p.school<0)medal(8);
   if(spell(14)){p.money+=8;Fate.award(4)}
@@ -558,6 +558,7 @@ function situation(){
   if(insights.length)choice('用历练所得','回想「'+D.passages[insights[0]][2]+'」中学会的本领，抵下这道天雷。',()=>ways.push(D.passages[p.insights.shift()][2]));
   choice('独自接雷','用 '+age+' 年剩余寿元挡下天雷。你还剩 '+(p.limit-p.age)+' 年寿元。',()=>{p.limit-=age;ways.push('独渡')},p.limit-p.age>age);
   choice('借丹炉引雷','用 '+(k+1)*4+' 株灵草布阵。',()=>{p.herb-=4*(k+1);ways.push('丹炉')},p.herb>=4*(k+1));
+  if(Paths.stage(8)===k+1)choice(['布剑阵引雷','借丹火护心','点魂灯定风'][k],'你参悟过这一劫的破法，无须另耗寿元或灵草。',()=>ways.push(['剑阵','丹火','魂灯'][k]));
   choice('留在人间','结束这一世，成为人间散仙。你将照常结算道痕，本次不算飞升。',()=>queue('stay'));
  }else if(type==='stay'){
   title='还要再试吗？';body='只要散去护体真气，天门就会合上。你可以回到刚才那道雷前，再看一遍能用的办法。';
@@ -716,6 +717,7 @@ function rates(){
 function outputAt(j){return j===2?1:S.level[j+1]+boost(j)+Math.floor(Growth.skill(6)/10)}
 function assign(id,post){
  const m=member(id);if(!m||post<0||post>2||!S.level[post+1])return false;
+ if(S.estates)S.estates.jobs[id]=-1;
  const g=Growth.get();g.work=g.work.map(n=>n===id?-1:n);
  const last=clerk(post);if(last)last.post=-1;
  if(last===m){timeline(D.pupils[id][0]+'暂时卸下了差事。');return true}
@@ -1183,8 +1185,8 @@ const Practices=(()=>{
  }
  return {ids,active,toggle,text,cost};
 })();
-const collectionCount=k=>k==='pills'?S.book.pills.filter(id=>id<9).length:S.book[k].length;
-const collectionGoal=k=>({roots:12,blood:4,traits:24,cg:7,pills:9}[k]??D[k].length);
+const collectionCount=k=>k==='spells'?S.book.spells.filter(i=>i<21).length:k==='pills'?S.book.pills.filter(id=>id<9).length:S.book[k].length;
+const collectionGoal=k=>({roots:12,blood:4,traits:24,cg:7,pills:9,spells:21}[k]??D[k].length);
 
 // 先天掷点仍为 1～100。过百后每点折半，所有计算和界面共用同一换算。
 const Potential=(()=>{

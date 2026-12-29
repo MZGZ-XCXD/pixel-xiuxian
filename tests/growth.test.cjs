@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const code=['content','engine','arts','realms','growth'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const code=['content','engine','arts','realms','growth','paths'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 function runCase(name,cb){
  test(name,()=>Function('assert',code+'\n'+fixture.toString()+'\n('+cb.toString()+')(fixture())')(assert));
 }

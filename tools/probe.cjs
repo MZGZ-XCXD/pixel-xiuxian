@@ -1,7 +1,7 @@
 'use strict';
 // 固定命格和装备，对照新档、剑道修习、百世传承。外部种子只决定战斗判定。
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const code=['content','engine','arts','realms','growth'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
+const code=['content','engine','arts','realms','growth','paths'].map(k=>fs.readFileSync('src/'+k+'.js','utf8')).join('\n');
 function probe(){
  const data=[];
  for(const [n,xp] of [[0,0],[1,0],[5,40],[16,120],[50,280],[100,480],[400,480]]){

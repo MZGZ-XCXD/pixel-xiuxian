@@ -1,7 +1,7 @@
 'use strict';
 // 固定角色的功法、属性和首领种子，在不动玩家存档的情况下复测装备与剑修天赋。
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const source=['content','engine','arts','realms','growth'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n');
+const source=['content','engine','arts','realms','growth','paths'].map(f=>fs.readFileSync('src/'+f+'.js','utf8')).join('\n');
 function simulate(){
  const table=[];
  for(const rank of [24,32]){

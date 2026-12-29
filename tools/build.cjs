@@ -1,9 +1,9 @@
 const fs=require('node:fs'),path=require('node:path');
 process.chdir(path.join(__dirname,'..'));
 const read=f=>fs.readFileSync('src/'+f,'utf8').replace(/\r/g,''),page=read('shell.html');
-const scripts=['content.js','engine.js','arts.js','realms.js','growth.js','icons.js','growth-ui.js','epilogue.js','gallery.js','guide.js','adventure.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
+const scripts=['content.js','engine.js','arts.js','realms.js','growth.js','paths.js','icons.js','growth-ui.js','epilogue.js','gallery.js','pavilion.js','guide.js','adventure.js','ui.js'],version=read('content.js').match(/version:"([\d.]+)"/)[1];
 // 内部跟踪信息只留在仓库日志中。生成网页和离线文件前检查同一份游戏文案。
-for(const file of [...scripts,'visits.js','shell.html','style.css','adventure.css','gallery.css','growth.css']){
+for(const file of [...scripts,'visits.js','shell.html','style.css','pavilion.css','adventure.css','gallery.css','growth.css']){
  if(file.endsWith('.js'))new (require('node:vm').Script)(read(file),{filename:file});
  const internal=read(file).match(/\bPX[-－]\d+|关联问题|问题编号|存档(?:数据)?格式|调试信息|提交哈希|回归测试|模拟存档/i);
  if(internal)throw Error(file+' 含有开发记录「'+internal[0]+'」，请移至项目日志。');
@@ -35,7 +35,7 @@ for(const offline of [false,true]){
   if(!offline)sheets[k]=original(path);
   return '--'+k+':url("'+embed(path,offline)+'");';
  }).join('');
- const css=':root{'+variables+'}\n'+read('style.css')+'\n'+read('adventure.css')+'\n'+read('gallery.css')+'\n'+read('growth.css');
+ const css=':root{'+variables+'}\n'+read('style.css')+'\n'+read('adventure.css')+'\n'+read('gallery.css')+'\n'+read('growth.css')+'\n'+read('pavilion.css');
  const images=Object.fromEntries(storyFiles.map(f=>{
   const p='assets/story/'+f;
   const key=f.slice(0,-5);

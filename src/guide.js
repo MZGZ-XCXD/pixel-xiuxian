@@ -82,6 +82,7 @@ const guide=(()=>{
   const review=a==='review';
   if(panel){
    switch(panel){
+    case 'pavilion':return Pavilion.tip(a);
     case 'growth':return growthTip(a,step);
     case 'all':return ['buildings','.modal [data-a="site:0"]','营造','山门每升一级，下山就能多带一项传承。先看看要花多少木材、青石和道痕，别把家底全掏空啦！'];
     case 'supply':return ['income','.supply .line','宗门产出','三坊修好后，木材、青石和道痕自己就会进库。你下线也能攒，山门升到二级最多能攒十二小时。'];
@@ -97,7 +98,7 @@ const guide=(()=>{
      if(a!=='brew')return;
      if(!seen('brew'))return ['brew',target('craft'),'炼丹','先拿灵草和银子炼一枚，闯大境界时再吃哦！'];
      return ['doseTabs',target('doseTab:9'),'丹炉添新方啦','缺了哪味药？点「药引」，我带你去找！'];
-    case 'break':return ['preparation',target('pill'),'破境准备','先看一眼胜算！有丹药就能选服丹，也可以花一年静心。看看还有多少寿元，再决定要不要闯。'];
+    case 'break':if(p.rank>0&&ready()&&seen('preparation'))return ['meridian','.pPrep','要不要多留一年？','直接破境也行呀。若是寿元还宽裕，多花一年打磨，往后的斗法可就轻松些啦！'];return ['preparation',target('pill'),'破境准备','先看一眼胜算！有丹药就能选服丹，也可以花一年静心。看看还有多少寿元，再决定要不要闯。'];
     case 'social':return ['social','.social .cap','尘缘','想见老朋友，就在这里拜访。情分到了四点，可以陪对方了却心愿。满五点还得办完心愿，才能结为道侣哦。'];
     case 'retire':return ['retire',target('finish'),'归隐','归隐会结束这一世。只想回山看看？点继续修行，再选返回宗门就好。可别手快呀！'];
     case 'end':
