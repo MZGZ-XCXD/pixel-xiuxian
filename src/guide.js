@@ -115,7 +115,7 @@ const guide=(()=>{
   if((page==='life'||page==='river')&&p?.duel){
    const d=p.duel;
    if(d.result)return;
-   if(!seen('fight'))return ['fight','.foretell','先看他要干嘛','瞧，他的架势变啦！点一下招式，下面就能看到谁先动、要挨几下。想好了再点金色的按钮。'];
+   if(!seen('fight'))return ['fight','.foretell','先看他要干嘛','瞧，他要出招啦！先选一招，看看谁先动、要挨几下。想好了再点金色按钮。'+(Motion.enabled()&&(innerWidth<=740||innerHeight<=530)?'画面滑出去了？点上面的小窗就能跳回来！':'')];
    if([1,7].includes(Arts.intent(d).k))return ['parry','.hotkeys','这一下可重啦','试试固守，挡住还能反击！要是破甲一剑能抢先出手，也能截断他的重击。'];
    return;
   }

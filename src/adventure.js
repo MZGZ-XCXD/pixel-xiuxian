@@ -329,13 +329,13 @@ const Adventure=(()=>{
    else if(!d.result){
     switch(op){
      case 'select':if(A.actions(d).includes(i))selected=i;automatic=false;break;
-     case 'strike':if(!automatic)A.act(d,selected);confirmExit=false;break;
+     case 'strike':if(!automatic)Motion.play(d,selected);confirmExit=false;break;
      case 'auto':if(!d.boss)automatic=!automatic;lastTick=Date.now();confirmExit=false;break;
      case 'escape':automatic=false;confirmExit=true;break;
      case 'cancel':confirmExit=false;break;
      case 'quit':if(confirmExit){d.text='你收起兵器，撤出了战局。';d.result='left'}break;
-     case 'treasure':case 'blade':A.useTreasure(d,op==='blade');break;
-     case 'pet':case 'partner':case 'pill':A.aid(d,op);break;
+     case 'treasure':case 'blade':Motion.help(d,op);break;
+     case 'pet':case 'partner':case 'pill':Motion.help(d,op);break;
     }
     if(d.result){reset();top=true}
    }
@@ -372,7 +372,7 @@ const Adventure=(()=>{
   if(d){
    if(!automatic||d.result||d.boss)return;
    selected=A.auto(d);
-   if(!A.act(d,selected)){automatic=false;return}
+   if(!Motion.play(d,selected)){automatic=false;return}
    if(d.result)reset();
   }else{
    if(page!=='river'||!['job','camp'].includes(roadView))return;

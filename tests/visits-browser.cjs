@@ -33,7 +33,7 @@ async function check(browser,url,mode,referrer){
     return route.fulfill({contentType:'application/javascript; charset=utf-8',body:snapshot});
    }
    const asset=u.pathname.replace(/^\/pixel-xiuxian\//,'');
-   if(u.origin===new URL(url).origin&&/^(src|assets)\/[\w/.-]+\.(js|webp)$/.test(asset)){
+   if(u.origin===new URL(url).origin&&/^(src|assets)\/[\w/.-]+\.(js|webp|png)$/.test(asset)){
     return route.fulfill({path:path.resolve(asset)});
    }
    if(u.pathname!=='/favicon.ico')unexpected.push(u.origin+u.pathname);

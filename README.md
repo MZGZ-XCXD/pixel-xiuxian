@@ -1,12 +1,18 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.35.0
+原创像素修仙人生游戏 · v0.36.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.35.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.35.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.36.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.36.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 云中鹤，月下剑
+
+从宗门下山，打开「演武场」，点「与石偶切磋」，即可在月下试招。斗法画面会呈现先后手、伤害、格挡、落雷与灵宠助战。点击画面可以放大原画。窄屏或横屏下，战场滚出视口时，左上角会切换成小窗，点它回看战场。动画不锁定操作，连续出招会直接演示最新一招。
+
+宗门有白鹤、流水、灯火与炊烟。下山后随行程显示打坐聚气或御剑出行，破境成功和失手各有演出，炼丹成功时丹药会跳出炉口。首次游玩跟随系统「减少动态效果」偏好，可以在设置里选择开关。动画素材无法读取时仍显示原画。演出进度不写入存档，旧档中的斗法可以续打。
 
 ## 八脉问道
 
@@ -271,7 +277,9 @@ v0.19.0 用相同的 60 组种子分别测试自动投入开关，共 120 档。
 
 ## 验证和构建
 
-本次合并交付五个阶段的内容，统一使用 v0.35.0。网页、离线版均可读取旧世代。新功能的战斗中途存档须用此版本或更新的版本打开。
+- 动画源文件保存在 [assets/pixel](assets/pixel)。可用 Aseprite 打开分层的 `actors.aseprite`、`beasts.aseprite`、`rites.aseprite`、`stage.aseprite` 编辑。角色、异兽及特效各动作按标签顺序横排八帧，三张背景纵排。保留画布、帧数、透明边界和动作顺序。修改后运行 `node tools/pixel-art.cjs` 再构建，路径可用环境变量 `ASEPRITE` 指定。只构建游戏可直接使用库内的四张 PNG。
+- `node tests/motion-browser.cjs index.html chromium` 在五种尺寸下核对飞鹤、聚气、出丹、破境、斗法、原画放大和小窗，逐招对照 19 招动画开关前后的游戏状态。可替换为单文件、webkit 或 firefox。`node tests/motion-fallback.cjs` 拦截动画素材，检查原画、战斗与读档，可传入上一版的 HTML 文件验证导入。
+- v0.35.0 合并交付八脉问道五个阶段的内容。网页版和单文件可读取此前版本的进度。
 
 - `node --test tests/paths.test.cjs` 覆盖同流派品级递增、六部位与套装、锁定、传世、弟子、补给、打磨、祝福与撤退。浏览器执行 `node tests/paths-browser.cjs index.html chromium`，可将入口换成单文件、浏览器换成 webkit 或 firefox。
 - `node tools/pace.cjs train 150` 与 `node tools/pace.cjs paths 150` 各跑 150 个固定种子、每档 36 世。后者优先选高品功法，寿元充足时打磨道基和金丹各两次，后期选破境法则。两组均无首世飞升，首次飞升中位数均为第 28 世。此处只对照选卷和打磨，未模拟新增建筑、配饰和秘境的全部策略。

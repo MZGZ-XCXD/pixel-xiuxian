@@ -456,6 +456,8 @@ function overlay(){
  <div class="groupHead"><div>玩家 QQ 群<strong id="groupNumber">1126911018</strong></div>${btn('copyGroup','复制群号')}</div>
  <p>群里有游戏攻略，也有玩家分享的存档。我是《一山百世》的作者，会在群里答疑，也负责更新游戏。</p></section>
  <div class="line versionRow"><span>当前版本 <b>v${D.version}</b></span>${btn('updates','更新日志')}</div>
+ <div class="line"><b>像素动画</b>${btn('motion',Motion.enabled()?'关闭动画':'开启动画')}</div>
+ <p>默认跟随设备的减少动态效果设置。点斗法或修行画面可以查看原画，关闭动画也能照常游玩。</p>
  <h3>小师妹引路</h3>${guide.settings()}
  ${btn('help','修行指引','wide')}
  <h3>访问统计与隐私</h3>
@@ -472,7 +474,7 @@ function overlay(){
 
  case 'erase':return ['清空存档',`<div class="warning"><b>清空后无法撤销。</b>
  <p>本浏览器里《一山百世》的当前存档将被清空，包括本世修行、宗门、传承、山河、图鉴、成就和历世记录。</p></div>
- <p>音效设置和已导出的文件都会保留。想找回原来的进度，需要重新导入备份。</p>
+ <p>音效、动画设置和已导出的文件都会保留。想找回原来的进度，需要重新导入备份。</p>
  ${btn('export','导出存档','wide')}
  <label class="eraseCheck"><input id="eraseCheck" type="checkbox">我知道清空后无法撤销。</label>
  <div class="row wide">${btn('options','取消')+btn('eraseNow','确认清空','eraseBtn',false)}</div>`];
@@ -490,7 +492,7 @@ function validate(s){
  for(const x of [s.life,s.draft])if(x?.gift!=null)assert(num(x.gift,11)&&s.rivers?.maps?.[x.gift]?.relic>0);
  assert((s.playSeconds==null||num(s.playSeconds,1e10))&&verifyLands(s)&&(!s.life||s.life.curve==null||[0,8,16,24].includes(s.life.curve)));
  assert(s.tips==null||Array.isArray(s.tips)&&s.tips.length<=180&&s.tips.every(k=>typeof k==='string'&&/^(?:[A-Za-z0-9]{1,32}|[*])$/.test(k)));
- assert(s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
+ assert((s.motion==null||typeof s.motion==='boolean')&&s.format===1&&num(s.at,1e14)&&num(s.count)&&num(s.incense)&&typeof s.sound==='boolean');
  assert(arr(s.res,3)&&valid(s.res)&&arr(s.carry,3)&&valid(s.carry)&&arr(s.level,7)&&num(s.level[0],3,1)&&valid(s.level.slice(1),2));
  assert(valid(s.learned,5)&&valid(s.medals,20,1)&&Array.isArray(s.history)&&s.history.every(record)&&(!s.end||record(s.end)));
  assert(Paths.valid(s)&&Growth.valid(s)&&Wander.valid(s.life));
@@ -568,7 +570,7 @@ function save(){
 }
 function eraseSave(){
  if(panel!=='erase'||!$('eraseCheck')?.checked)return;
- const next=fresh();next.sound=S.sound;
+ const next=fresh();next.sound=S.sound;if(S.motion!=null)next.motion=S.motion;
  // 写入成功后再替换内存中的进度，其他窗口仍按原有的存档冲突规则处理。
  try{if(!writeSave(next))return}
  catch{toast('浏览器无法保存新进度，原存档已保留。');return}
@@ -599,6 +601,7 @@ function render(reset=false){
  if(land)land.scrollLeft=pan??(land.scrollWidth-land.clientWidth)/2;
  const main=root.querySelector('main.scroll');if(main)main.scrollTop=offset;
  if(innerY)root.querySelector('.inside').scrollTop=innerY;
+ Motion.mount();
 }
 // 设备转向时重新居中。仅改变可视高度时保留玩家在山上的位置。
 let mapWidth=innerWidth;
@@ -665,9 +668,10 @@ function command(code){
  case 'shape':if(panel==='hero'&&Potential.train(i))toast(Potential.names[i]+'提高到了 '+p[Potential.keys[i]]+' 点。');break;
  case 'quiet':guide.toggle();break;
  case 'copyGroup':copyGroup();return;
+ case 'motion':Motion.toggle();break;
  case 'sound':S.sound=!S.sound;toast(S.sound?'音效已开启':'音效已关闭');break;
  case 'site':case 'paint':case 'record':panel=a;idx=i;break;
- case 'build':if(build(i)){toast(i===7?'三坊已修复，开始自动产出':'营造完成');panel=''}break;
+ case 'build':if(build(i)){Motion.burst('build',{i});toast(i===7?'三坊已修复，开始自动产出':'营造完成');panel=''}break;
  case 'learn':if(learn(i))toast('可在下次入世携带「'+D.legacy[i][0]+'」');break;
  case 'depart':draft();page=p?'life':'draft';if(p)Wander.offer();reset=true;break;
  case 'applySchool':
@@ -689,7 +693,12 @@ function command(code){
  case 'act':p.act=i;if(i===3)p.years=1;break;
  case 'years':p.years=i;break;
  case 'switchArt':Practices.toggle(i);break;
- case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}if(!run(p.act,singleYear?1:p.years))toast('盘缠不足，先谋生或改用静悟');afterStep();break;
+ case 'run':if(p.act===3&&p.calm){toast('你已静悟过一次。可以闭关修炼，或在修为足够时突破。');break}{
+   const person=p,exp=p.exp;
+   if(!run(p.act,singleYear?1:p.years))toast('盘缠不足，先谋生或改用静悟');
+   else if(p===person)Motion.burst('year',{person,gain:p.exp-exp});
+   afterStep();break;
+ }
  case 'choose':decide(i);afterStep();if(p?.duel)reset=true;break;
  case 'brew':if(Alchemy.free()){furnaceTab=0;panel='brew'}break;
  case 'doseTab':if(panel==='brew'&&sections[i]){furnaceTab=i;reset=true}break;
@@ -700,7 +709,7 @@ function command(code){
  case 'craft':case 'mix':case 'refire':{
   if(panel!=='brew')return;
   const key=a==='craft'?p.rank>>2:i,best=a==='refire';
-  if(Alchemy.make(key,best))toast('你炼成了一枚'+Alchemy.name(key,best)+'。'+(key<9?'破境时可以服下。':''));
+  if(Alchemy.make(key,best)){Motion.burst('pill');toast('你炼成了一枚'+Alchemy.name(key,best)+'。'+(key<9?'破境时可以服下。':''));}
   break;
  }
  case 'takeDose':if(panel==='brew'&&i>=9&&D.formulas[i]&&!Alchemy.blocked(D.formulas[i])){
@@ -714,7 +723,7 @@ function command(code){
  case 'pill':usePill=!usePill;break;
  case 'focus':focusYear=!focusYear;break;
  case 'path':pathway=i;break;
- case 'attempt':attempt(usePill,focusYear,pathway);afterStep();break;
+ case 'attempt':Motion.burst('break');attempt(usePill,focusYear,pathway);afterStep();break;
  case 'visit':run(7,1,i);afterStep();if(p&&!p.events.length)panel='social';break;
  case 'marry':marry(i);afterStep();break;
  case 'finish':finish('归隐山林');afterStep();break;
