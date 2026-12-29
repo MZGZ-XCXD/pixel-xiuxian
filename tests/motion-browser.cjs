@@ -16,7 +16,7 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   });
   if(!web&&engine!=='webkit')await ctx.setOffline(true);
   await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});
-  assert.equal(await run('D.version'),'0.36.0');
+  assert.equal(await run('D.version'),'0.42.0');
 
   const button=k=>tab.locator('button[data-a="'+k+'"]').last();
   const tap=k=>button(k).tap(),canvas=name=>tab.locator('.brush-'+name);

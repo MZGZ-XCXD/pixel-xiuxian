@@ -69,7 +69,7 @@ const guide=(()=>{
    const gear=has('[data-a^="xkeep:"]');
    if(step==='keep'||a==='xhone'||a==='xalign')return ['forgeKeep','[data-a^="xkeep:"]','舍不得这件？','花 3 点道痕就能传给后人。兵器和防具各留一件。要是写着「替换传世」，可得看清会换掉哪一件呀！'];
    if(step==='gear'||a==='xmake'&&gear)return ['forgeGear','[data-a^="xhone:"]','再磨一磨吧！','喜欢这件装备，只嫌其中一条不好用？点那条旁边的「更换」，花一份精铁就能换成你挑的那条，别的都留着！「改铸」换的是套系哦。',...follow('keep','怎么传世？')];
-   if(ask||a==='xforge')return ['forgeStart',gear?'.inventory [data-a="gOpen:3"]':target('xmake:0'),'百宝阁',gear?'这里能看传世库！下面的装备也能单独换词条，点「更换」先看数值，选好再花精铁。':'咱们先打把兵器吧！要用 2 份精铁。手里缺铁，就拿 3 两银子买一份。打好后，还能把它留给后人。',...(gear?follow('gear','怎么改装备？'):[])];
+   if(ask||a==='xforge')return ['forgeStart',gear?'.inventory [data-a="gOpen:3"]':target('xmake:0'),'百宝阁',gear?'点这里能看传世库。'+(Motion.enabled()?'换上兵器就能看见你拿着它的样子啦！'+(innerWidth<=740||innerHeight<=530?'点上方的小窗还能跳回去哦。':''):'')+'想改词条？点「更换」先看数值，选好再花精铁。':'咱们先打把兵器吧！要用 2 份精铁。手里缺铁，就拿 3 两银子买一份。打好后，还能把它留给后人。',...(gear?follow('gear','怎么改装备？'):[])];
   }
   if(Adventure.view==='tower'){
    if(step==='bosses')return ['towerBoss','.towerBosses','天涯三妖','这三位可得你亲自出招！每只妖每世能领一次奖励。打不过就下回再来，输了不耗年岁，用过的灵草可拿不回来。'];
@@ -84,7 +84,7 @@ const guide=(()=>{
    switch(panel){
     case 'pavilion':return Pavilion.tip(a);
     case 'growth':return growthTip(a,step);
-    case 'all':return ['buildings','.modal [data-a="site:0"]','营造','山门每升一级，下山就能多带一项传承。先看看要花多少木材、青石和道痕，别把家底全掏空啦！'];
+    case 'all':return ['buildings','.modal [data-a="site:0"]','营造','山门每升一级，下山就能多带一项传承。先看看要花多少木材、青石和道痕。'+(Motion.enabled()?'林场升到二级，我带你去看水车呀！':'别把家底全掏空啦！')];
     case 'supply':return ['income','.supply .line','宗门产出','三坊修好后，木材、青石和道痕自己就会进库。你下线也能攒，山门升到二级最多能攒十二小时。'];
     case 'book':return ['book','.book .tabs .active','图鉴','我把你见过的东西分门别类记下啦。换一栏翻翻，就知道还有哪些没见过了。'];
     case 'medals':return ['medals','.medals .cap','成就','别小看这本册子！有些灵根、门派和故人，要拿到对应成就，往后的日子里才有机会遇见。'];
@@ -98,6 +98,9 @@ const guide=(()=>{
      if(a!=='brew')return;
      if(!seen('brew'))return ['brew',target('craft'),'炼丹','先拿灵草和银子炼一枚，闯大境界时再吃哦！'];
      return ['doseTabs',target('doseTab:9'),'丹炉添新方啦','缺了哪味药？点「药引」，我带你去找！'];
+    case 'event':
+     if(p?.events[0]?.type==='storm'&&Motion.enabled())return ['stormWays','.event .inside>.option','三关九雷','雷声再响也别慌！每一关只挑一次应对的办法。先看看要花多少寿元或灵草，咱们可得留些给下一关。'];
+     return;
     case 'break':if(p.rank>0&&ready()&&seen('preparation'))return ['meridian','.pPrep','要不要多留一年？','直接破境也行呀。若是寿元还宽裕，多花一年打磨，往后的斗法可就轻松些啦！'];return ['preparation',target('pill'),'破境准备','先看一眼胜算！有丹药就能选服丹，也可以花一年静心。看看还有多少寿元，再决定要不要闯。'];
     case 'social':return ['social','.social .cap','尘缘','想见老朋友，就在这里拜访。情分到了四点，可以陪对方了却心愿。满五点还得办完心愿，才能结为道侣哦。'];
     case 'retire':return ['retire',target('finish'),'归隐','归隐会结束这一世。只想回山看看？点继续修行，再选返回宗门就好。可别手快呀！'];

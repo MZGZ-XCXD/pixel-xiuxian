@@ -27,7 +27,7 @@ const {pathToFileURL}=require('node:url');
   if(process.argv[2]){
    assert(fs.existsSync(process.argv[2]));
    await tab.goto(pathToFileURL(process.argv[2]).href);
-   assert.equal(await run('D.version'),'0.35.0');
+   assert(['0.35.0','0.36.0'].includes(await run('D.version')));
    const old=await run(game+'[JSON.stringify(S),p.duel.hp,p.duel.enemy,p.duel.round]');
    for(const src of ['index.html','dist/pixel-xiuxian.html']){
     await tab.goto(pathToFileURL(src).href);

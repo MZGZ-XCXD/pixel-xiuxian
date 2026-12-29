@@ -1,12 +1,23 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.36.0
+原创像素修仙人生游戏 · v0.42.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.36.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.36.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.42.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.42.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 九霄雷动
+
+1. 从炼气到渡劫，九个大境界有了各自的外观。筑基脚下生阵，金丹绕身，迈入元婴后还能看见一个小小的自己。
+2. 四种兵器、四种防具都能穿在身上。橙品带流光，红品有焰纹。在手机上往下翻百宝阁，点左上角的小窗就能回看新装束。
+3. 十四招有了专属动画。御剑术放出三柄飞剑，万剑归宗落下剑雨，引魂和渡魂的魂灯会朝不同方向飞去。
+4. 宗门建筑升级后会变样。林场转起水车，采石场吊起青石。收下弟子后，还能看见他们走山路、练剑和采药。
+5. 终劫三关各落三道雷，渡过九雷就能看见天门打开。每关仍只需选一次应对办法。
+6. 择命时，橙红灵根、橙红体质和红品天赋会显出异象。得到红品装备或配饰时，也会亮起专属标记。
+
+在「演武场」点「与石偶切磋」，攒到三层剑意后施展万剑归宗，就能试试剑雨。终劫的三次选择、原有功法效果和获取稀有物品的几率都没改。已在斗法或渡劫的旧档可以接着玩。动画按场景加载，浏览器切到后台时暂停。
 
 ## 云中鹤，月下剑
 
@@ -277,7 +288,8 @@ v0.19.0 用相同的 60 组种子分别测试自动投入开关，共 120 档。
 
 ## 验证和构建
 
-- 动画源文件保存在 [assets/pixel](assets/pixel)。可用 Aseprite 打开分层的 `actors.aseprite`、`beasts.aseprite`、`rites.aseprite`、`stage.aseprite` 编辑。角色、异兽及特效各动作按标签顺序横排八帧，三张背景纵排。保留画布、帧数、透明边界和动作顺序。修改后运行 `node tools/pixel-art.cjs` 再构建，路径可用环境变量 `ASEPRITE` 指定。只构建游戏可直接使用库内的四张 PNG。
+- [分层动画源文件](assets/pixel) 可用 Aseprite 编辑。旧有角色、异兽、场景和特效分别在 actors、beasts、stage、rites。新增 aura（境界）、armory（兵甲）、techniques（招式）、courtyard（宗门）、heaven（天劫与天门）、omens（异象）。保留标签顺序和透明边界。每组 8 帧，heaven 与 omens 每组 12 帧。armory 每行放两组。bodies.png 从 actors 隐藏原剑层导出，避免武器重叠。运行 `node tools/pixel-art.cjs` 导出后再构建，软件路径可用环境变量 `ASEPRITE` 指定。直接构建可用仓库内的 11 张 PNG。
+- `node tests/visuals-browser.cjs index.html chromium` 核对 37 个境界状态、兵甲、换装小窗、14 招、异象、山门建设及九雷飞升。可换成离线 HTML、webkit 或 firefox。`node tests/visuals-performance.cjs` 用 Chromium 模拟手机视口和 CPU 降速，输出单帧绘制耗时，核对页面隐藏和关动画时停止绘制。
 - `node tests/motion-browser.cjs index.html chromium` 在五种尺寸下核对飞鹤、聚气、出丹、破境、斗法、原画放大和小窗，逐招对照 19 招动画开关前后的游戏状态。可替换为单文件、webkit 或 firefox。`node tests/motion-fallback.cjs` 拦截动画素材，检查原画、战斗与读档，可传入上一版的 HTML 文件验证导入。
 - v0.35.0 合并交付八脉问道五个阶段的内容。网页版和单文件可读取此前版本的进度。
 

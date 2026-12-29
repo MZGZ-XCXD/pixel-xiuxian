@@ -5,7 +5,8 @@ const Motion=(()=>{
  const enabled=()=>S.motion??!media.matches;
  const {PI,sin,cos,round,max,min,floor}=Math,TAU=PI*2;
  const images={},sheet=(key)=>images[key]?.naturalWidth>0;
- let scene=null,beat=null,alarm=0,raf=0;
+ let scene=null,beat=null,alarm=0,raf=0,awards=[],loot=null,owner=null;
+ const observed=new WeakMap();
  const tint=['#86ffeb','#ffb063','#dfa6ff','#ffe7a4','#80eaff','#a9f266'];
  const frac=x=>x-floor(x),limit=x=>max(0,min(1,x));
  const time=()=>performance.now();
@@ -66,6 +67,58 @@ const Motion=(()=>{
   g.drawImage(images[key],frame%8*w,row*h,w,h,-round((w===64?32:36)*scale),-round((w===64?32:59)*scale),round(w*scale),round(h*scale));
   g.restore();
  }
+ // 帧格与 Aseprite 标签一一对应。16 列图集每行排两组，便于小纹理设备使用。
+ const formats={armory:[96,80,16,8],aura:[96,80,8,8],courtyard:[80,64,8,8],
+  techniques:[160,96,8,8],heaven:[160,90,12,12],omens:[80,80,12,12]};
+ function cel(g,key,row,f,x,y,m=1,flip=false){
+  if(!sheet(key))return;
+  const [w,h,cols,span]=formats[key],cell=row*span+floor(f)%span;
+  g.save();g.translate(round(x),round(y));if(flip)g.scale(-1,1);
+  g.drawImage(images[key],cell%cols*w,floor(cell/cols)*h,w,h,0,0,round(m*w),round(m*h));g.restore();
+ }
+ function equipped(slot){
+  const a=p?.arts;
+  return a?.bag[a.slots[slot]];
+ }
+ function outfit(base){
+  if(p.rank)base.push('aura');
+  if(equipped(0))base.push('bodies');
+  if(equipped(0)||equipped(1))base.push('armory');
+  return base;
+ }
+ function hero(g,pose,f,x,y,m=1){
+  const weapon=equipped(0),armor=equipped(1),armed=weapon&&pose!==3;
+  const u=x-round(48*m),v=y-round(68*m),clock=floor(time()/125);
+  // 凡人是 0。大圆满仍沿用当前大境界的外观。
+  if(p.rank>0)cel(g,'aura',(p.rank-1)>>2,clock,u,v,m);
+  sprite(g,armed?'bodies':'actors',p.face*4+pose,f,x,y,m);
+  if(armor){
+   cel(g,'armory',12+4*(armor.kind-4)+pose,f,u,v,m);
+   if(armor.quality>=4)cel(g,'armory',34+armor.quality-4,clock,u,v,m);
+  }
+  if(weapon){
+   // 打坐时将兵器悬在身边。其余姿势的握点来自原画手腕。
+   const k=armed?pose:2;
+   const left=armed?u:u-round(38*m),top=armed?v:v+round((6+sin(time()/400)*2)*m);
+   cel(g,'armory',weapon.kind*3+k,f,left,top,m);
+   if(weapon.quality>=4)cel(g,'armory',28+(weapon.quality-4)*3+k,f,left,top,m);
+  }
+ }
+ function workshop(g,t){
+  g.drawImage(images.stage,0,134,240,134,0,0,240,134);
+  hero(g,0,floor(t*7),118,118,1.32);
+ }
+ function crossing(g,ascend){
+  // 三劫各有三道雷。只读事件状态，停留或点开原画不会再扣寿元。
+  scene.firstShown??=time();
+  const dt=max(0,time()-scene.firstShown),f=min(11,floor(dt/135));
+  const k=ascend?3:min(2,p.storm.ways.length);
+  g.drawImage(images.stage,0,[2,0,1,1][k]*134,240,134,0,0,240,134);
+  cel(g,'heaven',k,f,0,0,1.5);
+  const lift=ascend?limit((dt-510)/1150):0;
+  const impact=!ascend&&f<11&&f%4===2;
+  hero(g,ascend?0:2,floor(dt/135),120,116-round(lift*29)+(impact?2:0),ascend?1-.32*lift:1);
+ }
  function seal(g,x,y,r,c,a,flat=1){
   ring(g,x,y,r,r*flat,c+'cb');
   ring(g,x,y,r-3,(r-3)*flat,c+'70');
@@ -95,7 +148,30 @@ const Motion=(()=>{
  }
  function home(g,t){
   const w=g.canvas.width,h=g.canvas.height;
-  flight(g,t,w,h,.68);
+  flight(g,t,w,h,.83);
+  // 山门画卷上的归一化落点。留出建筑名牌以及底部导航的位置。
+  const frame=floor(t*7);
+  const site=(row,x,y,m=1,flip=false)=>cel(g,'courtyard',row,frame,w*x+(flip?40:-40)*m,h*y-59*m,m,flip);
+  const plots=[[.50,.79,.82],[.073,.613,.60],[.846,.566,.76],[.50,.172,.86],
+    [.284,.755,.48],[.24,.30,.69],[.706,.635,.79]];
+  g.save();g.globalAlpha=.93;
+  for(let i=0;i<7;i++){
+   if(!S.level[i])continue;
+   const [x,y,m]=plots[i];
+   if(S.level[i]>1)site(i,x,y,m);
+   if(i===0&&S.level[0]===3)site(7,x,y-.038,.84);
+   if(i!==0)site(11,x+([0,.135,-.052,.076,.068,-.062,.079][i]),y+.008,.50,i>4);
+  }
+  g.restore();
+  // 只有实际收徒后才会多出弟子。每类差事至多绘制一队。
+  const n=S.line?.members?.length||0;
+  if(n){
+   const u=frac(t/17),q=1-Math.abs(2*u-1);
+   site(8,.461+.064*q,.628+.079*q,.53,u>.5);
+   if(n>=2||clerk(2))site(9,.589,.409,.53);
+   if(n>=3||clerk(0))site(10,.429,.574,.50,true);
+   if(clerk(1))site(8,.856+sin(t*.49)*.034,.613,.49,cos(t*.49)<0);
+  }
   // 发光点锚定在原画坐标。横竖屏沿用同一套百分比。
   for(const [x,y] of [[.273,.315],[.458,.302],[.548,.302],[.429,.866],[.55,.867],[.769,.704],[.65,.704],[.282,.724],[.348,.698],[.74,.327]]){
    const a=t*3.6+x*210;halo(g,x*w,y*h,(x===.282?20:10)+sin(a)*1.8,'#ff99278c');
@@ -126,7 +202,7 @@ const Motion=(()=>{
   sprite(g,'actors',row*4+pose,f,x,y,m,flip);
  }
  function retreat(g,t,ritual,ok){
-  const f=floor(t*8),gender=p.face,sky=ritual||[0,3,4].includes(p.act);
+  const f=floor(t*8),sky=ritual||[0,3,4].includes(p.act);
   const x=ritual?120:sky?172:144+round(sin(t*.8)*17);
   const hue=tint[ritual?(ok?3:1):p.where],progress=limit((time()-scene.start)/1350);
   const y=ritual?111-(ok?progress:1-progress)*10:sky?91:86;
@@ -150,7 +226,7 @@ const Motion=(()=>{
     for(let j=0;j<4;j++)line(g,'#12343d',x-19+j*2,base+j,x+18-2*j,base+j);
     ring(g,x,base,19,4,hue);
    }
-   figure(g,gender,3,f,x,y+round(2*sin(t*2)),ritual?1.19:.83);
+   hero(g,3,f,x,y+round(2*sin(t*2)),ritual?1.19:.83);
    for(let k=0;k<20;k++){
     const b=frac(k*.31+t*.4),d=x+sin(k*437+t)*23;
     if(b<.84)dot(g,k%2?hue:'#fffad1',d,base-b*57,1,1+k%3);
@@ -163,7 +239,7 @@ const Motion=(()=>{
    line(g,'#ffffff',x-27,y0,x+32,y0);
    line(g,'#d4ab42',x-24,y0-3,x-24,y0+4);
    for(let i=0;i<7;i++)dot(g,hue,x-51+frac(i/7-t*2)*22,y0+2*(i%4),3);
-   figure(g,gender,0,f,x,y0,.8);
+   hero(g,0,f,x,y0,.8);
   }
   if(!ritual&&beat?.kind==='year'&&beat.person===p){
    const q=(time()-beat.at)/720;
@@ -232,7 +308,7 @@ const Motion=(()=>{
   const foe=hit&&ev.enemyAct?(dt-(ev.fast ? .34 : 0))/.38:5;
   const act=hit&&ev.acted&&move>=0&&move<1,atk=foe>=0&&foe<1;
   const guard=hit&&ev.guard,spell=hit&&[7,8,10,11,12,14,15,16].includes(ev.k);
-  const swift=act&&!guard&&!spell&&!ev.evade;
+  const swift=act&&!guard&&!spell&&!ev.evade&&![5,6].includes(ev.k);
   const a=hit?(move-.43)*.94:5,b=hit?(foe-.46)*1.05:5;
   const wound=hit&&ev.damage&&ev.acted&&a>0&&a<.43;
   const f=floor(t*7),hue=ev?.poison?5:hit&&[13,14].includes(ev.k)?1:hit&&[7,8].includes(ev.k)?4:spell?2:0;
@@ -250,7 +326,7 @@ const Motion=(()=>{
   }
   if(!(d.result==='lost'&&d.hp<1&&dt>.83)){
    const guardPose=act&&(guard||spell)||aid&&dt<.45;
-   figure(g,p.face,swift?1:guardPose?2:0,swift?floor(move*8):f,playerX,111-(swift?round(sin(move*PI)*5):0),1);
+   hero(g,swift?1:guardPose?2:0,swift?floor(move*8):f,playerX,111-(swift?round(sin(move*PI)*5):0),1);
   }
   if(!(d.result==='won'&&dt>.86)){
    if(j<0)figure(g,j===-2?p.face:2,atk?ev.magic?2:1:0,atk?floor(foe*8):f,enemyX,enemyY,1,true);
@@ -264,7 +340,11 @@ const Motion=(()=>{
   }
   if(hit){
    if(guard||ev.evade)barrier(g,playerX+6,87,dt*1.35);
-   if(ev.acted&&spell&&act){
+   if(ev.acted&&ev.k>=5&&move>=0&&move<1.42){
+    // 功法由真正施展的招式决定，避免未出手时抢先播放。
+    cel(g,'techniques',ev.k-5,min(7,floor(move*5.65)),6,0,1.36);
+   }
+   if(ev.acted&&spell&&act&&!sheet('techniques')){
     const x=playerX+17+limit(move*2.2)*100;
     seal(g,playerX+15,84,19,tint[hue],move*3);halo(g,x,83,21,tint[hue]+'aa');spark(g,x,83,'#fdfaff',5);
     for(let j=0;j<4;j++){
@@ -277,13 +357,6 @@ const Motion=(()=>{
    if(ev.pet&&act)sprite(g,'beasts',5,f,32+move*159,109-round(sin(move*PI)*16),.62);
    if(ev.acted&&ev.damage){
     blow(g,177,84,a,hue===5?2:hue===4?0:hue);
-    if(ev.k===6&&move>.12&&move<.8){
-     for(let j=0;j<7;j++){
-      const q=limit(move*2.1-j*.043),x=42+20*j+(122-18*j)*q,y=16+q*65;
-      line(g,'#74ffeb',x-12,y-17,x,y);line(g,'#f3ffff',x-10,y-17,x+1,y);
-      line(g,'#ffce6c',x-12,y-10,x-6,y-16);
-     }
-    }
     if(ev.k===5||ev.k===6){
      blow(g,169,91,a-.16,0,true);blow(g,182,76,a-.33,0);
     }
@@ -310,6 +383,7 @@ const Motion=(()=>{
  // 窄屏把舞台卷出视口后，在标题位置保留小窗。返回山门与设置按钮仍是独立触点。
  function smallStage(scene,rect){
   const {mini,top,brand}=scene;
+  if(innerWidth>740&&innerHeight>530&&mini.hidden)return false;
   const show=(innerWidth<=740||innerHeight<=530)&&rect.bottom<top.getBoundingClientRect().bottom+rect.height*.55;
   if(show){
    top.classList.add('watching');
@@ -321,14 +395,87 @@ const Motion=(()=>{
   }
   mini.hidden=true;top.classList.remove('watching');return false;
  }
+ function needImage(key){
+  if(images[key])return;
+  const img=images[key]=new Image();
+  img.decoding='async';
+  img.onload=()=>{if(scene?.need.includes(key)||key==='omens')frame()};
+  img.onerror=()=>{
+   // 缺图只影响当前演出。避免每次重新排版都重复请求坏图。
+   if(scene?.need.includes(key)){scene.canvas.hidden=true;scene.mini?.setAttribute('hidden','')}
+   if(key==='omens')for(const a of awards)a.canvas.hidden=true;
+  };
+  img.src=PIXEL_DATA[key];
+ }
+ function rareItem(host,row){
+  if(!host)return;
+  const canvas=document.createElement('canvas');canvas.className='omen';canvas.width=canvas.height=80;
+  canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
+  const g=canvas.getContext('2d');if(!g)return;
+  host.prepend(canvas);awards.push({canvas,g,row});needImage('omens');
+ }
+ function discover(){
+  // 只比较相邻画面中的同一世。继承、读取存档、换装或移动背包位置都不算新掉落。
+  const effects=enabled(),now=time();
+  if(p!==owner||!effects)loot=null;
+  if(p){
+   for(const bag of [p.arts?.bag,p.cult?.bag]){
+    for(const item of bag||[]){
+     const q=item.quality??item.q;
+     if(effects&&p===owner&&q===5&&observed.get(item)!==5){
+      const accessory=item.q!=null;
+      loot={text:accessory?Paths.gearName(item):Arts.forgeNames[item.kind],
+       row:accessory?5:item.kind>=4?4:3,at:now};
+     }
+     observed.set(item,q);
+    }
+   }
+  }
+  owner=p;
+  if(!effects)return;
+  if(page==='draft'&&!panel){
+   const d=S.draft;
+   if(D.blood[d.blood][1]>=4)rareItem(root.querySelector('.person .q'+D.blood[d.blood][1]),1);
+   const q=D.roots[d.rolls[d.choice][0]][1];
+   if(q>=4)rareItem(root.querySelector('.draftbody .line>.q'+q),0);
+   for(const b of root.querySelectorAll('.talents .q5'))rareItem(b,2);
+  }
+  if(loot&&now-loot.at<1800){
+   const label=document.createElement('div');label.className='redTreasure';
+   label.textContent='红品 · '+loot.text;label.setAttribute('role','status');root.appendChild(label);
+   rareItem(label,loot.row);
+  }
+ }
+ function rewards(now){
+  if(loot&&now-loot.at>=1800){
+   root.querySelector('.redTreasure')?.remove();loot=null;
+  }
+  let visible=false;
+  for(const {canvas,g,row} of awards){
+   if(!canvas.isConnected||Gallery.active())continue;
+   const b=canvas.parentNode.getBoundingClientRect();
+   if(b.bottom<0||b.top>innerHeight)continue;
+   visible=true;
+   if(!sheet('omens'))continue;
+   const t=row>=3?now-loot.at:now;
+   g.clearRect(0,0,80,80);cel(g,'omens',row,row>=3?min(11,floor(t/115)):floor(t/135),0,0);
+   canvas.hidden=false;
+  }
+  return visible;
+ }
  function frame(){
   stop();
-  if(!scene||document.hidden||!scene.canvas.isConnected)return;
-  const {g,canvas,host,kind,need}=scene,now=time();
-  const playing=beat&&now-beat.at<1100;
-  if(need.every(sheet)&&!Gallery.active()){
+  if(document.hidden||blocked)return;
+  const now=time(),visible=awards.length&&rewards(now);
+  if(!scene?.canvas.isConnected&&!visible&&!loot){
+   if(awards.some(a=>a.canvas.isConnected))alarm=setTimeout(frame,300);
+   return;
+  }
+  let delay=visible?110:300;
+  if(scene?.canvas.isConnected&&scene.need.every(sheet)&&!Gallery.active()){
+   const {g,canvas,host,kind}=scene;
    const b=host.getBoundingClientRect();
-   const watch=kind==='duel'&&smallStage(scene,b);
+   const watch=scene.mini&&smallStage(scene,b);
    if(watch||b.bottom>0&&b.top<innerHeight&&b.width){
     g.imageSmoothingEnabled=false;
     g.clearRect(0,0,canvas.width,canvas.height);
@@ -336,13 +483,16 @@ const Motion=(()=>{
     if(kind==='duel')duel(g,t);
     else if(kind==='map')home(g,t);
     else if(kind==='stove')stove(g,t);
+    else if(kind==='forge')workshop(g,t);
+    else if(kind==='storm'||kind==='heaven')crossing(g,kind==='heaven');
     else retreat(g,t,kind!=='life',kind==='success');
     canvas.hidden=false;
     if(watch)scene.zoom.drawImage(canvas,0,0);
+    delay=beat&&now-beat.at<1100?25:kind==='map'||kind==='forge'?110:75;
    }
   }
   if(beat&&now-beat.at>1800)beat=null;
-  alarm=setTimeout(()=>{raf=requestAnimationFrame(frame)},playing?17:kind==='map'?95:68);
+  alarm=setTimeout(()=>{raf=requestAnimationFrame(frame)},delay);
  }
  function attach(host,kind,w,h,need){
   if(!host)return;
@@ -353,33 +503,31 @@ const Motion=(()=>{
   host.classList.add('inkStage');host.prepend(canvas);
   const start=beat?.kind==='break'?beat.at:time();
   scene={canvas,g,host,kind,need,start};
-  if(kind==='duel'){
+  if(kind==='duel'||kind==='forge'){
    const top=root.querySelector('header'),brand=top.querySelector('.brand');
    const mini=document.createElement('button');
-   mini.className='watch';mini.hidden=true;mini.type='button';mini.setAttribute('aria-label','回到斗法画面');
-   mini.addEventListener('click',()=>{root.querySelector('main.scroll').scrollTop=0;frame()});
+   mini.className='watch';mini.hidden=true;mini.type='button';mini.setAttribute('aria-label',kind==='forge'?'查看穿戴效果':'回到斗法画面');
+   mini.addEventListener('click',()=>{if(kind==='forge')host.scrollIntoView({block:'center'});else root.querySelector('main.scroll').scrollTop=0;frame()});
    const copy=canvas.cloneNode();copy.removeAttribute('class');copy.hidden=false;mini.appendChild(copy);
    top.appendChild(mini);Object.assign(scene,{top,brand,mini,zoom:copy.getContext('2d')});
   }
-  for(const key of need){
-   if(images[key])continue;
-   const img=new Image();
-   images[key]=img;
-   img.onerror=()=>{delete images[key];if(scene?.need.includes(key)){scene.canvas.hidden=true;stop()}};
-   img.src=PIXEL_DATA[key];
-  }
+  need.forEach(needImage);
   frame();
  }
  function mount(){
-  stop();scene=null;
+  stop();scene=null;awards=[];discover();
   if(!enabled())return;
+  if(awards.length)frame();
   if(panel==='brew')attach(root.querySelector('.doseStock'),'stove',64,64,['rites']);
-  else if(panel==='event'&&p?.events[0]?.type==='result'&&/^BR\d+$/.test(p.lastPicture)){
-   attach(root.querySelector('.event .inside>.artFrame'),p.events[0].ids[0]?'success':'failure',240,134,['actors','stage']);
+  else if(panel==='event'&&['storm','heaven'].includes(p?.events[0]?.type)){
+   attach(root.querySelector('.event .inside>.artFrame'),p.events[0].type,240,134,outfit(['actors','stage','heaven']));
+  }else if(panel==='event'&&p?.events[0]?.type==='result'&&/^BR\d+$/.test(p.lastPicture)){
+   attach(root.querySelector('.event .inside>.artFrame'),p.events[0].ids[0]?'success':'failure',240,134,outfit(['actors','stage']));
   }else if(!panel){
-   if(page==='map')attach(root.querySelector('.world'),'map',540,390,['rites']);
-   else if(p?.duel)attach(root.querySelector('.fight .arenaArt>.artFrame'),'duel',240,134,['actors','stage','beasts','rites']);
-   else if(page==='life')attach(root.querySelector('.panorama .viewPlace'),'life',240,106,['actors']);
+   if(page==='map')attach(root.querySelector('.world'),'map',720,405,['rites','courtyard']);
+   else if(p?.duel)attach(root.querySelector('.fight .arenaArt>.artFrame'),'duel',240,134,outfit(['actors','stage','beasts','rites','techniques']));
+   else if(page==='life'&&Adventure.view==='forge')attach(root.querySelector('.inventory .arenaArt>.artFrame'),'forge',240,134,outfit(['actors','stage']));
+   else if(page==='life')attach(root.querySelector('.panorama .viewPlace'),'life',240,106,outfit(['actors']));
   }
  }
  function toggle(){

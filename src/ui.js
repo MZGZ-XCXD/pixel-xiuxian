@@ -457,7 +457,7 @@ function overlay(){
  <p>群里有游戏攻略，也有玩家分享的存档。我是《一山百世》的作者，会在群里答疑，也负责更新游戏。</p></section>
  <div class="line versionRow"><span>当前版本 <b>v${D.version}</b></span>${btn('updates','更新日志')}</div>
  <div class="line"><b>像素动画</b>${btn('motion',Motion.enabled()?'关闭动画':'开启动画')}</div>
- <p>默认跟随设备的减少动态效果设置。点斗法或修行画面可以查看原画，关闭动画也能照常游玩。</p>
+ <p>默认跟随设备的减少动态效果设置。点斗法、修行或渡劫画面可以查看原画。动画随时能关，出招和渡劫都不用等它播完。</p>
  <h3>小师妹引路</h3>${guide.settings()}
  ${btn('help','修行指引','wide')}
  <h3>访问统计与隐私</h3>

@@ -16,7 +16,7 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   });
   if(!web&&engine!=='webkit')await ctx.setOffline(true);
   await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});
-  assert.equal(await run('D.version'),'0.36.0');
+  assert.equal(await run('D.version'),'0.42.0');
   await run("guide.skip();S.tips=['*'];save()");
   // 在线版先用小图，原图解码后才会切换到 blob 地址。刷新前后都要验证切换成功。
   const checkArt=async()=>{
