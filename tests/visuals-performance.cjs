@@ -16,7 +16,7 @@ const [input='dist/pixel-xiuxian.html',engine='chromium']=process.argv.slice(2),
   });
   if(!web&&engine!=='webkit')await ctx.setOffline(true);
   await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});
-  assert.equal(await run('D.version'),'0.42.0');
+  assert.equal(await run('D.version'),'0.43.0');
 
 
   // 每个样本独占一个绘制周期，避免把多次绘制挤在同一帧里。

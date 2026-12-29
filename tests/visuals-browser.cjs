@@ -16,7 +16,7 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   });
   if(!web&&engine!=='webkit')await ctx.setOffline(true);
   await tab.goto(web?input:pathToFileURL(input).href,{timeout:90000});
-  assert.equal(await run('D.version'),'0.42.0');
+  assert.equal(await run('D.version'),'0.43.0');
 
   const expect=async kind=>tab.locator('.brush-'+kind).waitFor({state:'visible',timeout:45000});
   const tap=a=>tab.locator('[data-a="'+a+'"]').last().tap();
@@ -50,13 +50,30 @@ const [input='index.html',engine='chromium']=process.argv.slice(2),web=input.sta
   assert.equal(await tab.locator('.omen').count(),1);
   await run("begin();p.traits=[];p.money=80;p.herb=60;p.age=39;p.rank=29;p.root=9;p.apt=65;p.wit=72;p.luck=52;p.limit=1500;page='life';panel='';p.spells=indices(D.spells);window.bag=Arts.sheet();bag.main=0;bag.bar=[5,6,2,3,4,17];bag.bag=[0,1,2,3,4,5,6,7].map(k=>({...Affix.drop(12,k>>2,40,0),kind:k}));bag.slots=[2,3+4];render(true);command('xforge')");
   await expect('forge');await layout();
+  assert.deepEqual(await run("Array.from(document.querySelectorAll('canvas.brush'),c=>[c.width,c.height])"),[[480,268]]);
+  // 男、女两套衣袍各自有八帧待机。无装备时才需要画通用起手剑。
+  const poses=await run(`(()=>{
+   const result=[];
+   for(let face=0;face<2;face++){
+    p.face=face;bag.slots=[-1,-1];render(true);
+    const frames=new Set();
+    for(let step=0;step<10;step++){
+     const painted=advance(143),body=painted.find(([k])=>k==='bodies');
+     if(!body||body[2]!==face*4||!painted.some(([k,f,row])=>k==='actors'&&row===0&&f===body[1]))return ['missing sword',face];
+     frames.add(body[1]);
+    }
+    result.push(frames.size);
+   }
+   p.face=0;return result;
+  })()`);
+  assert.deepEqual(poses,[8,8]);
   const result=await run(`(()=>{
    const check=[];for(let r=0;r<=36;r++){
     p.rank=r;bag.slots=[r%4,4+r%4];render();
     const a=advance(130);
     const row=(k,y)=>a.some(v=>v[0]===k&&v[2]===y);
     const arm=n=>a.some(v=>v[0]==='armory'&&2*v[2]+(v[1]>>3)===n);
-    if((r?!row('aura',(r-1)>>2):a.some(v=>v[0]==='aura'))||!arm(r%4*3)||!arm(12+r%4*4)||!arm(31)||!arm(35)||!row('bodies',0))check.push(r);
+    if((r?!row('aura',(r-1)>>2):a.some(v=>v[0]==='aura'))||!arm(r%4*3)||!arm(12+r%4*4)||!arm(31)||!arm(35)||!row('bodies',0)||row('actors',0))check.push(r);
    }
    return check;
   })()`);

@@ -68,7 +68,7 @@ const Motion=(()=>{
   g.restore();
  }
  // 帧格与 Aseprite 标签一一对应。16 列图集每行排两组，便于小纹理设备使用。
- const formats={armory:[96,80,16,8],aura:[96,80,8,8],courtyard:[80,64,8,8],
+ const formats={actors:[176,150,8,8],bodies:[176,150,8,8],armory:[128,112,16,8],aura:[96,80,8,8],courtyard:[80,64,8,8],
   techniques:[160,96,8,8],heaven:[160,90,12,12],omens:[80,80,12,12]};
  function cel(g,key,row,f,x,y,m=1,flip=false){
   if(!sheet(key))return;
@@ -82,31 +82,45 @@ const Motion=(()=>{
  }
  function outfit(base){
   if(p.rank)base.push('aura');
-  if(equipped(0))base.push('bodies');
+  base.push('bodies');
   if(equipped(0)||equipped(1))base.push('armory');
   return base;
  }
  function hero(g,pose,f,x,y,m=1){
-  const weapon=equipped(0),armor=equipped(1),armed=weapon&&pose!==3;
+  const weapon=equipped(0),armor=equipped(1);
   const u=x-round(48*m),v=y-round(68*m),clock=floor(time()/125);
   // 凡人是 0。大圆满仍沿用当前大境界的外观。
   if(p.rank>0)cel(g,'aura',(p.rank-1)>>2,clock,u,v,m);
-  sprite(g,armed?'bodies':'actors',p.face*4+pose,f,x,y,m);
+  person(g,p.face,pose,f,x,y,m,false,weapon,armor);
+ }
+ // 用同一坐标系合成高分辨率图层，先对齐握点，再统一缩放。锚点在双脚之间。
+ function person(g,row,pose,f,x,y,m,flip,weapon,armor){
+  g.save();g.translate(round(x*2)/2,round(y*2)/2);g.scale((flip?-1:1)*m*.5,m*.5);
+  const band=row*4+pose,clock=floor(time()/125);
+  // 打坐时把悬剑置于角色身后，剑格以下不绘制握剑的手。
+  if(weapon&&pose===3){
+   const left=-116,top=-108+round(sin(time()/400)*4);
+   g.save();g.beginPath();g.rect(left,top,128,60);g.clip();
+   cel(g,'armory',weapon.kind*3+2,f,left,top);
+   if(weapon.quality>=4)cel(g,'armory',28+(weapon.quality-4)*3+2,f,left,top);
+   g.restore();
+  }
+  cel(g,'bodies',band,f,-80,-142);
+  // 兵甲图集只覆盖人物画布中的 (48,10) 至 (176,122)。
+  const u=-32,v=-132;
   if(armor){
-   cel(g,'armory',12+4*(armor.kind-4)+pose,f,u,v,m);
-   if(armor.quality>=4)cel(g,'armory',34+armor.quality-4,clock,u,v,m);
+   cel(g,'armory',12+4*(armor.kind-4)+pose,f,u,v);
+   if(armor.quality>=4)cel(g,'armory',34+armor.quality-4,clock,u,v+(pose===3?24:0));
   }
-  if(weapon){
-   // 打坐时将兵器悬在身边。其余姿势的握点来自原画手腕。
-   const k=armed?pose:2;
-   const left=armed?u:u-round(38*m),top=armed?v:v+round((6+sin(time()/400)*2)*m);
-   cel(g,'armory',weapon.kind*3+k,f,left,top,m);
-   if(weapon.quality>=4)cel(g,'armory',28+(weapon.quality-4)*3+k,f,left,top,m);
-  }
+  if(weapon&&pose!==3){
+   cel(g,'armory',weapon.kind*3+pose,f,u,v);
+   if(weapon.quality>=4)cel(g,'armory',28+(weapon.quality-4)*3+pose,f,u,v);
+  }else if(pose!==3)cel(g,'actors',pose,f,-80,-142);
+  g.restore();
  }
  function workshop(g,t){
   g.drawImage(images.stage,0,134,240,134,0,0,240,134);
-  hero(g,0,floor(t*7),118,118,1.32);
+  hero(g,0,floor(t*7),116,121,1.58);
  }
  function crossing(g,ascend){
   // 三劫各有三道雷。只读事件状态，停留或点开原画不会再扣寿元。
@@ -199,7 +213,7 @@ const Motion=(()=>{
   }
  }
  function figure(g,row,pose,f,x,y,m=1,flip=false){
-  sprite(g,'actors',row*4+pose,f,x,y,m,flip);
+  person(g,row,pose,f,x,y,m,flip);
  }
  function retreat(g,t,ritual,ok){
   const f=floor(t*8),sky=ritual||[0,3,4].includes(p.act);
@@ -329,14 +343,14 @@ const Motion=(()=>{
    hero(g,swift?1:guardPose?2:0,swift?floor(move*8):f,playerX,111-(swift?round(sin(move*PI)*5):0),1);
   }
   if(!(d.result==='won'&&dt>.86)){
-   if(j<0)figure(g,j===-2?p.face:2,atk?ev.magic?2:1:0,atk?floor(foe*8):f,enemyX,enemyY,1,true);
+   if(j<0)figure(g,j===-2?p.face:2,atk?ev.magic?2:1:0,atk?floor(foe*8):f+2,enemyX,enemyY,1,true);
    else sprite(g,'beasts',j,atk?floor(foe*8):floor(t*7),enemyX,enemyY,d.boss?1.13:1,true);
   }
   if(aid){
    if(ev.op==='pet'&&dt<.55)sprite(g,'beasts',5,f,26+190*dt/.55,100-round(sin(PI*dt/.55)*23),.69);
    if(ev.damage||ev.op==='pet')blow(g,171,81,(dt-.23)*2.4,2);
    else barrier(g,55,84,dt*1.6);
-   amount(g,175,53,ev.damage,(dt-.18)*2,tint[3]);
+   amount(g,175,43,ev.damage,(dt-.18)*2,tint[3]);
   }
   if(hit){
    if(guard||ev.evade)barrier(g,playerX+6,87,dt*1.35);
@@ -362,7 +376,7 @@ const Motion=(()=>{
     }
     if(ev.thunder&&a>.02&&a<.54)bolts(g,180,86,t,'#b88dff',3);
     if(ev.poison&&wound)halo(g,180,86,24,'#91ff37ca');
-    amount(g,175,54,ev.damage,a*.83,ev.crit?'#ffe15c':'#fffbe5',ev.crit);
+    amount(g,175,43,ev.damage,a*.83,ev.crit?'#ffe15c':'#fffbe5',ev.crit);
    }
    if(ev.enemyAct){
     if(ev.magic&&atk){
@@ -370,7 +384,7 @@ const Motion=(()=>{
      halo(g,x,82,20,'#ff6614bc');spark(g,x,82,tint[1],4);
     }
     if(ev.hit){
-     blow(g,55,85,b,1,true);amount(g,53,53,ev.hit,b*.91,'#ffb28c');
+     blow(g,55,85,b,1,true);amount(g,53,43,ev.hit,b*.91,'#ffb28c');
     }else if(!ev.evade)barrier(g,72,84,b*1.6);
    }
   }
@@ -497,9 +511,11 @@ const Motion=(()=>{
  function attach(host,kind,w,h,need){
   if(!host)return;
   const canvas=document.createElement('canvas');
-  canvas.className='brush brush-'+kind;canvas.width=w;canvas.height=h;canvas.hidden=true;
+  const density=need.includes('bodies')?2:1;
+  canvas.className='brush brush-'+kind;canvas.width=w*density;canvas.height=h*density;canvas.hidden=true;
   canvas.setAttribute('aria-hidden','true');
   const g=canvas.getContext('2d');if(!g)return;
+  g.scale(density,density);
   host.classList.add('inkStage');host.prepend(canvas);
   const start=beat?.kind==='break'?beat.at:time();
   scene={canvas,g,host,kind,need,start};

@@ -1,12 +1,16 @@
 # 一山百世
 
-原创像素修仙人生游戏 · v0.42.0
+原创像素修仙人生游戏 · v0.43.0
 
-[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.42.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.42.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
+[在线游玩](https://mzgz-xcxd.github.io/pixel-xiuxian/)　·　[单文件离线版](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/download/v0.43.0/pixel-xiuxian.html)　·　[版本公告](https://github.com/MZGZ-XCXD/pixel-xiuxian/releases/tag/v0.43.0)　·　[更新日志](CHANGELOG.md)　·　[问题日志](问题日志.md)
 
 ![宗门全景](assets/map.webp)
 
 十六岁那年，你答应阿禾，三十岁回来守白芦渡。春汛将至，两派试帖却在同一天送到。若你赴试，谁来守桥？
+
+## 衣袂乘风
+
+男女主角和持剑对手换上了新造型。男修束发，女修佩金簪，持剑对手银发赤冠。进百宝阁可以近看衣袍和兵器，去演武场与石偶切磋可以试剑。打坐、御剑和渡劫也会沿用新装束。原有立绘仍可放大，战斗中的老存档可以续打。
 
 ## 九霄雷动
 
@@ -288,7 +292,7 @@ v0.19.0 用相同的 60 组种子分别测试自动投入开关，共 120 档。
 
 ## 验证和构建
 
-- [分层动画源文件](assets/pixel) 可用 Aseprite 编辑。旧有角色、异兽、场景和特效分别在 actors、beasts、stage、rites。新增 aura（境界）、armory（兵甲）、techniques（招式）、courtyard（宗门）、heaven（天劫与天门）、omens（异象）。保留标签顺序和透明边界。每组 8 帧，heaven 与 omens 每组 12 帧。armory 每行放两组。bodies.png 从 actors 隐藏原剑层导出，避免武器重叠。运行 `node tools/pixel-art.cjs` 导出后再构建，软件路径可用环境变量 `ASEPRITE` 指定。直接构建可用仓库内的 11 张 PNG。
+- [分层动画源文件](assets/pixel) 可用 Aseprite 编辑。旧有角色、异兽、场景和特效分别在 actors、beasts、stage、rites。新增 aura（境界）、armory（兵甲）、techniques（招式）、courtyard（宗门）、heaven（天劫与天门）、omens（异象）。保留标签顺序和透明边界。每组 8 帧，heaven 与 omens 每组 12 帧。armory 每行放两组。角色每帧 176×150，脚底锚点 (80,142)。bodies.png 从 actors.aseprite 隐藏 Hilt and blade 层导出，actors.png 仅取该层前 24 帧的共用剑。兵甲每帧 128×112，对应人物画布左上角 (48,10)。换装后只画实际握持的兵器。运行 `node tools/pixel-art.cjs` 导出后再构建，软件路径可用环境变量 `ASEPRITE` 指定。直接构建可用仓库内的 11 张 PNG。
 - `node tests/visuals-browser.cjs index.html chromium` 核对 37 个境界状态、兵甲、换装小窗、14 招、异象、山门建设及九雷飞升。可换成离线 HTML、webkit 或 firefox。`node tests/visuals-performance.cjs` 用 Chromium 模拟手机视口和 CPU 降速，输出单帧绘制耗时，核对页面隐藏和关动画时停止绘制。
 - `node tests/motion-browser.cjs index.html chromium` 在五种尺寸下核对飞鹤、聚气、出丹、破境、斗法、原画放大和小窗，逐招对照 19 招动画开关前后的游戏状态。可替换为单文件、webkit 或 firefox。`node tests/motion-fallback.cjs` 拦截动画素材，检查原画、战斗与读档，可传入上一版的 HTML 文件验证导入。
 - v0.35.0 合并交付八脉问道五个阶段的内容。网页版和单文件可读取此前版本的进度。
